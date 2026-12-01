@@ -73,7 +73,7 @@ and a deterministic keyed event UUID. Queue retries therefore reuse the event
 identity rather than inventing another milestone. Signup uses account creation
 time; the reminder uses the first send record's time. No email, raw profile/send
 ID, private page URL, review-link token, cookie, DOM or provider payload is sent.
-Legacy queued `properties` and `source_function` arguments are ignored. Anonymous
+Only the fixed signup host class is accepted from queued properties; legacy private fields and `source_function` are ignored. Anonymous
 public visitors are deliberately not joined to these account identities.
 
 Analytics is optional: missing configuration disables it. Enqueue failures are
@@ -104,6 +104,11 @@ and [PostHog 5.4.0 capture source](https://github.com/PostHog/posthog-python/blo
   Use an explicit observation window and allow for each user's chosen cadence.
   Do not divide all reminders by unrelated signups or combine this with the old
   `public-v1` or `public-cta-v1` population. Compare only mature cohorts.
+- Server `$host` identifies the configured deployment, not the signup request.
+  On new signups, `signup_host_class` identifies the completion host as
+  `canonical`, `legacy`, or `unknown`; absent on historical events means
+  unmeasured. No hostname or URL from the request is stored. The completion
+  host does not reveal the original landing page or acquisition channel.
 - This does **not** join anonymous visits to account signups or attribute activation
   to organic search, an article or an AI referrer. A real production event readback
   is still needed before declaring live coverage. Do not create customer signups

@@ -1,3 +1,7 @@
+# 2026-12-01 — Distinguish signup completion hosts
+
+- Label new signup outcomes as canonical, legacy or unknown without recording request URLs or changing signup behavior.
+
 # 2026-11-27 — Choose between storefront sitemaps
 
 - Show editors how to tell a storefront catalog from a same-language blog before importing pages for review.

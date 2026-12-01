@@ -1,4 +1,8 @@
+from urllib.parse import urlsplit
+
 from allauth.account.signals import email_confirmed, user_signed_up
+from django.conf import settings
+from django.core.exceptions import DisallowedHost
 from django.contrib.auth.models import User
 from django.db.models.signals import post_save
 from django.dispatch import receiver
@@ -40,7 +44,17 @@ def add_email_to_buttondown_on_confirm(sender, **kwargs):
 def measure_successful_signup(sender, request, user, **kwargs):
     # Allauth emits this for completed password and social account creation,
     # not failed forms, ordinary logins or email confirmation.
-    queue_activation_event(user.profile.pk, "user_signed_up")
+    try:
+        hostname = urlsplit("//" + request.get_host()).hostname if request else None
+    except (DisallowedHost, ValueError):
+        hostname = None
+    host = (hostname or "").rstrip(".")
+    host_class = "unknown"
+    if host and host == urlsplit(settings.SITE_URL).hostname:
+        host_class = "canonical"
+    elif host and host in settings.LEGACY_HOSTS:
+        host_class = "legacy"
+    queue_activation_event(user.profile.pk, "user_signed_up", signup_host_class=host_class)
 
 
 @receiver(user_signed_up)
