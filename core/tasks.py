@@ -86,12 +86,18 @@ def track_event(
         ).hexdigest()[:32],
         version=5,
     )
+    signup_properties = {}
+    if event_name == "user_signed_up" and isinstance(properties, dict):
+        host_class = properties.get("signup_host_class")
+        if host_class in ("canonical", "legacy", "unknown"):
+            signup_properties["signup_host_class"] = host_class
     result = posthog.capture(
         distinct_id,
         event=event_name,
         timestamp=occurred_at,
         uuid=event_uuid,
         properties={
+            **signup_properties,
             "$host": urlparse(settings.SITE_URL).hostname,
             "$process_person_profile": False,
             "$geoip_disable": True,
@@ -104,7 +110,9 @@ def track_event(
     return f"Queued {event_name} for analytics delivery."
 
 
-def queue_activation_event(profile_id: int, event_name: str, email_sent_id: int = None):
+def queue_activation_event(
+    profile_id: int, event_name: str, email_sent_id: int = None, *, signup_host_class: str = None
+):
     """Optional telemetry must not break signup or turn a sent email into a retry."""
     if not settings.POSTHOG_API_KEY:
         return
@@ -115,7 +123,7 @@ def queue_activation_event(profile_id: int, event_name: str, email_sent_id: int 
                 "core.tasks.track_event",
                 profile_id=profile_id,
                 event_name=event_name,
-                properties={},
+                properties={"signup_host_class": signup_host_class} if signup_host_class else {},
                 email_sent_id=email_sent_id,
                 group="Track Event",
             )

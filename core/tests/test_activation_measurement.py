@@ -33,6 +33,7 @@ def queued(monkeypatch, settings):
 def test_real_signup_route_queues_only_after_successful_commit(
     client, queued, settings, django_capture_on_commit_callbacks, django_user_model
 ):
+    settings.SITE_URL = "http://testserver"
     settings.ACCOUNT_EMAIL_VERIFICATION = "none"
     client.cookies["private-cookie"] = "private-marker"
     with django_capture_on_commit_callbacks(execute=True):
@@ -46,7 +47,7 @@ def test_real_signup_route_queues_only_after_successful_commit(
     user = django_user_model.objects.get(username="new-owner")
     queued.assert_called_once_with(
         "core.tasks.track_event", profile_id=user.profile.pk,
-        event_name="user_signed_up", properties={}, email_sent_id=None,
+        event_name="user_signed_up", properties={"signup_host_class": "canonical"}, email_sent_id=None,
         group="Track Event",
     )
     assert "private-marker" not in str(queued.call_args)
@@ -58,18 +59,25 @@ def test_invalid_signup_is_not_a_success(client, queued, django_capture_on_commi
     queued.assert_not_called()
 
 
+@pytest.mark.parametrize(("host", "expected"), [
+    ("staleaway.com", "canonical"), ("old.example:443", "legacy"),
+    ("preview.example", "unknown"), ("unallowed.example", "unknown"),
+])
 def test_social_signup_uses_same_signal_without_copying_provider_data(
-    user, queued, django_capture_on_commit_callbacks
+    user, queued, settings, host, expected, django_capture_on_commit_callbacks
 ):
+    settings.SITE_URL = "https://staleaway.com"
+    settings.LEGACY_HOSTS = ["old.example"]
+    settings.ALLOWED_HOSTS = ["staleaway.com", "old.example", "preview.example"]
     sociallogin = Mock(user=user)
     with django_capture_on_commit_callbacks(execute=True):
         user_signed_up.send(
-            sender=type(user), request=RequestFactory().post('/accounts/signup/'),
+            sender=type(user), request=RequestFactory().post('/accounts/signup/', HTTP_HOST=host),
             user=user, sociallogin=sociallogin,
         )
     queued.assert_called_once()
     assert queued.call_args.kwargs['event_name'] == 'user_signed_up'
-    assert queued.call_args.kwargs['properties'] == {}
+    assert queued.call_args.kwargs['properties'] == {'signup_host_class': expected}
     assert user.email not in str(queued.call_args)
 
 
@@ -107,6 +115,16 @@ def test_signup_retry_uses_same_pseudonym_timestamp_and_uuid(profile, capture):
     assert first.kwargs['uuid'].version == 5
     assert profile.user.email not in str(first)
     assert 'private-marker' not in str(first)
+
+
+@pytest.mark.parametrize("value", ["canonical", "legacy", "unknown", "private-marker"])
+def test_worker_emits_only_fixed_signup_labels(profile, capture, value):
+    track_event(profile.pk, "user_signed_up", {"signup_host_class": value})
+    properties = capture.call_args.kwargs["properties"]
+    if value == "private-marker":
+        assert "signup_host_class" not in properties
+    else:
+        assert properties["signup_host_class"] == value
 
 
 def test_first_reminder_requires_correct_account_and_first_record(profile, user, capture, django_user_model):
