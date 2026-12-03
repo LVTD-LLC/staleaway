@@ -1,3 +1,7 @@
+# 2026-12-03 — Open the sitemap XML instructions directly
+
+- The sitemap guide now links into the XML helper so readers see its instructions before pasting public sitemap XML.
+
 # 2026-12-01 — Distinguish signup completion hosts
 
 - Label new signup outcomes as canonical, legacy or unknown without recording request URLs or changing signup behavior.
