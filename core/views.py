@@ -129,8 +129,8 @@ class ContentInventoryCompareView(TemplateView):
                 "hint": (
                     "Filter your content spreadsheet to the public pages you plan to review. "
                     "Copy only the page URL cells, one address per line. Leave out the column "
-                    "heading, owner names and notes. Don’t use the sitemap as both lists: "
-                    "you won’t see pages missing from it."
+                    "heading, owner names and notes. If you copy the sitemap into this field, "
+                    "you lose the independent list of pages you meant to include."
                 ),
                 "example": "https://example.com/about\nhttps://example.com/services\nhttps://example.com/contact",
             },
