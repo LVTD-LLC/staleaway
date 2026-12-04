@@ -126,7 +126,12 @@ class ContentInventoryCompareView(TemplateView):
         "inventory_fields": [
             {
                 "key": "inventory", "label": "Intended inventory",
-                "hint": "Public pages you intend to include in this review scope.",
+                "hint": (
+                    "Filter your content spreadsheet to the public pages you plan to review. "
+                    "Copy only the page URL cells, one address per line. Leave out the column "
+                    "heading, owner names and notes. Don’t use the sitemap as both lists: "
+                    "you won’t see pages missing from it."
+                ),
                 "example": "https://example.com/about\nhttps://example.com/services\nhttps://example.com/contact",
             },
             {
