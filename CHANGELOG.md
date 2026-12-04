@@ -1,3 +1,7 @@
+# 2026-12-04 — Prepare the intended inventory from a spreadsheet
+
+- Show editors which cells to copy before comparing their review scope with a sitemap.
+
 # 2026-12-03 — Open the sitemap XML instructions directly
 
 - The sitemap guide now links into the XML helper so readers see its instructions before pasting public sitemap XML.
