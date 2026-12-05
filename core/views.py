@@ -141,7 +141,11 @@ class ContentInventoryCompareView(TemplateView):
             },
             {
                 "key": "imported", "label": "Actual imported records",
-                "hint": "Public page URLs currently listed in your chosen reminder system's import.",
+                "hint": (
+                    "In Staleaway, open your sitemap from the dashboard. On Sitemap Pages, copy the public "
+                    "addresses from the URL column, one per line, including pages marked No under Needs Review. "
+                    "Using another reminder system? Use its saved page addresses, not the original XML or email review links."
+                ),
                 "example": "https://example.com/about\nhttps://example.com/news\nhttps://example.com/archive",
             },
         ],

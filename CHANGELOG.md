@@ -1,3 +1,7 @@
+# 2026-12-05 — Find the imported URLs for an inventory comparison
+
+- Identify the dashboard column that lists imported pages, including pages that do not need review.
+
 # 2026-12-04 — Prepare the intended inventory from a spreadsheet
 
 - Show editors which cells to copy before comparing their review scope with a sitemap.
