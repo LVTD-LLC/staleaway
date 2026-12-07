@@ -30,7 +30,7 @@ Use the [Staleaway reminder workflow](/#how-it-works) if a nudge helps you begin
 
 A page can pass some checks and still need work. “The links work” does not establish that the opening hours are right. Write down the specific conclusion rather than giving the whole page an unsupported pass.
 
-<h3 id="checklist-worksheet">Download the checklist as a one-page worksheet</h3>
+<h3 id="checklist-worksheet">Download the checklist as a worksheet</h3>
 
 - <a href="/static/vendors/downloads/content-review-checklist-worksheet.csv" download="staleaway-content-review-checklist-worksheet.csv">Download the page review worksheet (CSV)</a> — the seven checks above, with blank columns for each result and the evidence behind it.
 
