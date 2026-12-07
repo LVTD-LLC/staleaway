@@ -30,11 +30,13 @@ Use the [Staleaway reminder workflow](/#how-it-works) if a nudge helps you begin
 
 A page can pass some checks and still need work. “The links work” does not establish that the opening hours are right. Write down the specific conclusion rather than giving the whole page an unsupported pass.
 
+[Georgia Tech’s content update checklist](https://comm.iac.gatech.edu/web-content-lifecycle-management/update-checklist) is a useful reference for facts, links, media and presentation. Adapt checks to your page; its institution-specific requirements are not rules for every website.
+
 <h3 id="checklist-worksheet">Download the checklist as a worksheet</h3>
 
 - <a href="/static/vendors/downloads/content-review-checklist-worksheet.csv" download="staleaway-content-review-checklist-worksheet.csv">Download the page review worksheet (CSV)</a> — the seven checks above, with blank columns for each result and the evidence behind it.
 
-Save a copy for each page you review and put the page address in the file name. Mark each check **confirmed**, **problem found**, **uncertain** or **not checked**. “Not checked” is a useful entry: it tells the next reviewer what is still open, which a blank cell or a tick does not. When you finish, copy each problem or uncertainty into its own row of the [review log](#download-review-log), so it can have an owner and a follow-up date.
+Save a copy for each page you review, name it after that page, and enter the page address in your review log. Mark each check **confirmed**, **problem found**, **uncertain** or **not checked**. “Not checked” is a useful entry: it tells the next reviewer what is still open, which a blank cell or a tick does not. When you finish, copy each problem or uncertainty into its own row of the [review log](#download-review-log), so it can have an owner and a follow-up date.
 
 No account is needed. Open the file in your spreadsheet app, choosing UTF-8 and a comma separator if asked, or print it from there. It is a manual aid: filling it in does not save a review in Staleaway or schedule a reminder.
 
@@ -45,8 +47,6 @@ The same checks apply to a new page or a major rewrite, with one important gap. 
 Record that check as **not checked** rather than passing it. Soon after the page goes live, repeat the next-step and narrow-screen checks on the public URL. That first live check is a sensible point to set the page’s next review date.
 
 Staleaway works from pages imported from a sitemap you add, so its reminders help after publication, not with drafts in your editor.
-
-[Georgia Tech’s content update checklist](https://comm.iac.gatech.edu/web-content-lifecycle-management/update-checklist) is a useful reference for facts, links, media and presentation. Adapt checks to your page; its institution-specific requirements are not rules for every website.
 
 ## 1. Choose a page and name the reader’s task
 

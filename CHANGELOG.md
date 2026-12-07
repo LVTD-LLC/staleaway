@@ -1,6 +1,7 @@
 # 2026-12-07 — Download the content review checklist as a worksheet
 
 - The website content review checklist offers a free CSV worksheet and explains which checks wait until a draft is published.
+- Keep the checklist reference with the checklist rather than under the draft-review section, and clarify how to name worksheet copies.
 
 # 2026-12-05 — Find the imported URLs for an inventory comparison
 
