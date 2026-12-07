@@ -9,6 +9,8 @@ Use the [Staleaway reminder workflow](/#how-it-works) if a nudge helps you begin
 <p><strong>On this page</strong></p>
 <ul>
 <li><a href="#review-checklist">Use the checklist</a></li>
+<li><a href="#checklist-worksheet">Download the checklist worksheet</a></li>
+<li><a href="#before-publishing">Review a draft before publishing</a></li>
 <li><a href="#review-priorities">Choose which page to review first</a></li>
 <li><a href="#download-review-log">Download the review log</a></li>
 <li><a href="#owner-handoff">Hand off unfinished work</a></li>
@@ -27,6 +29,22 @@ Use the [Staleaway reminder workflow](/#how-it-works) if a nudge helps you begin
 7. **Follow-up:** Record what you checked, who owns unfinished work and when it needs another look.
 
 A page can pass some checks and still need work. “The links work” does not establish that the opening hours are right. Write down the specific conclusion rather than giving the whole page an unsupported pass.
+
+<h3 id="checklist-worksheet">Download the checklist as a one-page worksheet</h3>
+
+- <a href="/static/vendors/downloads/content-review-checklist-worksheet.csv" download="staleaway-content-review-checklist-worksheet.csv">Download the page review worksheet (CSV)</a> — the seven checks above, with blank columns for each result and the evidence behind it.
+
+Save a copy for each page you review and put the page address in the file name. Mark each check **confirmed**, **problem found**, **uncertain** or **not checked**. “Not checked” is a useful entry: it tells the next reviewer what is still open, which a blank cell or a tick does not. When you finish, copy each problem or uncertainty into its own row of the [review log](#download-review-log), so it can have an owner and a follow-up date.
+
+No account is needed. Open the file in your spreadsheet app, choosing UTF-8 and a comma separator if asked, or print it from there. It is a manual aid: filling it in does not save a review in Staleaway or schedule a reminder.
+
+<h3 id="before-publishing">Reviewing a draft before it is published</h3>
+
+The same checks apply to a new page or a major rewrite, with one important gap. Before publication you can check the purpose, facts and supporting material in the draft, and ask the owner of each important claim to approve it. You often cannot test the real next step: a preview may use a different form, booking link or download location from the published page.
+
+Record that check as **not checked** rather than passing it. Soon after the page goes live, repeat the next-step and narrow-screen checks on the public URL. That first live check is a sensible point to set the page’s next review date.
+
+Staleaway works from pages imported from a sitemap you add, so its reminders help after publication, not with drafts in your editor.
 
 [Georgia Tech’s content update checklist](https://comm.iac.gatech.edu/web-content-lifecycle-management/update-checklist) is a useful reference for facts, links, media and presentation. Adapt checks to your page; its institution-specific requirements are not rules for every website.
 

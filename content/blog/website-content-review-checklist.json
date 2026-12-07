@@ -2,9 +2,9 @@
   "schema_version": 1,
   "slug": "website-content-review-checklist",
   "title": "Website content review checklist",
-  "description": "Review one page at a time with a practical checklist, worked examples and a copyable log. Decide what to keep, fix or verify with an owner.",
+  "description": "Review one page at a time with a practical checklist, a free downloadable worksheet, worked examples and a copyable log. Decide what to keep, fix or escalate.",
   "tags": "content review, website maintenance, content review checklist",
   "author": "Staleaway",
-  "content_sha256": "80baac475e0076f0e172505fd2fbd14bde9ab18640d4b9cec8b1fbf8157b206a",
-  "expected_previous_sha256": "f7dbfa78deacc39569035bdeb644a4afb77f46c3ac66fb18d4b9953ccbba97f1"
+  "content_sha256": "679e517a30f8e10e820aaac2fd46e7d3420ea741e2eb98b7f614856ac53750fe",
+  "expected_previous_sha256": "d8f1bc32533d35c18cb1431c0ef9e1f7f873f481666f2ba1dbe14db323010615"
 }
