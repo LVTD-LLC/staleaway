@@ -123,3 +123,4 @@ def test_documentation_platform_table_is_sourced_and_scoped(client):
         assert f'href="{source}"' in html
     assert "We did not test these products" in html
     assert "The account owner; no reviewer assignment" in html
+    assert "while signed in to the owning account" in html
