@@ -39,7 +39,7 @@ def test_public_discovery_uses_configured_origin(client, settings):
             assert data[0]["url"] == "https://canonical-site.example" + path
             published, modified = {
                 "/for/nonprofits": ("2026-10-23", "2026-11-02"),
-                "/for/documentation": ("2026-11-06", "2026-11-06"),
+                "/for/documentation": ("2026-11-06", "2026-12-08"),
                 "/for/wordpress": ("2026-11-08", "2026-11-08"),
             }[path]
             assert data[0]["datePublished"] == published
@@ -108,3 +108,19 @@ def test_blog_schema_round_trips_text_and_optional_image(client, settings, image
         '<link rel="canonical" href="https://canonical-site.example/blog/schema-check"'
         in response.content.decode()
     )
+
+
+def test_documentation_platform_table_is_sourced_and_scoped(client):
+    html = client.get("/for/documentation").content.decode()
+    assert 'id="docs-platform-reviews"' in html
+    assert 'role="region" aria-labelledby="docs-platform-reviews" tabindex="0"' in html
+    for source in [
+        "https://docs.document360.com/docs/review-reminders",
+        "https://www.notion.com/help/wikis-and-verified-pages",
+        "https://help.getguru.com/docs/verifying-and-unverifying-cards",
+        "https://support.zendesk.com/hc/en-us/articles/5588297664666-About-article-verification-and-how-it-works",
+    ]:
+        assert f'href="{source}"' in html
+    assert "We did not test these products" in html
+    assert "The account owner; no reviewer assignment" in html
+    assert "while signed in to the owning account" in html
