@@ -1,3 +1,7 @@
+# 2026-12-08 — Compare built-in documentation review reminders
+
+- The documentation review page summarizes how Document360, Notion, Guru and Zendesk Knowledge describe review owners, due reviews and verification records, with plan notes and Staleaway's limits beside them.
+
 # 2026-12-07 — Download the content review checklist as a worksheet
 
 - The website content review checklist offers a free CSV worksheet and explains which checks wait until a draft is published.
