@@ -43,7 +43,7 @@ def test_sitemap_public_pages_and_full_blog_modification_timestamp(client, setti
     paths = [url.removeprefix("https://testserver") for url in urls]
     assert sorted(paths) == [
         "/", "/blog", "/blog/public", "/for/documentation", "/for/nonprofits", "/for/wordpress", "/tools",
-        "/tools/content-inventory-compare", "/tools/content-review-planner", "/uses"
+        "/tools/content-inventory-compare", "/tools/content-review-planner", "/tools/sitemap-finder", "/uses"
     ]
     stamp = urls["https://testserver/blog/public"].findtext("s:lastmod", namespaces=ns)
     assert stamp == published.updated_at.isoformat()
