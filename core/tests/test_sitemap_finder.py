@@ -274,34 +274,68 @@ def test_sitemap_finder_is_rate_limited_per_client(client, monkeypatch):
 
 
 def test_fetch_stops_slow_drip_reads_at_deadline(monkeypatch):
+    fake_now = [1000.0]
+    reads = []
+    sent = {}
+
     class SlowResponse:
         status = 200
         headers = {}
-        reads = 0
 
         def read1(self, amt, decode_content=False):
-            SlowResponse.reads += 1
+            reads.append(amt)
             fake_now[0] += 3
             return b"x"
 
-        def release_conn(self):
-            pass
+    class Socket:
+        def settimeout(self, value):
+            sent["read_timeout"] = value
 
-    class Pool:
-        def __init__(self, *args, **kwargs):
-            self.kwargs = kwargs
+        def shutdown(self, how):
+            sent["shutdown"] = how
 
-        def urlopen(self, *args, **kwargs):
-            assert kwargs["redirect"] is False and kwargs["retries"] is False
+    class Connection:
+        def __init__(self, address, **kwargs):
+            sent["address"], sent["kwargs"] = address, kwargs
+            self.sock = None
+
+        def connect(self):
+            self.sock = Socket()
+
+        def request(self, method, path, **kwargs):
+            sent["request"] = (method, path, kwargs)
+
+        def getresponse(self):
             return SlowResponse()
 
         def close(self):
-            pass
+            sent["closed"] = True
 
-    fake_now = [1000.0]
-    monkeypatch.setattr(sitemap_finder.time, "monotonic", lambda: fake_now[0])
-    monkeypatch.setattr(sitemap_finder.urllib3, "HTTPSConnectionPool", Pool)
-    status, _, body = sitemap_finder.fetch("example.com", PUBLIC_IP, "/robots.txt", 1024, deadline=1010.0)
-    assert status == 200 and body == b"xxxx" and SlowResponse.reads == 4
+    monkeypatch.setattr(sitemap_finder, "HTTPSConnection", Connection)
+    status, _, body = sitemap_finder.fetch(
+        "example.com", PUBLIC_IP, "/robots.txt", 1024, deadline=1010.0, clock=lambda: fake_now[0]
+    )
+    assert status == 200 and body == b"xxxx" and len(reads) == 4
+    assert sent["address"] == PUBLIC_IP and sent["closed"] is True
+    assert sent["kwargs"]["server_hostname"] == "example.com"
+    assert sent["kwargs"]["assert_hostname"] == "example.com"
+    assert sent["kwargs"]["cert_reqs"] == "CERT_REQUIRED"
+    assert sent["request"][2]["headers"]["Host"] == "example.com"
+    assert sent["read_timeout"] <= sitemap_finder.READ_TIMEOUT
     with pytest.raises(TimeoutError):
-        sitemap_finder.fetch("example.com", PUBLIC_IP, "/robots.txt", 1024, deadline=999.0)
+        sitemap_finder.fetch("example.com", PUBLIC_IP, "/robots.txt", 1024, deadline=999.0, clock=lambda: 1000.0)
+
+
+def test_watchdog_shuts_down_open_socket():
+    class Socket:
+        calls = []
+
+        def shutdown(self, how):
+            Socket.calls.append(how)
+
+    class Conn:
+        sock = Socket()
+
+    sitemap_finder._abort_connection(Conn())
+    sitemap_finder._abort_connection(type("Unconnected", (), {"sock": None})())
+    assert Socket.calls == [socket.SHUT_RDWR]

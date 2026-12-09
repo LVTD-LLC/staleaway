@@ -10,12 +10,14 @@ small byte cap. Entered domains are never logged or stored.
 import ipaddress
 import re
 import socket
+import threading
 import time
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
 import certifi
 import urllib3
+import urllib3.connection
 
 USER_AGENT = "Mozilla/5.0 (compatible; StaleawaySitemapFinder/1.0; +https://staleaway.com/tools/sitemap-finder)"
 COMMON_PATHS = ("/sitemap.xml", "/sitemap_index.xml", "/wp-sitemap.xml")
@@ -126,28 +128,46 @@ def resolve_public_address(host: str) -> str:
     return str(addresses[0])
 
 
-def fetch(host: str, address: str, path: str, max_bytes: int, deadline: float) -> tuple[int, str, bytes]:
+HTTPSConnection = urllib3.connection.HTTPSConnection
+
+
+def _abort_connection(conn) -> None:
+    sock = getattr(conn, "sock", None)
+    if sock is not None:
+        try:
+            sock.shutdown(socket.SHUT_RDWR)
+        except OSError:
+            pass
+
+
+def fetch(
+    host: str, address: str, path: str, max_bytes: int, deadline: float, clock=time.monotonic
+) -> tuple[int, str, bytes]:
     """GET one path from a pinned public address; never follow redirects.
 
-    Reads stop at ``max_bytes`` or the monotonic ``deadline``, whichever comes
-    first, so a slow-drip server cannot hold a worker beyond one read timeout.
+    A watchdog shuts the socket down at the monotonic ``deadline`` and body reads
+    stop at ``max_bytes`` or the deadline, so a slow-drip server cannot hold a
+    worker thread for longer than the remaining lookup budget.
     """
-    remaining = deadline - time.monotonic()
+    remaining = deadline - clock()
     if remaining <= 0:
         raise TimeoutError("lookup budget exhausted")
-    pool = urllib3.HTTPSConnectionPool(
+    conn = HTTPSConnection(
         address,
         port=443,
+        timeout=min(CONNECT_TIMEOUT, remaining),
         server_hostname=host,
         assert_hostname=host,
         cert_reqs="CERT_REQUIRED",
         ca_certs=certifi.where(),
-        timeout=urllib3.Timeout(connect=min(CONNECT_TIMEOUT, remaining), read=min(READ_TIMEOUT, remaining)),
-        retries=False,
-        maxsize=1,
     )
+    watchdog = threading.Timer(remaining, _abort_connection, args=(conn,))
+    watchdog.daemon = True
+    watchdog.start()
     try:
-        response = pool.urlopen(
+        conn.connect()
+        conn.sock.settimeout(min(READ_TIMEOUT, max(deadline - clock(), 0.1)))
+        conn.request(
             "GET",
             path,
             headers={
@@ -156,26 +176,22 @@ def fetch(host: str, address: str, path: str, max_bytes: int, deadline: float) -
                 "Accept": "text/plain, application/xml, text/xml;q=0.9, */*;q=0.1",
                 "Accept-Encoding": "identity",
             },
-            redirect=False,
-            retries=False,
             preload_content=False,
+            decode_content=False,
         )
-        try:
-            chunks: list[bytes] = []
-            size = 0
-            while response.status == 200 and size < max_bytes and time.monotonic() < deadline:
-                chunk = response.read1(min(READ_CHUNK, max_bytes - size), decode_content=False)
-                if not chunk:
-                    break
-                chunks.append(chunk)
-                size += len(chunk)
-            body = b"".join(chunks)
-            location = response.headers.get("Location", "")
-            return response.status, location, body
-        finally:
-            response.release_conn()
+        response = conn.getresponse()
+        chunks: list[bytes] = []
+        size = 0
+        while response.status == 200 and size < max_bytes and clock() < deadline:
+            chunk = response.read1(min(READ_CHUNK, max_bytes - size), decode_content=False)
+            if not chunk:
+                break
+            chunks.append(chunk)
+            size += len(chunk)
+        return response.status, response.headers.get("Location", ""), b"".join(chunks)
     finally:
-        pool.close()
+        watchdog.cancel()
+        conn.close()
 
 
 def _clean_location(location: str) -> str:
