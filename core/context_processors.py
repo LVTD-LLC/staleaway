@@ -36,6 +36,7 @@ def posthog_api_key(request):
             "tools",
             "content_review_planner",
             "content_inventory_compare",
+            "sitemap_finder",
             "for_nonprofits",
             "for_documentation",
             "for_wordpress",

@@ -7,6 +7,7 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.messages.views import SuccessMessageMixin
+from django.core.cache import cache
 from django.shortcuts import redirect
 from django.urls import reverse, reverse_lazy
 from django.views.generic import DetailView, ListView, TemplateView, UpdateView
@@ -16,6 +17,7 @@ from core.blog_publishing import is_repository_post
 from core.choices import BlogPostStatus
 from core.forms import ProfileUpdateForm, SitemapForm, SitemapSettingsForm
 from core.models import BlogPost, Feedback, Page, Profile, Sitemap
+from core.sitemap_finder import FinderInputError, find_sitemaps
 from staleaway.utils import get_staleaway_logger
 
 logger = get_staleaway_logger(__name__)
@@ -118,6 +120,55 @@ class ContentReviewPlannerView(TemplateView):
             slug="website-content-review-checklist", status=BlogPostStatus.PUBLISHED
         ).first()
         return context
+
+
+SITEMAP_FINDER_CLIENT_LIMIT = 12
+SITEMAP_FINDER_GLOBAL_LIMIT = 300
+SITEMAP_FINDER_WINDOW_SECONDS = 600
+
+
+def _sitemap_finder_allowed(request) -> bool:
+    """Bound outbound lookups per client and per process without storing inputs."""
+    forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip()
+    client = forwarded or request.META.get("REMOTE_ADDR", "unknown")
+    keys = [
+        (f"sitemap-finder:client:{client}", SITEMAP_FINDER_CLIENT_LIMIT),
+        ("sitemap-finder:global", SITEMAP_FINDER_GLOBAL_LIMIT),
+    ]
+    for key, limit in keys:
+        cache.add(key, 0, SITEMAP_FINDER_WINDOW_SECONDS)
+        try:
+            count = cache.incr(key)
+        except ValueError:
+            cache.set(key, 1, SITEMAP_FINDER_WINDOW_SECONDS)
+            count = 1
+        if count > limit:
+            return False
+    return True
+
+
+class SitemapFinderView(TemplateView):
+    template_name = "tools/sitemap_finder.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["sitemap_guide"] = BlogPost.objects.filter(
+            slug="find-your-website-sitemap", status=BlogPostStatus.PUBLISHED
+        ).first()
+        return context
+
+    def post(self, request, *args, **kwargs):
+        context = self.get_context_data(**kwargs)
+        raw = request.POST.get("site", "")[:300]
+        context["submitted"] = raw
+        if not _sitemap_finder_allowed(request):
+            context["finder_error"] = "Too many lookups from this connection. Wait ten minutes and try again."
+            return self.render_to_response(context, status=429)
+        try:
+            context["finder_result"] = find_sitemaps(raw)
+        except FinderInputError as error:
+            context["finder_error"] = str(error)
+        return self.render_to_response(context)
 
 
 class ContentInventoryCompareView(TemplateView):
