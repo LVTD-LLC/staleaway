@@ -18,13 +18,16 @@ PUBLIC_IP = "93.184.215.14"
 
 @pytest.fixture(autouse=True)
 def clear_cache():
+    from core import views
+
     cache.clear()
+    views._sitemap_finder_global.update(window=0, count=0)
     yield
     cache.clear()
 
 
 def fake_fetcher(responses, calls=None):
-    def fetcher(host, address, path, max_bytes):
+    def fetcher(host, address, path, max_bytes, deadline):
         if calls is not None:
             calls.append((host, address, path, max_bytes))
         value = responses.get((host, path), (404, "", b""))
@@ -56,6 +59,8 @@ def test_normalize_host_accepts_public_domains(raw, expected):
         "localhost",
         "127.0.0.1",
         "http://[::1]/",
+        "https://[abc",
+        "http://[::1",
         "https://10.0.0.1/robots.txt",
         "example.com:8080",
         "https://user:pass@example.com",
@@ -71,7 +76,7 @@ def test_normalize_host_rejects_unsafe_or_invalid_input(raw):
         normalize_host(raw)
 
 
-@pytest.mark.parametrize("address", ["127.0.0.1", "10.1.2.3", "169.254.169.254", "192.168.0.5", "::1", "fd00::1", "100.64.0.1"])
+@pytest.mark.parametrize("address", ["64:ff9b::7f00:1", "127.0.0.1", "10.1.2.3", "169.254.169.254", "192.168.0.5", "::1", "fd00::1", "100.64.0.1"])
 def test_resolver_rejects_any_non_global_address(monkeypatch, address):
     family = socket.AF_INET6 if ":" in address else socket.AF_INET
     monkeypatch.setattr(
@@ -113,6 +118,7 @@ def test_parse_robots_keeps_http_sitemap_lines_in_order():
         b"Sitemap: https://example.com/sitemap_index.xml\n"
         b"sitemap:https://cdn.example.net/news.xml # comment\n"
         b"SITEMAP: javascript:alert(1)\n"
+        b"Sitemap: http://[x\n"
         b"Sitemap: https://example.com/sitemap_index.xml\n"
     )
     declared, truncated = parse_robots(body)
@@ -215,8 +221,6 @@ def test_sitemap_finder_post_renders_results_without_persisting_input(client, se
         ("example.com", "/robots.txt"): (200, "", b"Sitemap: https://example.com/post-sitemap.xml\n"),
         ("example.com", "/sitemap.xml"): (200, "", b"<urlset>"),
     }
-    monkeypatch.setattr(sitemap_finder, "resolve_public_address", lambda host: PUBLIC_IP)
-    monkeypatch.setattr(sitemap_finder, "fetch", fake_fetcher(responses))
     monkeypatch.setattr(
         "core.views.find_sitemaps",
         lambda raw: find_sitemaps(raw, resolver=lambda host: PUBLIC_IP, fetcher=fake_fetcher(responses)),
@@ -260,3 +264,44 @@ def test_sitemap_finder_is_rate_limited_per_client(client, monkeypatch):
     assert "Too many lookups" in blocked.content.decode()
     assert len(calls) == 12
     assert client.post(reverse("sitemap_finder"), {"site": "example.com"}, REMOTE_ADDR="203.0.113.10").status_code == 200
+    spoofed = client.post(
+        reverse("sitemap_finder"),
+        {"site": "example.com"},
+        REMOTE_ADDR="10.0.0.2",
+        HTTP_X_FORWARDED_FOR="198.51.100.77, 203.0.113.9",
+    )
+    assert spoofed.status_code == 429
+
+
+def test_fetch_stops_slow_drip_reads_at_deadline(monkeypatch):
+    class SlowResponse:
+        status = 200
+        headers = {}
+        reads = 0
+
+        def read1(self, amt, decode_content=False):
+            SlowResponse.reads += 1
+            fake_now[0] += 3
+            return b"x"
+
+        def release_conn(self):
+            pass
+
+    class Pool:
+        def __init__(self, *args, **kwargs):
+            self.kwargs = kwargs
+
+        def urlopen(self, *args, **kwargs):
+            assert kwargs["redirect"] is False and kwargs["retries"] is False
+            return SlowResponse()
+
+        def close(self):
+            pass
+
+    fake_now = [1000.0]
+    monkeypatch.setattr(sitemap_finder.time, "monotonic", lambda: fake_now[0])
+    monkeypatch.setattr(sitemap_finder.urllib3, "HTTPSConnectionPool", Pool)
+    status, _, body = sitemap_finder.fetch("example.com", PUBLIC_IP, "/robots.txt", 1024, deadline=1010.0)
+    assert status == 200 and body == b"xxxx" and SlowResponse.reads == 4
+    with pytest.raises(TimeoutError):
+        sitemap_finder.fetch("example.com", PUBLIC_IP, "/robots.txt", 1024, deadline=999.0)

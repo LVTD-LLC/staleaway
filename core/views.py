@@ -1,3 +1,6 @@
+import threading
+import time
+
 from allauth.account.models import EmailAddress
 from allauth.account.utils import send_email_confirmation
 from allauth.account.views import SignupView
@@ -125,25 +128,34 @@ class ContentReviewPlannerView(TemplateView):
 SITEMAP_FINDER_CLIENT_LIMIT = 12
 SITEMAP_FINDER_GLOBAL_LIMIT = 300
 SITEMAP_FINDER_WINDOW_SECONDS = 600
+_sitemap_finder_global = {"window": 0, "count": 0}
+_sitemap_finder_lock = threading.Lock()
+
+
+def _sitemap_finder_client(request) -> str:
+    """Use the address appended by the reverse proxy, not a visitor-supplied entry."""
+    forwarded = [part.strip() for part in request.META.get("HTTP_X_FORWARDED_FOR", "").split(",") if part.strip()]
+    return forwarded[-1] if forwarded else request.META.get("REMOTE_ADDR", "unknown")
 
 
 def _sitemap_finder_allowed(request) -> bool:
     """Bound outbound lookups per client and per process without storing inputs."""
-    forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip()
-    client = forwarded or request.META.get("REMOTE_ADDR", "unknown")
-    keys = [
-        (f"sitemap-finder:client:{client}", SITEMAP_FINDER_CLIENT_LIMIT),
-        ("sitemap-finder:global", SITEMAP_FINDER_GLOBAL_LIMIT),
-    ]
-    for key, limit in keys:
+    window = int(time.time() // SITEMAP_FINDER_WINDOW_SECONDS)
+    with _sitemap_finder_lock:
+        if _sitemap_finder_global["window"] != window:
+            _sitemap_finder_global.update(window=window, count=0)
+        if _sitemap_finder_global["count"] >= SITEMAP_FINDER_GLOBAL_LIMIT:
+            return False
+        key = f"sitemap-finder:client:{window}:{_sitemap_finder_client(request)}"
         cache.add(key, 0, SITEMAP_FINDER_WINDOW_SECONDS)
         try:
             count = cache.incr(key)
         except ValueError:
             cache.set(key, 1, SITEMAP_FINDER_WINDOW_SECONDS)
             count = 1
-        if count > limit:
+        if count > SITEMAP_FINDER_CLIENT_LIMIT:
             return False
+        _sitemap_finder_global["count"] += 1
     return True
 
 

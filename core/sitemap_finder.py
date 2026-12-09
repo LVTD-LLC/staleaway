@@ -23,8 +23,11 @@ ROBOTS_MAX_BYTES = 256 * 1024
 PROBE_MAX_BYTES = 8 * 1024
 MAX_DECLARED = 20
 MAX_INPUT_LENGTH = 300
-TOTAL_BUDGET_SECONDS = 15
-TIMEOUT = urllib3.Timeout(connect=3.0, read=4.0)
+TOTAL_BUDGET_SECONDS = 12
+CONNECT_TIMEOUT = 3.0
+READ_TIMEOUT = 4.0
+READ_CHUNK = 4096
+NAT64_NETWORKS = (ipaddress.ip_network("64:ff9b::/96"), ipaddress.ip_network("64:ff9b:1::/48"))
 LABEL_RE = re.compile(r"^(?!-)[a-z0-9-]{1,63}(?<!-)$")
 SITEMAP_LINE_RE = re.compile(r"^\s*sitemap\s*:\s*(\S+)", re.IGNORECASE)
 
@@ -72,7 +75,10 @@ def normalize_host(raw: str) -> str:
         raise FinderInputError("Enter a single website address without spaces.")
     if "://" not in value:
         value = "https://" + value
-    parts = urlsplit(value)
+    try:
+        parts = urlsplit(value)
+    except ValueError as error:
+        raise FinderInputError("Enter a valid domain name, such as example.com.") from error
     if parts.scheme.lower() not in {"http", "https"}:
         raise FinderInputError("Enter a website address that starts with http or https.")
     try:
@@ -111,7 +117,7 @@ def resolve_public_address(host: str) -> str:
     addresses = []
     for info in infos:
         address = ipaddress.ip_address(info[4][0].split("%")[0])
-        if not address.is_global:
+        if not address.is_global or any(address in network for network in NAT64_NETWORKS):
             raise FinderInputError("That domain does not point to a public internet address.")
         addresses.append(address)
     if not addresses:
@@ -120,8 +126,15 @@ def resolve_public_address(host: str) -> str:
     return str(addresses[0])
 
 
-def fetch(host: str, address: str, path: str, max_bytes: int) -> tuple[int, str, bytes]:
-    """GET one path from a pinned public address; never follow redirects."""
+def fetch(host: str, address: str, path: str, max_bytes: int, deadline: float) -> tuple[int, str, bytes]:
+    """GET one path from a pinned public address; never follow redirects.
+
+    Reads stop at ``max_bytes`` or the monotonic ``deadline``, whichever comes
+    first, so a slow-drip server cannot hold a worker beyond one read timeout.
+    """
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise TimeoutError("lookup budget exhausted")
     pool = urllib3.HTTPSConnectionPool(
         address,
         port=443,
@@ -129,7 +142,7 @@ def fetch(host: str, address: str, path: str, max_bytes: int) -> tuple[int, str,
         assert_hostname=host,
         cert_reqs="CERT_REQUIRED",
         ca_certs=certifi.where(),
-        timeout=TIMEOUT,
+        timeout=urllib3.Timeout(connect=min(CONNECT_TIMEOUT, remaining), read=min(READ_TIMEOUT, remaining)),
         retries=False,
         maxsize=1,
     )
@@ -148,7 +161,15 @@ def fetch(host: str, address: str, path: str, max_bytes: int) -> tuple[int, str,
             preload_content=False,
         )
         try:
-            body = response.read(max_bytes, decode_content=False) if response.status == 200 else b""
+            chunks: list[bytes] = []
+            size = 0
+            while response.status == 200 and size < max_bytes and time.monotonic() < deadline:
+                chunk = response.read1(min(READ_CHUNK, max_bytes - size), decode_content=False)
+                if not chunk:
+                    break
+                chunks.append(chunk)
+                size += len(chunk)
+            body = b"".join(chunks)
             location = response.headers.get("Location", "")
             return response.status, location, body
         finally:
@@ -187,7 +208,11 @@ def parse_robots(body: bytes) -> tuple[list[str], bool]:
         if not match:
             continue
         url = match.group(1)
-        if urlsplit(url).scheme.lower() not in {"http", "https"} or len(url) > 2048 or url in declared:
+        try:
+            scheme = urlsplit(url).scheme.lower()
+        except ValueError:
+            continue
+        if scheme not in {"http", "https"} or len(url) > 2048 or url in declared:
             continue
         if len(declared) >= MAX_DECLARED:
             truncated = True
@@ -200,24 +225,28 @@ def _www_counterpart(host: str, location: str) -> str:
     try:
         parts = urlsplit(location)
         target = (parts.hostname or "").rstrip(".").lower()
+        port = parts.port
     except ValueError:
         return ""
-    if parts.scheme.lower() != "https" or parts.path not in {"/robots.txt"} or parts.port:
+    if parts.scheme.lower() != "https" or parts.path != "/robots.txt" or port:
         return ""
     if target == f"www.{host}" or (host.startswith("www.") and target == host[4:]):
         return target
     return ""
 
 
-def find_sitemaps(raw_input: str, *, resolver=resolve_public_address, fetcher=fetch, clock=time.monotonic) -> FinderResult:
+def find_sitemaps(raw_input: str, *, resolver=None, fetcher=None, clock=time.monotonic) -> FinderResult:
+    resolver = resolver or resolve_public_address
+    fetcher = fetcher or fetch
     host = normalize_host(raw_input)
     started = clock()
+    deadline = started + TOTAL_BUDGET_SECONDS
     address = resolver(host)
     result = FinderResult(host=host, robots_outcome="error")
 
     def run_robots():
         try:
-            status, location, body = fetcher(result.host, address, "/robots.txt", ROBOTS_MAX_BYTES)
+            status, location, body = fetcher(result.host, address, "/robots.txt", ROBOTS_MAX_BYTES, deadline)
         except Exception:  # noqa: BLE001 - every network failure is reported the same way
             return "error", "", b""
         outcome, detail = _classify(status, location, b"")
@@ -238,12 +267,12 @@ def find_sitemaps(raw_input: str, *, resolver=resolve_public_address, fetcher=fe
         result.declared, result.declared_truncated = parse_robots(body)
 
     for path in COMMON_PATHS:
-        if clock() - started > TOTAL_BUDGET_SECONDS:
+        if clock() >= deadline:
             result.budget_exhausted = True
             break
         url = f"https://{result.host}{path}"
         try:
-            status, location, probe_body = fetcher(result.host, address, path, PROBE_MAX_BYTES)
+            status, location, probe_body = fetcher(result.host, address, path, PROBE_MAX_BYTES, deadline)
         except Exception:  # noqa: BLE001
             result.probes.append(Probe(url=url, outcome="error", detail="No response"))
             continue
