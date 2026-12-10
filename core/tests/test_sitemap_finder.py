@@ -445,14 +445,12 @@ def test_sitemap_finder_rejects_lookups_when_all_slots_are_busy(client, monkeypa
     calls = []
     monkeypatch.setattr("core.views.find_sitemaps", lambda raw: calls.append(raw))
     assert views._sitemap_finder_slots.acquire(blocking=False)
-    assert views._sitemap_finder_slots.acquire(blocking=False)
     try:
         busy = client.post(reverse("sitemap_finder"), {"site": "example.com"})
         assert busy.status_code == 429
         assert "busy" in busy.content.decode()
         assert calls == []
     finally:
-        views._sitemap_finder_slots.release()
         views._sitemap_finder_slots.release()
     assert client.post(reverse("sitemap_finder"), {"site": "example.com"}).status_code == 200
     assert calls == ["example.com"]

@@ -130,8 +130,9 @@ SITEMAP_FINDER_GLOBAL_LIMIT = 300
 SITEMAP_FINDER_WINDOW_SECONDS = 600
 _sitemap_finder_global = {"window": 0, "count": 0}
 _sitemap_finder_lock = threading.Lock()
-# Each lookup can hold a gunicorn thread for the whole budget; keep most threads free.
-_sitemap_finder_slots = threading.BoundedSemaphore(2)
+# Each lookup can hold a gunicorn thread for the whole budget. One slot per worker
+# process (3 workers x 2 threads in production) keeps at least half the threads free.
+_sitemap_finder_slots = threading.BoundedSemaphore(1)
 
 
 def _sitemap_finder_client(request) -> str:
