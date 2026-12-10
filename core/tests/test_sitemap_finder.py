@@ -76,7 +76,7 @@ def test_normalize_host_rejects_unsafe_or_invalid_input(raw):
         normalize_host(raw)
 
 
-@pytest.mark.parametrize("address", ["64:ff9b::7f00:1", "127.0.0.1", "10.1.2.3", "169.254.169.254", "192.168.0.5", "::1", "fd00::1", "100.64.0.1"])
+@pytest.mark.parametrize("address", ["64:ff9b::7f00:1", "2002:c0a8:0101::1", "127.0.0.1", "10.1.2.3", "169.254.169.254", "192.168.0.5", "::1", "fd00::1", "100.64.0.1"])
 def test_resolver_rejects_any_non_global_address(monkeypatch, address):
     family = socket.AF_INET6 if ":" in address else socket.AF_INET
     monkeypatch.setattr(
@@ -324,10 +324,9 @@ def test_fetch_stops_slow_drip_reads_at_deadline(monkeypatch):
             sent["closed"] = True
 
     monkeypatch.setattr(sitemap_finder, "HTTPSConnection", Connection)
-    status, _, body = sitemap_finder.fetch(
-        "example.com", PUBLIC_IP, "/robots.txt", 1024, deadline=1010.0, clock=lambda: fake_now[0]
-    )
-    assert status == 200 and body == b"xxxx" and len(reads) == 4
+    with pytest.raises(TimeoutError):
+        sitemap_finder.fetch("example.com", PUBLIC_IP, "/robots.txt", 1024, deadline=1010.0, clock=lambda: fake_now[0])
+    assert len(reads) == 4
     assert sent["address"] == PUBLIC_IP and sent["closed"] is True
     assert sent["kwargs"]["server_hostname"] == "example.com"
     assert sent["kwargs"]["assert_hostname"] == "example.com"
@@ -355,3 +354,124 @@ def test_watchdog_shuts_down_open_socket():
     sitemap_finder._abort_connection(type("Released", (), {"sock": None})(), {"sock": held})
     sitemap_finder._abort_connection(Conn(), {"sock": Conn.sock})
     assert Socket.calls == [socket.SHUT_RDWR] * 3
+
+
+def _fake_connection(body_chunks, headers, sent):
+    class Response:
+        status = 200
+
+        def __init__(self):
+            self.headers = headers
+            self.chunks = list(body_chunks)
+
+        def read1(self, amt, decode_content=False):
+            return self.chunks.pop(0) if self.chunks else b""
+
+        def close(self):
+            sent["response_closed"] = True
+
+    class Connection:
+        def __init__(self, address, **kwargs):
+            self.sock = None
+
+        def connect(self):
+            self.sock = object()
+
+        def request(self, *args, **kwargs):
+            pass
+
+        def getresponse(self):
+            return Response()
+
+        def close(self):
+            sent["closed"] = True
+
+    return Connection
+
+
+def test_fetch_treats_short_body_as_incomplete(monkeypatch):
+    sent = {}
+    monkeypatch.setattr(sitemap_finder, "HTTPSConnection", _fake_connection([b"User-agent: *\n"], {"Content-Length": "500"}, sent))
+    with pytest.raises(TimeoutError):
+        sitemap_finder.fetch("example.com", PUBLIC_IP, "/robots.txt", 1024, deadline=2000.0, clock=lambda: 1000.0)
+    assert sent["closed"] is True
+
+
+def test_fetch_returns_complete_and_capped_bodies(monkeypatch):
+    sent = {}
+    monkeypatch.setattr(sitemap_finder, "HTTPSConnection", _fake_connection([b"abc"], {"Content-Length": "3"}, sent))
+    assert sitemap_finder.fetch("example.com", PUBLIC_IP, "/x", 1024, deadline=2000.0, clock=lambda: 1000.0)[2] == b"abc"
+    monkeypatch.setattr(sitemap_finder, "HTTPSConnection", _fake_connection([b"abcd"], {"Content-Length": "999"}, sent))
+    assert sitemap_finder.fetch("example.com", PUBLIC_IP, "/x", 4, deadline=2000.0, clock=lambda: 1000.0)[2] == b"abcd"
+    monkeypatch.setattr(sitemap_finder, "HTTPSConnection", _fake_connection([b"no length"], {}, sent))
+    assert sitemap_finder.fetch("example.com", PUBLIC_IP, "/x", 1024, deadline=2000.0, clock=lambda: 1000.0)[2] == b"no length"
+
+
+def test_incomplete_robots_read_is_reported_as_unchecked():
+    def fetcher(host, address, path, max_bytes, deadline):
+        if path == "/robots.txt":
+            raise TimeoutError("cut off")
+        return 404, "", b""
+
+    result = find_sitemaps("example.com", resolver=lambda host: PUBLIC_IP, fetcher=fetcher)
+    assert result.robots_outcome == "error"
+    assert not result.found_anything
+
+
+def test_resolver_gives_up_at_deadline(monkeypatch):
+    import threading
+
+    release = threading.Event()
+
+    def slow(*args, **kwargs):
+        release.wait(5)
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (PUBLIC_IP, 443))]
+
+    monkeypatch.setattr(sitemap_finder.socket, "getaddrinfo", slow)
+    import time
+
+    started = time.monotonic()
+    with pytest.raises(FinderInputError, match="in time"):
+        resolve_public_address("example.com", deadline=started + 0.2)
+    assert time.monotonic() - started < 2
+    release.set()
+    with pytest.raises(FinderInputError, match="in time"):
+        resolve_public_address("example.com", deadline=started - 1)
+
+
+def test_sitemap_finder_rejects_lookups_when_all_slots_are_busy(client, monkeypatch):
+    from core import views
+
+    calls = []
+    monkeypatch.setattr("core.views.find_sitemaps", lambda raw: calls.append(raw))
+    assert views._sitemap_finder_slots.acquire(blocking=False)
+    assert views._sitemap_finder_slots.acquire(blocking=False)
+    try:
+        busy = client.post(reverse("sitemap_finder"), {"site": "example.com"})
+        assert busy.status_code == 429
+        assert "busy" in busy.content.decode()
+        assert calls == []
+    finally:
+        views._sitemap_finder_slots.release()
+        views._sitemap_finder_slots.release()
+    assert client.post(reverse("sitemap_finder"), {"site": "example.com"}).status_code == 200
+    assert calls == ["example.com"]
+
+
+def test_sentry_hooks_keep_sitemap_finder_input_private():
+    from staleaway import settings as project_settings
+
+    event = {
+        "transaction": "/tools/sitemap-finder",
+        "request": {"url": "https://staleaway.com/tools/sitemap-finder", "data": {"site": "secret.example"}},
+        "breadcrumbs": {"values": [{"data": {"url": "https://93.184.215.14/robots.txt"}}]},
+        "exception": {"values": [{"stacktrace": {"frames": [{"function": "post", "vars": {"raw": "secret.example"}}]}}]},
+    }
+    scrubbed = project_settings.sentry_before_send(event, {})
+    assert "data" not in scrubbed["request"] and "breadcrumbs" not in scrubbed
+    assert "vars" not in scrubbed["exception"]["values"][0]["stacktrace"]["frames"][0]
+    assert "secret.example" not in repr(scrubbed)
+    assert project_settings.sentry_before_send_transaction({"transaction": "/tools/sitemap-finder"}, {}) is None
+    other = {"transaction": "/blog", "request": {"url": "https://staleaway.com/blog", "data": {"q": "x"}}}
+    assert project_settings.sentry_before_send(other, {})["request"]["data"] == {"q": "x"}
+    assert project_settings.sentry_before_send_transaction(other, {}) is other

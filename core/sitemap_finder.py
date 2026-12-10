@@ -28,7 +28,12 @@ MAX_INPUT_LENGTH = 300
 TOTAL_BUDGET_SECONDS = 12
 SOCKET_TIMEOUT = 4.0
 READ_CHUNK = 4096
-NAT64_NETWORKS = (ipaddress.ip_network("64:ff9b::/96"), ipaddress.ip_network("64:ff9b:1::/48"))
+# NAT64 and 6to4 prefixes can embed private IPv4 addresses.
+BLOCKED_NETWORKS = (
+    ipaddress.ip_network("64:ff9b::/96"),
+    ipaddress.ip_network("64:ff9b:1::/48"),
+    ipaddress.ip_network("2002::/16"),
+)
 LABEL_RE = re.compile(r"^(?!-)[a-z0-9-]{1,63}(?<!-)$")
 SITEMAP_LINE_RE = re.compile(r"^\s*sitemap\s*:\s*(\S+)", re.IGNORECASE)
 
@@ -110,15 +115,47 @@ def normalize_host(raw: str) -> str:
     return host
 
 
-def resolve_public_address(host: str) -> str:
+DNS_TIMEOUT_MESSAGE = "That domain's address could not be looked up in time. Try again later."
+
+
+def _getaddrinfo_within(host: str, deadline: float | None, clock) -> list:
+    """Run getaddrinfo, giving up when the lookup deadline passes.
+
+    ``getaddrinfo`` cannot be cancelled, so a slow resolver is left to finish on a
+    daemon thread while the request thread returns inside the lookup budget.
+    """
+    if deadline is None:
+        return socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+    remaining = deadline - clock()
+    if remaining <= 0:
+        raise FinderInputError(DNS_TIMEOUT_MESSAGE)
+    box: dict = {}
+
+    def work():
+        try:
+            box["infos"] = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+        except BaseException as error:  # noqa: BLE001 - re-raised on the request thread
+            box["error"] = error
+
+    worker = threading.Thread(target=work, daemon=True)
+    worker.start()
+    worker.join(remaining)
+    if worker.is_alive():
+        raise FinderInputError(DNS_TIMEOUT_MESSAGE)
+    if "error" in box:
+        raise box["error"]
+    return box["infos"]
+
+
+def resolve_public_address(host: str, deadline: float | None = None, clock=time.monotonic) -> str:
     try:
-        infos = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+        infos = _getaddrinfo_within(host, deadline, clock)
     except (socket.gaierror, UnicodeError) as error:
         raise FinderInputError("That domain could not be found. Check the spelling and try again.") from error
     addresses = []
     for info in infos:
         address = ipaddress.ip_address(info[4][0].split("%")[0])
-        if not address.is_global or any(address in network for network in NAT64_NETWORKS):
+        if not address.is_global or any(address in network for network in BLOCKED_NETWORKS):
             raise FinderInputError("That domain does not point to a public internet address.")
         addresses.append(address)
     if not addresses:
@@ -189,6 +226,11 @@ def fetch(
                 break
             chunks.append(chunk)
             size += len(chunk)
+        if response.status == 200 and size < max_bytes:
+            declared_length = str(response.headers.get("Content-Length", "")).strip()
+            if clock() >= deadline or (declared_length.isdigit() and size < int(declared_length)):
+                # A body cut off by the deadline or watchdog is not a definite answer.
+                raise TimeoutError("response ended before it was complete")
         return response.status, response.headers.get("Location", ""), b"".join(chunks)
     finally:
         watchdog.cancel()
@@ -255,11 +297,15 @@ def _www_counterpart(host: str, location: str) -> str:
 
 
 def find_sitemaps(raw_input: str, *, resolver=None, fetcher=None, clock=time.monotonic) -> FinderResult:
-    resolver = resolver or resolve_public_address
     fetcher = fetcher or fetch
     host = normalize_host(raw_input)
     started = clock()
     deadline = started + TOTAL_BUDGET_SECONDS
+    if resolver is None:
+
+        def resolver(name):
+            return resolve_public_address(name, deadline=deadline, clock=clock)
+
     address = resolver(host)
     result = FinderResult(host=host, robots_outcome="error")
 
@@ -293,7 +339,7 @@ def find_sitemaps(raw_input: str, *, resolver=None, fetcher=None, clock=time.mon
         try:
             status, location, probe_body = fetcher(result.host, address, path, PROBE_MAX_BYTES, deadline)
         except Exception:  # noqa: BLE001
-            result.probes.append(Probe(url=url, outcome="error", detail="No response"))
+            result.probes.append(Probe(url=url, outcome="error", detail="No complete response"))
             continue
         probe_outcome, probe_detail = _classify(status, location, probe_body)
         result.probes.append(Probe(url=url, outcome=probe_outcome, detail=probe_detail))

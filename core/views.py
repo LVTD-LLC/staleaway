@@ -130,10 +130,16 @@ SITEMAP_FINDER_GLOBAL_LIMIT = 300
 SITEMAP_FINDER_WINDOW_SECONDS = 600
 _sitemap_finder_global = {"window": 0, "count": 0}
 _sitemap_finder_lock = threading.Lock()
+# Each lookup can hold a gunicorn thread for the whole budget; keep most threads free.
+_sitemap_finder_slots = threading.BoundedSemaphore(2)
 
 
 def _sitemap_finder_client(request) -> str:
-    """Use the address appended by the reverse proxy, not a visitor-supplied entry."""
+    """Use the address appended by the reverse proxy, not a visitor-supplied entry.
+
+    Assumes exactly one trusted proxy (CapRover nginx) in front of the app. Revisit
+    if a CDN or second proxy is added, or every visitor will share one key.
+    """
     forwarded = [part.strip() for part in request.META.get("HTTP_X_FORWARDED_FOR", "").split(",") if part.strip()]
     return forwarded[-1] if forwarded else request.META.get("REMOTE_ADDR", "unknown")
 
@@ -176,14 +182,20 @@ class SitemapFinderView(TemplateView):
         if not settings.SITEMAP_FINDER_ENABLED:
             context["finder_error"] = "The sitemap finder is paused right now. Try again later."
             return self.render_to_response(context, status=503)
-        if not _sitemap_finder_allowed(request):
-            context["finder_error"] = "Too many lookups from this connection. Wait ten minutes and try again."
+        if not _sitemap_finder_slots.acquire(blocking=False):
+            context["finder_error"] = "The sitemap finder is busy. Try again in a minute."
             return self.render_to_response(context, status=429)
         try:
-            context["finder_result"] = find_sitemaps(raw)
-        except FinderInputError as error:
-            context["finder_error"] = str(error)
-        return self.render_to_response(context)
+            if not _sitemap_finder_allowed(request):
+                context["finder_error"] = "Too many lookups from this connection. Wait ten minutes and try again."
+                return self.render_to_response(context, status=429)
+            try:
+                context["finder_result"] = find_sitemaps(raw)
+            except FinderInputError as error:
+                context["finder_error"] = str(error)
+            return self.render_to_response(context)
+        finally:
+            _sitemap_finder_slots.release()
 
 
 class ContentInventoryCompareView(TemplateView):
