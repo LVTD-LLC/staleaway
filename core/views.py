@@ -173,6 +173,9 @@ class SitemapFinderView(TemplateView):
         context = self.get_context_data(**kwargs)
         raw = request.POST.get("site", "")[:300]
         context["submitted"] = raw
+        if not settings.SITEMAP_FINDER_ENABLED:
+            context["finder_error"] = "The sitemap finder is paused right now. Try again later."
+            return self.render_to_response(context, status=503)
         if not _sitemap_finder_allowed(request):
             context["finder_error"] = "Too many lookups from this connection. Wait ten minutes and try again."
             return self.render_to_response(context, status=429)

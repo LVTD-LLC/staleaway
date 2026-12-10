@@ -69,6 +69,9 @@ LEGACY_HOSTS = env.list("LEGACY_HOSTS", default=[])
 ALLOWED_HOSTS.extend(LEGACY_HOSTS)
 CSRF_TRUSTED_ORIGINS = [SITE_URL]
 
+# Server-side kill switch for the free sitemap finder's outbound lookups.
+SITEMAP_FINDER_ENABLED = env.bool("SITEMAP_FINDER_ENABLED", default=True)
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",

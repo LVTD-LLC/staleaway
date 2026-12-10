@@ -273,6 +273,17 @@ def test_sitemap_finder_is_rate_limited_per_client(client, monkeypatch):
     assert spoofed.status_code == 429
 
 
+def test_sitemap_finder_kill_switch_skips_outbound_lookup(client, settings, monkeypatch):
+    settings.SITEMAP_FINDER_ENABLED = False
+    calls = []
+    monkeypatch.setattr("core.views.find_sitemaps", lambda raw: calls.append(raw))
+    response = client.post(reverse("sitemap_finder"), {"site": "example.com"})
+    assert response.status_code == 503
+    assert "paused" in response.content.decode()
+    assert calls == []
+    assert client.get(reverse("sitemap_finder")).status_code == 200
+
+
 def test_fetch_stops_slow_drip_reads_at_deadline(monkeypatch):
     fake_now = [1000.0]
     reads = []
@@ -287,10 +298,10 @@ def test_fetch_stops_slow_drip_reads_at_deadline(monkeypatch):
             fake_now[0] += 3
             return b"x"
 
-    class Socket:
-        def settimeout(self, value):
-            sent["read_timeout"] = value
+        def close(self):
+            sent["response_closed"] = True
 
+    class Socket:
         def shutdown(self, how):
             sent["shutdown"] = how
 
@@ -306,6 +317,7 @@ def test_fetch_stops_slow_drip_reads_at_deadline(monkeypatch):
             sent["request"] = (method, path, kwargs)
 
         def getresponse(self):
+            self.sock = None  # urllib3 drops conn.sock on Connection: close replies
             return SlowResponse()
 
         def close(self):
@@ -321,7 +333,8 @@ def test_fetch_stops_slow_drip_reads_at_deadline(monkeypatch):
     assert sent["kwargs"]["assert_hostname"] == "example.com"
     assert sent["kwargs"]["cert_reqs"] == "CERT_REQUIRED"
     assert sent["request"][2]["headers"]["Host"] == "example.com"
-    assert sent["read_timeout"] <= sitemap_finder.READ_TIMEOUT
+    assert sent["kwargs"]["timeout"] <= sitemap_finder.SOCKET_TIMEOUT
+    assert sent["response_closed"] is True
     with pytest.raises(TimeoutError):
         sitemap_finder.fetch("example.com", PUBLIC_IP, "/robots.txt", 1024, deadline=999.0, clock=lambda: 1000.0)
 
@@ -338,4 +351,7 @@ def test_watchdog_shuts_down_open_socket():
 
     sitemap_finder._abort_connection(Conn())
     sitemap_finder._abort_connection(type("Unconnected", (), {"sock": None})())
-    assert Socket.calls == [socket.SHUT_RDWR]
+    held = Socket()
+    sitemap_finder._abort_connection(type("Released", (), {"sock": None})(), {"sock": held})
+    sitemap_finder._abort_connection(Conn(), {"sock": Conn.sock})
+    assert Socket.calls == [socket.SHUT_RDWR] * 3

@@ -26,8 +26,7 @@ PROBE_MAX_BYTES = 8 * 1024
 MAX_DECLARED = 20
 MAX_INPUT_LENGTH = 300
 TOTAL_BUDGET_SECONDS = 12
-CONNECT_TIMEOUT = 3.0
-READ_TIMEOUT = 4.0
+SOCKET_TIMEOUT = 4.0
 READ_CHUNK = 4096
 NAT64_NETWORKS = (ipaddress.ip_network("64:ff9b::/96"), ipaddress.ip_network("64:ff9b:1::/48"))
 LABEL_RE = re.compile(r"^(?!-)[a-z0-9-]{1,63}(?<!-)$")
@@ -131,9 +130,9 @@ def resolve_public_address(host: str) -> str:
 HTTPSConnection = urllib3.connection.HTTPSConnection
 
 
-def _abort_connection(conn) -> None:
-    sock = getattr(conn, "sock", None)
-    if sock is not None:
+def _abort_connection(conn, held: dict | None = None) -> None:
+    """Shut down the live socket, including one captured before getresponse()."""
+    for sock in {id(s): s for s in (getattr(conn, "sock", None), (held or {}).get("sock")) if s is not None}.values():
         try:
             sock.shutdown(socket.SHUT_RDWR)
         except OSError:
@@ -155,18 +154,20 @@ def fetch(
     conn = HTTPSConnection(
         address,
         port=443,
-        timeout=min(CONNECT_TIMEOUT, remaining),
+        timeout=min(SOCKET_TIMEOUT, remaining),
         server_hostname=host,
         assert_hostname=host,
         cert_reqs="CERT_REQUIRED",
         ca_certs=certifi.where(),
     )
-    watchdog = threading.Timer(remaining, _abort_connection, args=(conn,))
+    held: dict = {"sock": None}
+    response = None
+    watchdog = threading.Timer(remaining, _abort_connection, args=(conn, held))
     watchdog.daemon = True
     watchdog.start()
     try:
         conn.connect()
-        conn.sock.settimeout(min(READ_TIMEOUT, max(deadline - clock(), 0.1)))
+        held["sock"] = conn.sock
         conn.request(
             "GET",
             path,
@@ -191,6 +192,8 @@ def fetch(
         return response.status, response.headers.get("Location", ""), b"".join(chunks)
     finally:
         watchdog.cancel()
+        if response is not None:
+            response.close()
         conn.close()
 
 
