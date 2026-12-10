@@ -203,7 +203,7 @@ def test_sitemap_finder_page_metadata_schema_and_links(client, settings):
     assert "noindex" not in html
     assert html.count("<h1") == 1
     data = schemas(response)
-    assert data[0]["@type"] == "WebApplication" and data[0]["dateModified"] == "2026-12-09"
+    assert data[0]["@type"] == "WebApplication" and data[0]["dateModified"] == "2026-12-10"
     assert data[1]["itemListElement"][-1]["item"] == "https://canonical.example" + path
     for source in ["/tools", "/", "/blog"]:
         assert f'href="{path}"' in client.get(source).content.decode()
@@ -211,7 +211,10 @@ def test_sitemap_finder_page_metadata_schema_and_links(client, settings):
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     entries = {row.findtext("sm:loc", namespaces=ns): row.findtext("sm:lastmod", namespaces=ns) for row in root.findall("sm:url", ns)}
     matches = [value for url, value in entries.items() if url.endswith(path)]
-    assert matches == ["2026-12-09"]
+    assert matches == ["2026-12-10"]
+    assert "How to read each result" in html and "What to do with the sitemap you found" in html
+    main = re.sub(r"<form.*?</form>|<[^>]+>", " ", re.search(r"<main.*?</main>", html, re.S).group(0), flags=re.S)
+    assert 600 <= len(main.split()) <= 1200
 
 
 def test_sitemap_finder_post_renders_results_without_persisting_input(client, settings, monkeypatch):
