@@ -85,18 +85,19 @@
     <p>Next it requests <code>/sitemap.xml</code>, <code>/sitemap_index.xml</code> and <code>/wp-sitemap.xml</code> on the same domain and reads only the start of each response. A file containing a <code>urlset</code> element lists pages; a <code>sitemapindex</code> element lists other sitemap files. WordPress has generated <code>/wp-sitemap.xml</code> by default <a href="https://make.wordpress.org/core/2020/07/22/new-xml-sitemaps-functionality-in-wordpress-5-5/">since version 5.5</a>, and SEO plugins such as Yoast commonly use <code>/sitemap_index.xml</code>. Shopify, Webflow and many other platforms publish <code>/sitemap.xml</code>.</p>
     <h2>How to read each result</h2>
     <ul>
-      <li><strong>Sitemap with page addresses.</strong> The file starts with a <code>urlset</code> element and lists page URLs directly. Open it and look for the pages you maintain.</li>
+      <li><strong>Sitemap with page addresses.</strong> The file contains a <code>urlset</code> element near the start and lists page URLs directly. Open it and look for the pages you maintain.</li>
       <li><strong>Sitemap index.</strong> The file lists other sitemap files, often one each for posts, pages or products. Large sites split their sitemaps because the <a href="https://www.sitemaps.org/protocol.html#index">Sitemaps protocol</a> limits each file to 50,000 URLs and 50 MB uncompressed. Open the index and choose the child that covers your content.</li>
       <li><strong>Redirects.</strong> The finder shows where the address points instead of following it, so a moved sitemap is visible. Open the destination yourself if it belongs to the same site.</li>
       <li><strong>Responds, but not sitemap XML.</strong> The address returned something other than a sitemap, such as a home page or a styled error page sent with a success status.</li>
-      <li><strong>Could not be checked.</strong> The request failed, timed out or ended before the response was complete. This is not a negative result. Open the address in your browser to see it directly.</li>
+      <li><strong>Not found.</strong> The address returned 404 or 410, so nothing is published there.</li>
+      <li><strong>Could not be checked.</strong> The request failed, timed out, ended before the response was complete or returned an error status such as 403. This is not a negative result. Open the address in your browser to see it directly.</li>
     </ul>
     <h2>What to do with the sitemap you found</h2>
     <ol>
       <li>Open the file and confirm the addresses belong to the site and section you maintain.</li>
       <li>If it is an index, pick the child sitemap that matches the pages you review rather than tag, author or product archives.</li>
       <li>Check it against your own page list with the <a href="{% url 'content_inventory_compare' %}">content inventory comparison tool</a> to see pages missing from either list.</li>
-      <li>Plan a review cadence you can keep. Staleaway imports a page sitemap or a sitemap index and emails you a few of its pages on a daily, weekly or monthly schedule.</li>
+      <li>Schedule regular reviews. Staleaway imports a page sitemap or a sitemap index and emails you a few of its pages on a daily, weekly or monthly schedule.</li>
     </ol>
     <h2>When no sitemap is found</h2>
     <ul>
@@ -105,7 +106,7 @@
       <li><strong>The sitemap has another name.</strong> Check your CMS or SEO plugin settings, or ask the site maintainer for the public XML sitemap address.</li>
       <li><strong>The site has no sitemap.</strong> Many platforms can generate one from their settings. Google explains <a href="https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap">how to build and submit a sitemap</a>.</li>
     </ul>
-    <p>For platform-by-platform locations, store-view sitemaps and a worksheet for choosing the right child sitemap, read {% if sitemap_guide %}<a href="{{ sitemap_guide.get_absolute_url }}">how to find your website sitemap</a>{% else %}the <a href="{% url 'blog_posts' %}">website maintenance guides</a>{% endif %}. To check a sitemap's page list against your own inventory, use the <a href="{% url 'content_inventory_compare' %}">content inventory comparison tool</a>.</p>
+    <p>For platform-by-platform locations, store-view sitemaps and a worksheet for choosing the right child sitemap, read {% if sitemap_guide %}<a href="{{ sitemap_guide.get_absolute_url }}">how to find your website sitemap</a>{% else %}the <a href="{% url 'blog_posts' %}">website maintenance guides</a>{% endif %}.</p>
     <h2>Limits and privacy</h2>
     <p>The finder checks public HTTPS websites only. It refuses IP addresses, ports, login details and domains that resolve to private networks. It does not follow redirects to other sites, render JavaScript or read more than the first few kilobytes of each sitemap candidate. Lookups are rate limited.</p>
     <p>The domain you enter is used for this lookup only. Staleaway does not save it, add it to the page address or send it to analytics or error reporting. The websites you check will see a request from Staleaway's server identifying itself as <code>StaleawaySitemapFinder</code>.</p>
