@@ -1,3 +1,7 @@
+# 2026-12-10 — Read sitemap finder results
+
+- The sitemap finder explains each result (page sitemap, sitemap index, redirect, non-sitemap response, unchecked) and the next steps after finding a sitemap, including choosing a child sitemap and comparing it with your own page list.
+
 # 2026-12-09 — Find a website's sitemap
 
 - New free sitemap finder at /tools/sitemap-finder: enter a public domain to see robots.txt Sitemap lines and whether /sitemap.xml, /sitemap_index.xml or /wp-sitemap.xml holds a page list or sitemap index.
