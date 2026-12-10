@@ -1,3 +1,6 @@
+import threading
+import time
+
 from allauth.account.models import EmailAddress
 from allauth.account.utils import send_email_confirmation
 from allauth.account.views import SignupView
@@ -7,6 +10,7 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.messages.views import SuccessMessageMixin
+from django.core.cache import cache
 from django.shortcuts import redirect
 from django.urls import reverse, reverse_lazy
 from django.views.generic import DetailView, ListView, TemplateView, UpdateView
@@ -16,6 +20,7 @@ from core.blog_publishing import is_repository_post
 from core.choices import BlogPostStatus
 from core.forms import ProfileUpdateForm, SitemapForm, SitemapSettingsForm
 from core.models import BlogPost, Feedback, Page, Profile, Sitemap
+from core.sitemap_finder import FinderInputError, find_sitemaps
 from staleaway.utils import get_staleaway_logger
 
 logger = get_staleaway_logger(__name__)
@@ -118,6 +123,80 @@ class ContentReviewPlannerView(TemplateView):
             slug="website-content-review-checklist", status=BlogPostStatus.PUBLISHED
         ).first()
         return context
+
+
+SITEMAP_FINDER_CLIENT_LIMIT = 12
+SITEMAP_FINDER_GLOBAL_LIMIT = 300
+SITEMAP_FINDER_WINDOW_SECONDS = 600
+_sitemap_finder_global = {"window": 0, "count": 0}
+_sitemap_finder_lock = threading.Lock()
+# Each lookup can hold a gunicorn thread for the whole budget. One slot per worker
+# process (3 workers x 2 threads in production) keeps at least half the threads free.
+_sitemap_finder_slots = threading.BoundedSemaphore(1)
+
+
+def _sitemap_finder_client(request) -> str:
+    """Use the address appended by the reverse proxy, not a visitor-supplied entry.
+
+    Assumes exactly one trusted proxy (CapRover nginx) in front of the app. Revisit
+    if a CDN or second proxy is added, or every visitor will share one key.
+    """
+    forwarded = [part.strip() for part in request.META.get("HTTP_X_FORWARDED_FOR", "").split(",") if part.strip()]
+    return forwarded[-1] if forwarded else request.META.get("REMOTE_ADDR", "unknown")
+
+
+def _sitemap_finder_allowed(request) -> bool:
+    """Bound outbound lookups per client and per process without storing inputs."""
+    window = int(time.time() // SITEMAP_FINDER_WINDOW_SECONDS)
+    with _sitemap_finder_lock:
+        if _sitemap_finder_global["window"] != window:
+            _sitemap_finder_global.update(window=window, count=0)
+        if _sitemap_finder_global["count"] >= SITEMAP_FINDER_GLOBAL_LIMIT:
+            return False
+        key = f"sitemap-finder:client:{window}:{_sitemap_finder_client(request)}"
+        cache.add(key, 0, SITEMAP_FINDER_WINDOW_SECONDS)
+        try:
+            count = cache.incr(key)
+        except ValueError:
+            cache.set(key, 1, SITEMAP_FINDER_WINDOW_SECONDS)
+            count = 1
+        if count > SITEMAP_FINDER_CLIENT_LIMIT:
+            return False
+        _sitemap_finder_global["count"] += 1
+    return True
+
+
+class SitemapFinderView(TemplateView):
+    template_name = "tools/sitemap_finder.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["sitemap_guide"] = BlogPost.objects.filter(
+            slug="find-your-website-sitemap", status=BlogPostStatus.PUBLISHED
+        ).first()
+        return context
+
+    def post(self, request, *args, **kwargs):
+        context = self.get_context_data(**kwargs)
+        raw = request.POST.get("site", "")[:300]
+        context["submitted"] = raw
+        if not settings.SITEMAP_FINDER_ENABLED:
+            context["finder_error"] = "The sitemap finder is paused right now. Try again later."
+            return self.render_to_response(context, status=503)
+        if not _sitemap_finder_slots.acquire(blocking=False):
+            context["finder_error"] = "The sitemap finder is busy. Try again in a minute."
+            return self.render_to_response(context, status=429)
+        try:
+            if not _sitemap_finder_allowed(request):
+                context["finder_error"] = "Too many lookups from this connection. Wait ten minutes and try again."
+                return self.render_to_response(context, status=429)
+            try:
+                context["finder_result"] = find_sitemaps(raw)
+            except FinderInputError as error:
+                context["finder_error"] = str(error)
+            return self.render_to_response(context)
+        finally:
+            _sitemap_finder_slots.release()
 
 
 class ContentInventoryCompareView(TemplateView):

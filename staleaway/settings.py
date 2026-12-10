@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/4.0/ref/settings/
 import logging
 import os
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import environ
 import logfire
@@ -68,6 +69,9 @@ if DEBUG:
 LEGACY_HOSTS = env.list("LEGACY_HOSTS", default=[])
 ALLOWED_HOSTS.extend(LEGACY_HOSTS)
 CSRF_TRUSTED_ORIGINS = [SITE_URL]
+
+# Server-side kill switch for the free sitemap finder's outbound lookups.
+SITEMAP_FINDER_ENABLED = env.bool("SITEMAP_FINDER_ENABLED", default=True)
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -462,6 +466,35 @@ if ENVIRONMENT == "prod":
     LOGGING["loggers"]["staleaway"]["level"] = env("DJANGO_LOG_LEVEL", default="INFO")
     LOGGING["loggers"]["staleaway"]["handlers"].append("json_console")
 
+# Public tool requests whose input (a third-party domain) must not reach Sentry.
+SENTRY_PRIVATE_PATHS = ("/tools/sitemap-finder",)
+
+
+def _sentry_is_private(event) -> bool:
+    url = str((event.get("request") or {}).get("url") or "")
+    return event.get("transaction") in SENTRY_PRIVATE_PATHS or urlsplit(url).path.rstrip("/") in SENTRY_PRIVATE_PATHS
+
+
+def sentry_before_send(event, hint):
+    """Strip form data, local variables and outbound breadcrumbs from private tool errors."""
+    if not _sentry_is_private(event):
+        return event
+    request = event.get("request") or {}
+    for key in ("data", "query_string", "cookies"):
+        request.pop(key, None)
+    event.pop("breadcrumbs", None)
+    containers = [*(event.get("exception") or {}).get("values", []), *(event.get("threads") or {}).get("values", [])]
+    for container in containers:
+        for frame in (container.get("stacktrace") or {}).get("frames", []):
+            frame.pop("vars", None)
+    return event
+
+
+def sentry_before_send_transaction(event, hint):
+    """Drop traces for private tool requests; their spans name third-party addresses."""
+    return None if _sentry_is_private(event) else event
+
+
 if SENTRY_DSN:
     Q_CLUSTER["error_reporter"]["sentry"] = {"dsn": SENTRY_DSN}
     sentry_sdk.init(
@@ -481,6 +514,10 @@ if SENTRY_DSN:
         ],
         attach_stacktrace=True,
         include_local_variables=True,
+        # Never send trace headers to third-party sites (e.g. sitemap finder lookups).
+        trace_propagation_targets=[SITE_URL],
+        before_send=sentry_before_send,
+        before_send_transaction=sentry_before_send_transaction,
     )
 
 

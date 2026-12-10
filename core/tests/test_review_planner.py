@@ -81,7 +81,8 @@ def test_tools_are_discoverable_without_blog_fixtures(client):
             location = entry.findtext("sm:loc", namespaces=namespace)
             expected = (
                 "2026-11-05" if location.endswith(planner)
-                else "2026-11-08" if location.endswith(("/tools", wordpress, "/"))
+                else "2026-12-09" if location.endswith("/tools")
+                else "2026-11-08" if location.endswith((wordpress, "/"))
                 else "2026-12-08" if location.endswith(documentation)
                 else "2026-11-02"
             )

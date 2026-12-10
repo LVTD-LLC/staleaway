@@ -21,6 +21,7 @@ urlpatterns = [
         views.ContentReviewPlannerView.as_view(),
         name="content_review_planner",
     ),
+    path("tools/sitemap-finder", views.SitemapFinderView.as_view(), name="sitemap_finder"),
     path(
         "tools/content-inventory-compare",
         views.ContentInventoryCompareView.as_view(),

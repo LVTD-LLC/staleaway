@@ -1,3 +1,11 @@
+# 2026-12-09 — Find a website's sitemap
+
+- New free sitemap finder at /tools/sitemap-finder: enter a public domain to see robots.txt Sitemap lines and whether /sitemap.xml, /sitemap_index.xml or /wp-sitemap.xml holds a page list or sitemap index.
+- Lookups are HTTPS-only, pinned to checked public addresses, never follow redirects to other sites, read only a few kilobytes, are rate limited and do not store or send the entered domain to analytics.
+- Linked from the free tools page and the site footer.
+- Operators can pause outbound lookups with `SITEMAP_FINDER_ENABLED=False`; the page stays available. Each server process runs one lookup at a time, DNS counts toward the 12-second budget, and a response cut off by the deadline shows as unchecked.
+- Sentry no longer sends trace headers to other sites and drops sitemap finder traces, form data and local variables.
+
 # 2026-12-08 — Compare built-in documentation review reminders
 
 - The documentation review page summarizes how Document360, Notion, Guru and Zendesk Knowledge describe review owners, due reviews and verification records, with plan notes and Staleaway's limits beside them.
