@@ -2,6 +2,8 @@ To find your website sitemap, try your domain followed by `/sitemap.xml`, check 
 
 You can follow these steps without a Staleaway account. You need a browser and a website you manage; CMS access helps if the common locations do not work. The goal is a usable list for human content reviews.
 
+**Prefer a quick check?** Enter a public domain in the free [sitemap finder](/tools/sitemap-finder). It reads the site’s robots.txt for `Sitemap:` lines and checks `/sitemap.xml`, `/sitemap_index.xml` and `/wp-sitemap.xml`; the domain you enter is not saved. Open any address it lists to confirm it contains the pages you expect, then continue with step 2. If it finds nothing, the robots.txt and CMS steps below still apply.
+
 **The short version:**
 
 1. Find the sitemap address.

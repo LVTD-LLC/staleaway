@@ -264,6 +264,7 @@ def test_repository_manifests_publish_and_render(client, settings):
             assert "worksheet" in html.lower()
             assert 'href="/accounts/signup/"' in html
             assert 'href="/blog/website-content-review-checklist"' in html
+            assert 'href="/tools/sitemap-finder"' in html
             assert len(data["HowTo"]["step"]) == 5
             article = BeautifulSoup(html, "html.parser").select_one("article")
             examples = article.select("pre > code")

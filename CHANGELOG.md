@@ -1,3 +1,7 @@
+# 2026-12-11 — Check a sitemap from the sitemap guide
+
+- The sitemap guide points readers to the free sitemap finder before the manual steps, so they can check a public domain in one step and continue with the guide if it finds nothing.
+
 # 2026-12-10 — Read sitemap finder results
 
 - The sitemap finder explains each result (page sitemap, sitemap index, redirect, non-sitemap response, unchecked) and the next steps after finding a sitemap, including choosing a child sitemap and comparing it with your own page list.
