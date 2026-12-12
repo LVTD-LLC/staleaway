@@ -20,7 +20,7 @@ from core.blog_publishing import is_repository_post
 from core.choices import BlogPostStatus
 from core.forms import ProfileUpdateForm, SitemapForm, SitemapSettingsForm
 from core.models import BlogPost, Feedback, Page, Profile, Sitemap
-from core.sitemap_finder import FinderInputError, find_sitemaps
+from core.sitemap_finder import FinderInputError, FinderResult, find_sitemaps
 from staleaway.utils import get_staleaway_logger
 
 logger = get_staleaway_logger(__name__)
@@ -174,6 +174,9 @@ _FINDER_CONCLUSIVE_OUTCOMES = {"urlset", "index", "missing", "not_sitemap"}
 
 def sitemap_finder_outcome(result) -> str:
     """Classify a lookup as found, not_found or incomplete without site details."""
+    if not isinstance(result, FinderResult):
+        # Optional measurement must never break the finder page.
+        return "incomplete"
     if result.found_anything:
         return "found"
     if (
