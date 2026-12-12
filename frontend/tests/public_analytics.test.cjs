@@ -1,5 +1,5 @@
 const assert = require("assert").strict;
-const { capturePublicPageview, acquisitionReferrer, installPublicSignupClicks } = require("../src/analytics/public");
+const { capturePublicPageview, capturePublicToolOutcome, acquisitionReferrer, installPublicSignupClicks } = require("../src/analytics/public");
 const UUID = "638b0b5b-6d96-4d65-b3e7-7c4668665620";
 const PRIVATE = "private-synthetic-marker@example.invalid";
 
@@ -154,6 +154,52 @@ function fixture(overrides = {}) {
     const x = clickFixture(); mutate(x);
     assert.equal(installPublicSignupClicks(x.win, x.doc), false);
     assert.equal(x.click, undefined); checks++;
+  }
+  function toolFixture(outcomeText, path = "/tools/sitemap-finder") {
+    const x = fixture();
+    x.win.location.pathname = path; x.win.location.search = ""; x.win.location.hash = "";
+    x.doc.getElementById = id => {
+      if (id === "public-analytics-config") return {textContent: JSON.stringify({api_key: "synthetic-project-key", url: "https://staleaway.com" + path, signup_path: "/accounts/signup/"})};
+      if (id === "public-tool-outcome") return outcomeText === null ? null : {textContent: outcomeText};
+      return null;
+    };
+    return x;
+  }
+  for (const outcome of ["found", "not_found", "incomplete", "input_error", "unavailable"]) {
+    const x = toolFixture(JSON.stringify(outcome));
+    assert.equal(await capturePublicPageview(x.win, x.doc), true);
+    assert.equal(await capturePublicToolOutcome(x.win, x.doc), true);
+    const page = JSON.parse(x.calls[0].options.body);
+    const result = JSON.parse(x.calls[1].options.body);
+    assert.equal(result.event, "public_tool_result_shown");
+    assert.equal(result.distinct_id, page.distinct_id);
+    assert.equal(result.properties.measurement_version, "public-tool-v1");
+    assert.equal(result.properties.tool, "sitemap_finder");
+    assert.equal(result.properties.tool_outcome, outcome);
+    assert.equal(result.properties.$current_url, "https://staleaway.com/tools/sitemap-finder");
+    assert.deepEqual(Object.keys(result.properties).sort(), [...Object.keys(page.properties), "tool", "tool_outcome"].sort());
+    assert.equal(JSON.stringify(x.calls).includes(PRIVATE), false);
+    assert.equal(x.calls[1].options.credentials, "omit");
+    checks++;
+  }
+  for (const [text, path] of [
+    [null, "/tools/sitemap-finder"], ["invalid-json", "/tools/sitemap-finder"],
+    [JSON.stringify("example.com"), "/tools/sitemap-finder"], [JSON.stringify(PRIVATE), "/tools/sitemap-finder"],
+    [JSON.stringify({outcome: "found"}), "/tools/sitemap-finder"], [JSON.stringify("found"), "/blog"],
+  ]) {
+    const x = toolFixture(text, path);
+    assert.equal(await capturePublicToolOutcome(x.win, x.doc), false);
+    assert.equal(x.calls.length, 0); checks++;
+  }
+  for (const mutate of [
+    x => { x.win.navigator.globalPrivacyControl = true; },
+    x => { x.win.navigator.doNotTrack = "1"; },
+    x => { x.win.location.pathname = "/accounts/signup/"; },
+    x => { x.win.fetch = async () => { throw Error("offline"); }; },
+  ]) {
+    const x = toolFixture(JSON.stringify("found")); mutate(x);
+    assert.equal(await capturePublicToolOutcome(x.win, x.doc), false);
+    checks++;
   }
   console.log(`${checks} public analytics regression cases passed (mocked network).`);
 })().catch(error => { console.error(error); process.exitCode = 1; });

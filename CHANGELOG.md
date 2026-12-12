@@ -1,3 +1,8 @@
+# 2026-12-12 — Measure sitemap finder results without the domain
+
+- Anonymous analytics on the sitemap finder records only the result class of a lookup (found, none found, incomplete, could not start, unavailable) so tool use and the follow-on signup click can be counted. The entered domain, sitemap addresses and per-address results are never sent; DNT/GPC and the existing public-page boundary still apply.
+- The finder's privacy section says what analytics records.
+
 # 2026-12-11 — Check a sitemap from the sitemap guide
 
 - The sitemap guide points readers to the free sitemap finder before the manual steps, so they can check a public domain in one step and continue with the guide if it finds nothing.

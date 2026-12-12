@@ -20,7 +20,7 @@
   <nav class="sa-tool-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'landing_page' %}">Home</a> / <a href="{% url 'tools' %}">Free tools</a> / <span aria-current="page">Sitemap finder</span></nav>
   <header class="sa-tool-heading"><p class="sa-eyebrow">Free sitemap tool</p><h1>Sitemap finder</h1>
     <p>Enter a public domain to find its XML sitemap. The finder reads the site's <code>robots.txt</code> for <code>Sitemap:</code> lines, then checks three common addresses: <code>/sitemap.xml</code>, <code>/sitemap_index.xml</code> and <code>/wp-sitemap.xml</code>. It makes at most five small requests and does not crawl pages.</p>
-    <p class="sa-tool-note">Updated <time datetime="2026-12-10">December 10, 2026</time> · Free, no account needed · All Staleaway features are free.</p>
+    <p class="sa-tool-note">Updated <time datetime="2026-12-12">December 12, 2026</time> · Free, no account needed · All Staleaway features are free.</p>
   </header>
   <section class="sa-planner" aria-labelledby="finder-heading">
     <h2 id="finder-heading">Find a website's sitemap</h2>
@@ -109,11 +109,12 @@
     <p>For platform-by-platform locations, store-view sitemaps and a worksheet for choosing the right child sitemap, read {% if sitemap_guide %}<a href="{{ sitemap_guide.get_absolute_url }}">how to find your website sitemap</a>{% else %}the <a href="{% url 'blog_posts' %}">website maintenance guides</a>{% endif %}.</p>
     <h2>Limits and privacy</h2>
     <p>The finder checks public HTTPS websites only. It refuses IP addresses, ports, login details and domains that resolve to private networks. It does not follow redirects to other sites, render JavaScript or read more than the first few kilobytes of each sitemap candidate. Lookups are rate limited.</p>
-    <p>The domain you enter is used for this lookup only. Staleaway does not save it, add it to the page address or send it to analytics or error reporting. The websites you check will see a request from Staleaway's server identifying itself as <code>StaleawaySitemapFinder</code>.</p>
+    <p>The domain you enter is used for this lookup only. Staleaway does not save it, add it to the page address or send it to analytics or error reporting. Anonymous analytics records only whether a lookup found a sitemap, found none, was incomplete or could not start, never the domain or the addresses it checked. The websites you check will see a request from Staleaway's server identifying itself as <code>StaleawaySitemapFinder</code>.</p>
   </div>
 </div>
+{% if public_analytics and finder_outcome %}{{ finder_outcome|json_script:"public-tool-outcome" }}{% endif %}
 {% endblock %}
 {% block schema %}
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Sitemap Finder","description":"Find a public website's XML sitemap from robots.txt Sitemap lines and common sitemap addresses.","url":"{{ site_url|escapejs }}{% url 'sitemap_finder' %}","applicationCategory":"BusinessApplication","operatingSystem":"Any web browser","isAccessibleForFree":true,"dateModified":"2026-12-10","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Staleaway","url":"{{ site_url|escapejs }}/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Sitemap Finder","description":"Find a public website's XML sitemap from robots.txt Sitemap lines and common sitemap addresses.","url":"{{ site_url|escapejs }}{% url 'sitemap_finder' %}","applicationCategory":"BusinessApplication","operatingSystem":"Any web browser","isAccessibleForFree":true,"dateModified":"2026-12-12","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Staleaway","url":"{{ site_url|escapejs }}/"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"{{ site_url|escapejs }}/"},{"@type":"ListItem","position":2,"name":"Free tools","item":"{{ site_url|escapejs }}{% url 'tools' %}"},{"@type":"ListItem","position":3,"name":"Sitemap finder","item":"{{ site_url|escapejs }}{% url 'sitemap_finder' %}"}]}</script>
 {% endblock %}

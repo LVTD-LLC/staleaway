@@ -20,7 +20,7 @@ from core.blog_publishing import is_repository_post
 from core.choices import BlogPostStatus
 from core.forms import ProfileUpdateForm, SitemapForm, SitemapSettingsForm
 from core.models import BlogPost, Feedback, Page, Profile, Sitemap
-from core.sitemap_finder import FinderInputError, find_sitemaps
+from core.sitemap_finder import FinderInputError, FinderResult, find_sitemaps
 from staleaway.utils import get_staleaway_logger
 
 logger = get_staleaway_logger(__name__)
@@ -166,6 +166,28 @@ def _sitemap_finder_allowed(request) -> bool:
     return True
 
 
+# Fixed outcome classes for aggregate tool measurement. Never add the domain,
+# sitemap addresses, response details or counts derived from the checked site.
+# Redirects are not followed, so a sitemap may still exist at the destination.
+_FINDER_CONCLUSIVE_OUTCOMES = {"urlset", "index", "missing", "not_sitemap"}
+
+
+def sitemap_finder_outcome(result) -> str:
+    """Classify a lookup as found, not_found or incomplete without site details."""
+    if not isinstance(result, FinderResult):
+        # Optional measurement must never break the finder page.
+        return "incomplete"
+    if result.found_anything:
+        return "found"
+    if (
+        result.budget_exhausted
+        or result.robots_outcome not in {"found", "missing"}
+        or any(probe.outcome not in _FINDER_CONCLUSIVE_OUTCOMES for probe in result.probes)
+    ):
+        return "incomplete"
+    return "not_found"
+
+
 class SitemapFinderView(TemplateView):
     template_name = "tools/sitemap_finder.html"
 
@@ -180,6 +202,7 @@ class SitemapFinderView(TemplateView):
         context = self.get_context_data(**kwargs)
         raw = request.POST.get("site", "")[:300]
         context["submitted"] = raw
+        context["finder_outcome"] = "unavailable"
         if not settings.SITEMAP_FINDER_ENABLED:
             context["finder_error"] = "The sitemap finder is paused right now. Try again later."
             return self.render_to_response(context, status=503)
@@ -192,8 +215,10 @@ class SitemapFinderView(TemplateView):
                 return self.render_to_response(context, status=429)
             try:
                 context["finder_result"] = find_sitemaps(raw)
+                context["finder_outcome"] = sitemap_finder_outcome(context["finder_result"])
             except FinderInputError as error:
                 context["finder_error"] = str(error)
+                context["finder_outcome"] = "input_error"
             return self.render_to_response(context)
         finally:
             _sitemap_finder_slots.release()

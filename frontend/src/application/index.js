@@ -1,4 +1,4 @@
-import { capturePublicPageview, installPublicSignupClicks } from "../analytics/public";
+import { capturePublicPageview, capturePublicToolOutcome, installPublicSignupClicks } from "../analytics/public";
 import "../styles/index.css";
 
 import { Application } from "@hotwired/stimulus";
@@ -17,4 +17,5 @@ application.register('reveal', RevealController);
 
 // No browser collection runs without the public, anonymous page config.
 capturePublicPageview();
+capturePublicToolOutcome();
 installPublicSignupClicks();
