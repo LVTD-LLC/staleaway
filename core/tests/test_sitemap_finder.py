@@ -203,7 +203,7 @@ def test_sitemap_finder_page_metadata_schema_and_links(client, settings):
     assert "noindex" not in html
     assert html.count("<h1") == 1
     data = schemas(response)
-    assert data[0]["@type"] == "WebApplication" and data[0]["dateModified"] == "2026-12-10"
+    assert data[0]["@type"] == "WebApplication" and data[0]["dateModified"] == "2026-12-12"
     assert data[1]["itemListElement"][-1]["item"] == "https://canonical.example" + path
     for source in ["/tools", "/", "/blog"]:
         assert f'href="{path}"' in client.get(source).content.decode()
@@ -211,7 +211,7 @@ def test_sitemap_finder_page_metadata_schema_and_links(client, settings):
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     entries = {row.findtext("sm:loc", namespaces=ns): row.findtext("sm:lastmod", namespaces=ns) for row in root.findall("sm:url", ns)}
     matches = [value for url, value in entries.items() if url.endswith(path)]
-    assert matches == ["2026-12-10"]
+    assert matches == ["2026-12-12"]
     assert "How to read each result" in html and "What to do with the sitemap you found" in html
     main = re.sub(r"<form.*?</form>|<[^>]+>", " ", re.search(r"<main.*?</main>", html, re.S).group(0), flags=re.S)
     assert 600 <= len(main.split()) <= 1200
@@ -476,3 +476,64 @@ def test_sentry_hooks_keep_sitemap_finder_input_private():
     other = {"transaction": "/blog", "request": {"url": "https://staleaway.com/blog", "data": {"q": "x"}}}
     assert project_settings.sentry_before_send(other, {})["request"]["data"] == {"q": "x"}
     assert project_settings.sentry_before_send_transaction(other, {}) is other
+
+
+def _outcome_json(html):
+    match = re.search(r'<script id="public-tool-outcome" type="application/json">(.*?)</script>', html)
+    return match.group(1) if match else None
+
+
+@pytest.mark.parametrize(
+    ("responses", "expected"),
+    [
+        ({("example.com", "/robots.txt"): (200, "", b"Sitemap: https://example.com/s.xml\n")}, "found"),
+        ({("example.com", "/sitemap.xml"): (200, "", b"<sitemapindex>")}, "found"),
+        ({("example.com", "/sitemap.xml"): (200, "", b"<html>")}, "not_found"),
+        ({}, "not_found"),
+        ({("example.com", "/robots.txt"): OSError("synthetic")}, "incomplete"),
+        ({("example.com", "/wp-sitemap.xml"): (403, "", b"")}, "incomplete"),
+    ],
+)
+def test_sitemap_finder_outcome_classes(responses, expected):
+    from core.views import sitemap_finder_outcome
+
+    result = find_sitemaps("example.com", resolver=lambda host: PUBLIC_IP, fetcher=fake_fetcher(responses))
+    assert sitemap_finder_outcome(result) == expected
+
+
+def test_sitemap_finder_outcome_marks_budget_cut_as_incomplete():
+    from core.views import sitemap_finder_outcome
+
+    result = sitemap_finder.FinderResult(host="example.com", robots_outcome="missing", budget_exhausted=True)
+    assert sitemap_finder_outcome(result) == "incomplete"
+
+
+def test_sitemap_finder_renders_only_outcome_class_for_analytics(client, settings, monkeypatch):
+    settings.POSTHOG_API_KEY = "synthetic-project-key"
+    settings.SITE_URL = "http://testserver"
+    responses = {("private-client.example", "/sitemap.xml"): (200, "", b"<urlset>")}
+    monkeypatch.setattr(
+        "core.views.find_sitemaps",
+        lambda raw: find_sitemaps(raw, resolver=lambda host: PUBLIC_IP, fetcher=fake_fetcher(responses)),
+    )
+    assert _outcome_json(client.get(reverse("sitemap_finder")).content.decode()) is None
+    html = client.post(reverse("sitemap_finder"), {"site": "private-client.example"}).content.decode()
+    assert _outcome_json(html) == '"found"'
+    analytics = re.findall(r'<script id="public-(?:analytics-config|tool-outcome)" type="application/json">(.*?)</script>', html)
+    assert len(analytics) == 2 and not any("private-client" in block for block in analytics)
+
+    bad = client.post(reverse("sitemap_finder"), {"site": "127.0.0.1"}).content.decode()
+    assert _outcome_json(bad) == '"input_error"'
+    settings.SITEMAP_FINDER_ENABLED = False
+    paused = client.post(reverse("sitemap_finder"), {"site": "example.com"})
+    assert paused.status_code == 503 and _outcome_json(paused.content.decode()) == '"unavailable"'
+
+
+def test_sitemap_finder_outcome_not_rendered_without_public_analytics(client, settings, monkeypatch):
+    settings.POSTHOG_API_KEY = ""
+    monkeypatch.setattr(
+        "core.views.find_sitemaps",
+        lambda raw: find_sitemaps(raw, resolver=lambda host: PUBLIC_IP, fetcher=fake_fetcher({})),
+    )
+    html = client.post(reverse("sitemap_finder"), {"site": "example.com"}).content.decode()
+    assert "public-analytics-config" not in html and _outcome_json(html) is None

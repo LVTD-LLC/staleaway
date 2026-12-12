@@ -42,7 +42,7 @@ function publicConfig(win, doc) {
   }
 }
 
-async function capturePublicEvent(event, version, win, doc) {
+async function capturePublicEvent(event, version, win, doc, extra = {}) {
   const context = publicConfig(win, doc);
   if (!context) return false;
   try {
@@ -65,6 +65,10 @@ async function capturePublicEvent(event, version, win, doc) {
       "is_qa": isQa,
       "is_known_bot": /bot|crawler|spider|headless|playwright/i.test(win.navigator.userAgent || ""),
     };
+    // Fixed internal extras may add fields but never replace the boundary above.
+    for (const [key, value] of Object.entries(extra)) {
+      if (!(key in properties)) properties[key] = value;
+    }
     // No DOM, form values, document title, raw referrer, URL parameters,
     // account identifiers, session replay, or remotely configured collection.
     const response = await win.fetch(INGEST_URL, {
@@ -90,6 +94,34 @@ async function capturePublicEvent(event, version, win, doc) {
 
 function capturePublicPageview(win = window, doc = document) {
   return capturePublicEvent("$pageview", "public-v1", win, doc);
+}
+
+// Server-rendered, fixed outcome classes only. The checked domain, sitemap
+// addresses and per-address results never leave the page.
+const TOOL_OUTCOMES = {
+  "/tools/sitemap-finder": {
+    tool: "sitemap_finder",
+    outcomes: ["found", "not_found", "incomplete", "input_error", "unavailable"],
+  },
+};
+
+function capturePublicToolOutcome(win = window, doc = document) {
+  const context = publicConfig(win, doc);
+  if (!context) return Promise.resolve(false);
+  const element = doc.getElementById("public-tool-outcome");
+  const tool = TOOL_OUTCOMES[context.canonical.pathname];
+  if (!element || !tool) return Promise.resolve(false);
+  let outcome;
+  try {
+    outcome = JSON.parse(element.textContent);
+  } catch (error) {
+    return Promise.resolve(false);
+  }
+  if (typeof outcome !== "string" || !tool.outcomes.includes(outcome)) return Promise.resolve(false);
+  return capturePublicEvent("public_tool_result_shown", "public-tool-v1", win, doc, {
+    "tool": tool.tool,
+    "tool_outcome": outcome,
+  });
 }
 
 const listeningDocuments = new WeakSet();
@@ -118,4 +150,4 @@ function installPublicSignupClicks(win = window, doc = document) {
   return true;
 }
 
-module.exports = { acquisitionReferrer, capturePublicPageview, installPublicSignupClicks };
+module.exports = { acquisitionReferrer, capturePublicPageview, capturePublicToolOutcome, installPublicSignupClicks };

@@ -52,6 +52,22 @@ review happened. Do not call this an organic activation funnel or infer lift.
 Browser QA intercepts capture requests; it does not create production accounts
 or send reminders. Actual eligible click ingestion remains a separate readback.
 
+## Sitemap finder outcome (2026-12-12)
+
+After a sitemap finder lookup, the anonymous public page emits
+`public_tool_result_shown` with `measurement_version = 'public-tool-v1'`,
+`tool = 'sitemap_finder'` and one server-rendered `tool_outcome` class:
+`found`, `not_found` (every check answered and none held a sitemap),
+`incomplete` (a request failed, timed out, returned an error status or the
+budget ran out), `input_error` (the lookup could not start) or `unavailable`
+(paused, busy or rate limited). It uses the same anonymous UUID, canonical page
+URL, opt-outs and QA/bot flags as public pageviews. The entered domain, sitemap
+addresses, per-address results, counts and response details are never rendered
+into the analytics block or sent. The browser accepts only the fixed classes on
+the finder's canonical path. A result is not a signup or a qualified visitor;
+pair it with `public_signup_cta_clicked` on the same anonymous ID only as a
+discovery diagnostic, and never join it to account identities.
+
 ## Server activation measurement (2026-10-12)
 
 The real allauth `user_signed_up` signal queues `user_signed_up` after the database
