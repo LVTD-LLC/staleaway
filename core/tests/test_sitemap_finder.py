@@ -492,6 +492,7 @@ def _outcome_json(html):
         ({}, "not_found"),
         ({("example.com", "/robots.txt"): OSError("synthetic")}, "incomplete"),
         ({("example.com", "/wp-sitemap.xml"): (403, "", b"")}, "incomplete"),
+        ({("example.com", "/sitemap.xml"): (301, "https://example.com/sitemap_index.xml", b"")}, "incomplete"),
     ],
 )
 def test_sitemap_finder_outcome_classes(responses, expected):

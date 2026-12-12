@@ -168,7 +168,8 @@ def _sitemap_finder_allowed(request) -> bool:
 
 # Fixed outcome classes for aggregate tool measurement. Never add the domain,
 # sitemap addresses, response details or counts derived from the checked site.
-_FINDER_CONCLUSIVE_OUTCOMES = {"urlset", "index", "missing", "redirect", "not_sitemap"}
+# Redirects are not followed, so a sitemap may still exist at the destination.
+_FINDER_CONCLUSIVE_OUTCOMES = {"urlset", "index", "missing", "not_sitemap"}
 
 
 def sitemap_finder_outcome(result) -> str:
@@ -177,7 +178,7 @@ def sitemap_finder_outcome(result) -> str:
         return "found"
     if (
         result.budget_exhausted
-        or result.robots_outcome not in {"found", "missing", "redirect"}
+        or result.robots_outcome not in {"found", "missing"}
         or any(probe.outcome not in _FINDER_CONCLUSIVE_OUTCOMES for probe in result.probes)
     ):
         return "incomplete"
