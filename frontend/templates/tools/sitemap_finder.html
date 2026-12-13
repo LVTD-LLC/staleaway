@@ -20,7 +20,7 @@
   <nav class="sa-tool-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'landing_page' %}">Home</a> / <a href="{% url 'tools' %}">Free tools</a> / <span aria-current="page">Sitemap finder</span></nav>
   <header class="sa-tool-heading"><p class="sa-eyebrow">Free sitemap tool</p><h1>Sitemap finder</h1>
     <p>Enter a public domain to find its XML sitemap. The finder reads the site's <code>robots.txt</code> for <code>Sitemap:</code> lines, then checks three common addresses: <code>/sitemap.xml</code>, <code>/sitemap_index.xml</code> and <code>/wp-sitemap.xml</code>. It makes at most five small requests and does not crawl pages.</p>
-    <p class="sa-tool-note">Updated <time datetime="2026-12-12">December 12, 2026</time> · Free, no account needed · All Staleaway features are free.</p>
+    <p class="sa-tool-note">Updated <time datetime="2026-12-13">December 13, 2026</time> · Free, no account needed · All Staleaway features are free.</p>
   </header>
   <section class="sa-planner" aria-labelledby="finder-heading">
     <h2 id="finder-heading">Find a website's sitemap</h2>
@@ -96,6 +96,7 @@
     <ol>
       <li>Open the file and confirm the addresses belong to the site and section you maintain.</li>
       <li>If it is an index, pick the child sitemap that matches the pages you review rather than tag, author or product archives.</li>
+      <li>List every page it publishes, oldest stated update first, with the <a href="{% url 'content_inventory' %}">content inventory tool</a>.</li>
       <li>Check it against your own page list with the <a href="{% url 'content_inventory_compare' %}">content inventory comparison tool</a> to see pages missing from either list.</li>
       <li>Schedule regular reviews. Staleaway imports a page sitemap or a sitemap index and emails you a few of its pages on a daily, weekly or monthly schedule.</li>
     </ol>
@@ -115,6 +116,6 @@
 {% if public_analytics and finder_outcome %}{{ finder_outcome|json_script:"public-tool-outcome" }}{% endif %}
 {% endblock %}
 {% block schema %}
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Sitemap Finder","description":"Find a public website's XML sitemap from robots.txt Sitemap lines and common sitemap addresses.","url":"{{ site_url|escapejs }}{% url 'sitemap_finder' %}","applicationCategory":"BusinessApplication","operatingSystem":"Any web browser","isAccessibleForFree":true,"dateModified":"2026-12-12","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Staleaway","url":"{{ site_url|escapejs }}/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Sitemap Finder","description":"Find a public website's XML sitemap from robots.txt Sitemap lines and common sitemap addresses.","url":"{{ site_url|escapejs }}{% url 'sitemap_finder' %}","applicationCategory":"BusinessApplication","operatingSystem":"Any web browser","isAccessibleForFree":true,"dateModified":"2026-12-13","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Staleaway","url":"{{ site_url|escapejs }}/"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"{{ site_url|escapejs }}/"},{"@type":"ListItem","position":2,"name":"Free tools","item":"{{ site_url|escapejs }}{% url 'tools' %}"},{"@type":"ListItem","position":3,"name":"Sitemap finder","item":"{{ site_url|escapejs }}{% url 'sitemap_finder' %}"}]}</script>
 {% endblock %}

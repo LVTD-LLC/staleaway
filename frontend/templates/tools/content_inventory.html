@@ -1,0 +1,119 @@
+{% extends 'base_landing.html' %}
+{% load static %}
+{% block meta %}
+<title>Free Content Inventory Tool — Build a Page List From a Sitemap | Staleaway</title>
+<meta name="description" content="Turn a public XML sitemap into a content inventory: every listed page URL with its stated last-modified date, oldest first, as a free CSV with owner and action columns." />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="{{ site_url }}{% url 'content_inventory' %}" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Free Content Inventory Tool — Build a Page List From a Sitemap | Staleaway" />
+<meta property="og:description" content="Turn a public XML sitemap into a content inventory CSV, sorted by the oldest stated update." />
+<meta property="og:url" content="{{ site_url }}{% url 'content_inventory' %}" />
+<meta property="og:image" content="{{ site_url }}{% static 'vendors/images/logo.png' %}" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Free Content Inventory Tool — Build a Page List From a Sitemap | Staleaway" />
+<meta name="twitter:description" content="Turn a public XML sitemap into a content inventory CSV, sorted by the oldest stated update." />
+<meta name="twitter:image" content="{{ site_url }}{% static 'vendors/images/logo.png' %}" />
+{% endblock %}
+{% block content %}
+<div class="sa-tool-page sa-shell">
+  <nav class="sa-tool-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'landing_page' %}">Home</a> / <a href="{% url 'tools' %}">Free tools</a> / <span aria-current="page">Content inventory</span></nav>
+  <header class="sa-tool-heading"><p class="sa-eyebrow">Free content inventory tool</p><h1>Build a content inventory from your sitemap</h1>
+    <p>Enter a public XML sitemap address. The tool reads the sitemap, and up to 10 child sitemaps on the same domain if it is a sitemap index, then lists every page URL with the last-modified date the sitemap states. Pages are sorted oldest first, so you can see where a content review should start. Download the list as a CSV with empty owner, action and notes columns.</p>
+    <p class="sa-tool-note">Updated <time datetime="2026-12-13">December 13, 2026</time> · Free, no account needed · All Staleaway features are free.</p>
+  </header>
+  <section class="sa-planner" aria-labelledby="inventory-heading">
+    <h2 id="inventory-heading">Create your page list</h2>
+    <form method="post" action="{% url 'content_inventory' %}">
+      {% csrf_token %}
+      <div class="sa-planner-field">
+        <label for="inventory-sitemap">Sitemap address</label>
+        <input type="text" id="inventory-sitemap" name="sitemap" value="{{ submitted|default:'' }}" placeholder="https://example.com/sitemap.xml" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="2100" required aria-describedby="inventory-sitemap-hint{% if inventory_error %} inventory-sitemap-error{% endif %}" />
+        <p id="inventory-sitemap-hint" class="sa-tool-note">The full address of an uncompressed XML sitemap on a public HTTPS website. Don't know it? <a href="{% url 'sitemap_finder' %}">Find the sitemap first</a>. The address is not saved.</p>
+        {% if inventory_error %}<p id="inventory-sitemap-error" class="sa-tool-field-error" role="alert">{{ inventory_error }}</p>{% endif %}
+      </div>
+      <div class="sa-tool-actions"><button type="submit" class="sa-button">Build inventory</button></div>
+    </form>
+    {% if inventory_result %}
+    <section class="sa-planner-result" aria-labelledby="inventory-result-heading">
+      <h3 id="inventory-result-heading" tabindex="-1">Inventory for {{ inventory_result.host }}</h3>
+      {% if inventory_result.entries %}
+      <p class="sa-tool-notice">{{ inventory_result.entries|length }} page URL{{ inventory_result.entries|length|pluralize }} listed{% if not inventory_result.complete %} so far. This list is incomplete; see the notes below{% endif %}.</p>
+      <ul class="list-disc pl-6 space-y-1">
+        <li>Last modified in the past 6 months: <strong>{{ inventory_counts.recent }}</strong></li>
+        <li>6 to 12 months ago: <strong>{{ inventory_counts.middle }}</strong></li>
+        <li>More than 12 months ago: <strong>{{ inventory_counts.old }}</strong></li>
+        <li>No usable last-modified date: <strong>{{ inventory_counts.undated }}</strong></li>
+      </ul>
+      <p class="sa-tool-note">Dates come from each sitemap's <code>lastmod</code> field as the site publishes it. Some platforms set it to the build date or leave it out, so treat it as a starting signal, not proof that a page's content changed or stayed the same.</p>
+      <div class="sa-tool-actions"><a class="sa-button" href="data:text/csv;charset=utf-8,{{ inventory_csv|urlencode:'' }}" download="content-inventory-{{ inventory_result.host }}.csv">Download CSV ({{ inventory_result.entries|length }} row{{ inventory_result.entries|length|pluralize }})</a></div>
+      <div class="overflow-x-auto mt-4">
+        <table class="sa-doc-table">
+          <caption class="sa-tool-note text-left">{% if inventory_more_rows %}First {{ inventory_rows|length }} pages, oldest stated update first. The CSV has all {{ inventory_result.entries|length }}.{% else %}All pages, oldest stated update first.{% endif %}</caption>
+          <thead><tr><th scope="col">Page URL</th><th scope="col">Sitemap lastmod</th></tr></thead>
+          <tbody>
+            {% for row in inventory_rows %}<tr><td class="break-all">{{ row.url }}</td><td>{{ row.lastmod|default:"—" }}</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="sa-tool-notice">No page URLs could be listed from this address. Check the notes below, open the address in your browser, or use the <a href="{% url 'sitemap_finder' %}">sitemap finder</a> to locate the right file.</p>
+      {% endif %}
+      <h4 class="font-bold mt-6">Sitemap files read</h4>
+      <ul class="list-disc pl-6 space-y-1 break-words">
+        {% for file in inventory_result.files %}
+        <li><code>{{ file.url }}</code>:
+          {% if file.outcome == 'urlset' %}page sitemap, {{ file.page_count }} new page URL{{ file.page_count|pluralize }}
+          {% elif file.outcome == 'index' %}sitemap index
+          {% elif file.outcome == 'nested_index' %}another sitemap index; not opened
+          {% elif file.outcome == 'missing' %}not found (404 or 410)
+          {% elif file.outcome == 'redirect' %}redirects{% if file.detail %} to <code>{{ file.detail }}</code>{% endif %}; enter the destination if it is on the same site
+          {% elif file.outcome == 'too_large' %}larger than 5 MB; not read
+          {% elif file.outcome == 'not_sitemap' %}responds, but is not readable sitemap XML
+          {% else %}could not be read{% if file.detail %} ({{ file.detail }}){% endif %}
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% if inventory_result.children_not_opened %}<p class="sa-tool-note">{{ inventory_result.children_not_opened }} child sitemap{{ inventory_result.children_not_opened|pluralize }} in the index {{ inventory_result.children_not_opened|pluralize:"was,were" }} not opened (limit of 10 per lookup, or the time limit). Enter a child sitemap address directly to list its pages.</p>{% endif %}
+      {% if inventory_result.other_host_children %}<p class="sa-tool-note">{{ inventory_result.other_host_children }} child sitemap{{ inventory_result.other_host_children|pluralize }} on another domain or without HTTPS {{ inventory_result.other_host_children|pluralize:"was,were" }} skipped.</p>{% endif %}
+      {% if inventory_result.entries_truncated %}<p class="sa-tool-note">The tool stops at 2,000 page URLs. Enter a smaller child sitemap to inventory the rest.</p>{% endif %}
+      {% if inventory_result.budget_exhausted %}<p class="sa-tool-note">The site responded slowly, so some files were not read.</p>{% endif %}
+      <div class="sa-tool-example mt-6">
+        <h4 class="font-bold">Turn the inventory into a review habit</h4>
+        <p>Staleaway imports this sitemap and emails you a few of its pages on a daily, weekly or monthly schedule, so the oldest pages get checked without a spreadsheet marathon. Every feature is free.</p>
+        <a class="sa-button" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'account_signup' %}{% endif %}">Set up free review reminders ↗</a>
+      </div>
+    </section>
+    {% endif %}
+  </section>
+  <div class="sa-tool-copy">
+    <h2>What a content inventory is for</h2>
+    <p>A content inventory is the list of pages a website publishes. A content audit is the next step: deciding which of those pages to keep, update, merge or remove. Most teams build the inventory in a spreadsheet with one row per page and columns for an owner and a review decision. Crawlers can collect titles, word counts and links too; this tool does the lighter first step. It copies the page list a site already publishes in its sitemap, so you can start reviewing without installing or configuring a crawler.</p>
+    <h2>How the tool builds the list</h2>
+    <ol>
+      <li>It requests the sitemap address you enter over HTTPS and reads up to 5 MB.</li>
+      <li>If the file is a page sitemap (<code>urlset</code>), it lists each <code>loc</code> and its <code>lastmod</code>.</li>
+      <li>If the file is a sitemap index, it opens up to 10 child sitemaps on the same domain and lists their pages. Nested indexes, compressed files and children on other domains are reported, not opened.</li>
+      <li>It removes exact duplicate URLs, stops at 2,000 pages and sorts the list by the stated last-modified date, oldest first. Pages without a usable date go last.</li>
+    </ol>
+    <p>The <a href="https://www.sitemaps.org/protocol.html">Sitemaps protocol</a> defines <code>lastmod</code> as optional, and Google notes that a sitemap helps discovery but does not guarantee that listed pages are crawled or indexed (<a href="https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview">Google sitemap overview</a>). A page can be live but missing from the sitemap, so compare this list with what you meant to publish.</p>
+    <h2>What to do with the CSV</h2>
+    <ol>
+      <li>Open it in Google Sheets or Excel and delete rows outside your scope, such as tag archives or pages another team owns.</li>
+      <li>Fill in the owner column, then use the action column for keep, update, merge or remove. The <a href="{% if content_review_guide %}{{ content_review_guide.get_absolute_url }}{% else %}{% url 'blog_posts' %}{% endif %}">website content review checklist</a> lists what to check on each page.</li>
+      <li>Start with the oldest rows and the undated ones. Estimate how many fit in a week with the <a href="{% url 'content_review_planner' %}">content review workload planner</a>.</li>
+      <li>If you already keep your own page list, check it against this one with the <a href="{% url 'content_inventory_compare' %}">content inventory comparison tool</a>.</li>
+    </ol>
+    <h2>Limits and privacy</h2>
+    <p>The tool reads public HTTPS websites only. It refuses IP addresses, ports, login details and domains that resolve to private networks, and it does not follow redirects. It does not open the listed pages, render JavaScript, check status codes or read titles. Lookups are rate limited and share limits with the <a href="{% url 'sitemap_finder' %}">sitemap finder</a>.</p>
+    <p>The sitemap address and the page list are used for this response only. Staleaway does not save them, add them to the page address or send them to analytics or error reporting; the CSV is built into the page you receive. Anonymous analytics records only whether a lookup listed pages, listed some, found none, was incomplete or could not start. The website you check will see requests from Staleaway's server identifying itself as <code>StaleawaySitemapFinder</code>.</p>
+    <p>For help locating a sitemap on WordPress, Shopify, Webflow and other platforms, read {% if sitemap_guide %}<a href="{{ sitemap_guide.get_absolute_url }}">how to find your website sitemap</a>{% else %}the <a href="{% url 'blog_posts' %}">website maintenance guides</a>{% endif %}.</p>
+  </div>
+</div>
+{% if public_analytics and inventory_outcome %}{{ inventory_outcome|json_script:"public-tool-outcome" }}{% endif %}
+{% endblock %}
+{% block schema %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Content Inventory Tool","description":"Build a content inventory from a public XML sitemap: page URLs with their stated last-modified dates, oldest first, as a CSV.","url":"{{ site_url|escapejs }}{% url 'content_inventory' %}","applicationCategory":"BusinessApplication","operatingSystem":"Any web browser","isAccessibleForFree":true,"dateModified":"2026-12-13","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Staleaway","url":"{{ site_url|escapejs }}/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"{{ site_url|escapejs }}/"},{"@type":"ListItem","position":2,"name":"Free tools","item":"{{ site_url|escapejs }}{% url 'tools' %}"},{"@type":"ListItem","position":3,"name":"Content inventory","item":"{{ site_url|escapejs }}{% url 'content_inventory' %}"}]}</script>
+{% endblock %}
