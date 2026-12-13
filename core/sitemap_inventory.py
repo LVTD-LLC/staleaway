@@ -21,6 +21,8 @@ MAX_FILE_BYTES = 5 * 1024 * 1024
 MAX_CHILDREN = 10
 MAX_ENTRIES = 2000
 MAX_URL_LENGTH = 2048
+MAX_PAGE_URL_LENGTH = 1000
+MAX_INDEX_CHILDREN_READ = 1000
 TOTAL_BUDGET_SECONDS = 15
 RECENT_DAYS = 180
 OLD_DAYS = 365
@@ -51,6 +53,8 @@ class InventoryResult:
     entries: list[InventoryEntry] = field(default_factory=list)
     entries_truncated: bool = False
     children_not_opened: int = 0
+    index_truncated: bool = False
+    skipped_entries: int = 0
     other_host_children: int = 0
     budget_exhausted: bool = False
     today: date = field(default_factory=date.today)
@@ -62,6 +66,7 @@ class InventoryResult:
             and all(item.outcome in {"urlset", "index"} for item in self.files)
             and not self.entries_truncated
             and not self.children_not_opened
+            and not self.index_truncated
             and not self.other_host_children
             and not self.budget_exhausted
         )
@@ -113,10 +118,17 @@ def parse_lastmod(value: str) -> date | None:
 def normalize_sitemap_url(raw: str) -> tuple[str, str, str]:
     """Return (url, host, path_with_query) for a public HTTPS sitemap address."""
     value = (raw or "").strip()
-    host = normalize_host(value)
+    if not value:
+        raise FinderInputError("Enter a sitemap address, such as https://example.com/sitemap.xml.")
+    if len(value) > MAX_URL_LENGTH + 300 or any(ord(char) < 33 for char in value):
+        raise FinderInputError("Enter a single sitemap address without spaces.")
     if "://" not in value:
         value = "https://" + value
-    parts = urlsplit(value)
+    try:
+        parts = urlsplit(value)
+    except ValueError as error:
+        raise FinderInputError("Enter a valid sitemap address, such as https://example.com/sitemap.xml.") from error
+    host = normalize_host(f"{parts.scheme}://{parts.netloc}")
     path = parts.path or ""
     if path in {"", "/"}:
         raise FinderInputError(
@@ -135,34 +147,51 @@ def _local(tag: str) -> str:
     return tag.rsplit("}", 1)[-1] if isinstance(tag, str) else ""
 
 
-def parse_sitemap(body: bytes) -> tuple[str, list[tuple[str, str]]]:
-    """Return (root_type, [(loc, lastmod)]) or raise ValueError for unusable XML."""
-    head = body[:4096].lower()
-    if b"<!doctype" in head or b"<!entity" in body.lower():
+def parse_sitemap(body: bytes, limit: int = 0) -> tuple[str, list[tuple[str, str]], bool]:
+    """Return (root_type, [(loc, lastmod)], truncated) or raise ValueError for unusable XML.
+
+    Streams the document and clears each element, stopping after ``limit`` items,
+    so a large file never becomes a full in-memory tree.
+    """
+    if body.startswith((b"\xff\xfe", b"\xfe\xff")) or b"\x00" in body[:200]:
+        raise ValueError("only UTF-8 sitemaps are read")
+    lowered = body.lower()
+    if b"<!doctype" in lowered or b"<!entity" in lowered:
         raise ValueError("document type declarations are not accepted")
-    root = ET.fromstring(body)
-    root_type = _local(root.tag)
-    if root_type not in {"urlset", "sitemapindex"}:
-        raise ValueError("not a sitemap")
-    child_name = "url" if root_type == "urlset" else "sitemap"
+    root_type = ""
+    child_name = ""
     items: list[tuple[str, str]] = []
-    for element in root:
-        if _local(element.tag) != child_name:
+    loc = lastmod = ""
+    depth = 0
+    for event, element in ET.iterparse(io.BytesIO(body), events=("start", "end")):
+        name = _local(element.tag)
+        if event == "start":
+            depth += 1
+            if depth == 1:
+                root_type = name
+                if root_type not in {"urlset", "sitemapindex"}:
+                    raise ValueError("not a sitemap")
+                child_name = "url" if root_type == "urlset" else "sitemap"
             continue
-        loc = lastmod = ""
-        for part in element:
-            name = _local(part.tag)
-            if name == "loc":
-                loc = (part.text or "").strip()
-            elif name == "lastmod":
-                lastmod = (part.text or "").strip()[:40]
-        if loc:
-            items.append((loc, lastmod))
-    return root_type, items
+        depth -= 1
+        if depth == 2 and name == "loc":
+            loc = (element.text or "").strip()
+        elif depth == 2 and name == "lastmod":
+            lastmod = (element.text or "").strip()[:40]
+        elif depth == 1:
+            if name == child_name and loc:
+                items.append((loc, lastmod))
+                if limit and len(items) >= limit:
+                    return root_type, items, True
+            loc = lastmod = ""
+            element.clear()
+    if not root_type:
+        raise ValueError("not a sitemap")
+    return root_type, items, False
 
 
 def _is_page_url(url: str) -> bool:
-    if len(url) > MAX_URL_LENGTH or any(ord(char) < 32 for char in url):
+    if len(url) > MAX_PAGE_URL_LENGTH or any(ord(char) < 32 for char in url):
         return False
     try:
         return urlsplit(url).scheme.lower() in {"http", "https"}
@@ -198,66 +227,81 @@ def build_inventory(raw_input: str, *, resolver=None, fetcher=None, clock=time.m
     result = InventoryResult(sitemap_url=sitemap_url, host=host, today=today or date.today())
     seen: set[str] = set()
 
-    def read(url: str, request_path: str) -> tuple[SitemapFile, str, list]:
+    def read(url: str, request_path: str) -> tuple[SitemapFile, str, list, bool]:
         try:
             status, location, body = fetcher(host, address, request_path, MAX_FILE_BYTES, deadline)
         except Exception:  # noqa: BLE001 - every network failure is reported the same way
-            return SitemapFile(url=url, outcome="error", detail="No complete response"), "", []
+            return SitemapFile(url=url, outcome="error", detail="No complete response"), "", [], False
         if status in {301, 302, 303, 307, 308}:
             location = location.strip()
             safe = location if len(location) <= 300 and all(ord(c) >= 32 for c in location) else ""
-            return SitemapFile(url=url, outcome="redirect", detail=safe), "", []
+            return SitemapFile(url=url, outcome="redirect", detail=safe), "", [], False
         if status in {404, 410}:
-            return SitemapFile(url=url, outcome="missing"), "", []
+            return SitemapFile(url=url, outcome="missing"), "", [], False
         if status != 200:
-            return SitemapFile(url=url, outcome="error", detail=f"HTTP {status}"), "", []
+            return SitemapFile(url=url, outcome="error", detail=f"HTTP {status}"), "", [], False
         if len(body) >= MAX_FILE_BYTES:
-            return SitemapFile(url=url, outcome="too_large"), "", []
+            return SitemapFile(url=url, outcome="too_large"), "", [], False
         try:
-            root_type, items = parse_sitemap(body)
+            root_type, items, truncated = parse_sitemap(body, limit=MAX_ENTRIES * 2 + MAX_INDEX_CHILDREN_READ)
         except (ET.ParseError, ValueError):
-            return SitemapFile(url=url, outcome="not_sitemap"), "", []
-        return SitemapFile(url=url, outcome=root_type if root_type == "urlset" else "index"), root_type, items
+            return SitemapFile(url=url, outcome="not_sitemap"), "", [], False
+        record = SitemapFile(url=url, outcome=root_type if root_type == "urlset" else "index")
+        return record, root_type, items, truncated
 
     def add_pages(record: SitemapFile, items: list) -> None:
         for loc, lastmod in items:
-            if not _is_page_url(loc) or loc in seen:
+            if loc in seen:
+                continue
+            if not _is_page_url(loc):
+                result.skipped_entries += 1
                 continue
             if len(result.entries) >= MAX_ENTRIES:
                 result.entries_truncated = True
                 return
             seen.add(loc)
-            result.entries.append(InventoryEntry(url=loc, lastmod=lastmod, lastmod_date=parse_lastmod(lastmod)))
+            stated = parse_lastmod(lastmod)
+            if stated and stated > result.today:
+                stated = None  # a future date is not a usable signal
+            result.entries.append(InventoryEntry(url=loc, lastmod=lastmod, lastmod_date=stated))
             record.page_count += 1
 
-    record, root_type, items = read(sitemap_url, path)
+    record, root_type, items, truncated = read(sitemap_url, path)
     result.root_type = root_type
     result.files.append(record)
     if root_type == "urlset":
         add_pages(record, items)
+        if truncated and not result.entries_truncated:
+            result.entries_truncated = True
     elif root_type == "sitemapindex":
-        children = []
+        result.index_truncated = truncated
+        children: list[tuple[str, str]] = []
+        seen_children: set[str] = set()
         for loc, _ in items:
+            if loc in seen_children:
+                continue
+            seen_children.add(loc)
             child_path = _same_host_path(loc, host)
             if not child_path:
                 result.other_host_children += 1
-            elif loc not in {child for child, _ in children}:
+            else:
                 children.append((loc, child_path))
         result.children_not_opened = max(0, len(children) - MAX_CHILDREN)
-        for loc, child_path in children[:MAX_CHILDREN]:
+        for position, (loc, child_path) in enumerate(children[:MAX_CHILDREN]):
             if clock() >= deadline:
                 result.budget_exhausted = True
                 result.children_not_opened += 1
                 continue
-            child, child_type, child_items = read(loc, child_path)
+            child, child_type, child_items, child_truncated = read(loc, child_path)
             if child_type == "sitemapindex":
                 child.outcome = "nested_index"
             result.files.append(child)
             if child_type == "urlset":
                 add_pages(child, child_items)
+                if child_truncated:
+                    result.entries_truncated = True
             if result.entries_truncated:
-                remaining = len(children[:MAX_CHILDREN]) - (children.index((loc, child_path)) + 1)
-                result.children_not_opened += remaining
+                result.children_not_opened += len(children[:MAX_CHILDREN]) - (position + 1)
                 break
     return result
 

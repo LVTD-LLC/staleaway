@@ -77,6 +77,8 @@
       </ul>
       {% if inventory_result.children_not_opened %}<p class="sa-tool-note">{{ inventory_result.children_not_opened }} child sitemap{{ inventory_result.children_not_opened|pluralize }} in the index {{ inventory_result.children_not_opened|pluralize:"was,were" }} not opened (limit of 10 per lookup, or the time limit). Enter a child sitemap address directly to list its pages.</p>{% endif %}
       {% if inventory_result.other_host_children %}<p class="sa-tool-note">{{ inventory_result.other_host_children }} child sitemap{{ inventory_result.other_host_children|pluralize }} on another domain or without HTTPS {{ inventory_result.other_host_children|pluralize:"was,were" }} skipped.</p>{% endif %}
+      {% if inventory_result.index_truncated %}<p class="sa-tool-note">The sitemap index lists more child sitemaps than this tool reads in one lookup. Enter a child sitemap address directly to list its pages.</p>{% endif %}
+      {% if inventory_result.skipped_entries %}<p class="sa-tool-note">{{ inventory_result.skipped_entries }} entr{{ inventory_result.skipped_entries|pluralize:"y,ies" }} {{ inventory_result.skipped_entries|pluralize:"was,were" }} left out because {{ inventory_result.skipped_entries|pluralize:"it is not a web address,they are not web addresses" }} or longer than 1,000 characters.</p>{% endif %}
       {% if inventory_result.entries_truncated %}<p class="sa-tool-note">The tool stops at 2,000 page URLs. Enter a smaller child sitemap to inventory the rest.</p>{% endif %}
       {% if inventory_result.budget_exhausted %}<p class="sa-tool-note">The site responded slowly, so some files were not read.</p>{% endif %}
       <div class="sa-tool-example mt-6">
@@ -95,7 +97,7 @@
       <li>It requests the sitemap address you enter over HTTPS and reads up to 5 MB.</li>
       <li>If the file is a page sitemap (<code>urlset</code>), it lists each <code>loc</code> and its <code>lastmod</code>.</li>
       <li>If the file is a sitemap index, it opens up to 10 child sitemaps on the same domain and lists their pages. Nested indexes, compressed files and children on other domains are reported, not opened.</li>
-      <li>It removes exact duplicate URLs, stops at 2,000 pages and sorts the list by the stated last-modified date, oldest first. Pages without a usable date go last.</li>
+      <li>It removes exact duplicate URLs, stops at 2,000 pages and sorts the list by the stated last-modified date, oldest first. Pages without a usable date, including dates in the future, go last.</li>
     </ol>
     <p>The <a href="https://www.sitemaps.org/protocol.html">Sitemaps protocol</a> defines <code>lastmod</code> as optional, and Google notes that a sitemap helps discovery but does not guarantee that listed pages are crawled or indexed (<a href="https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview">Google sitemap overview</a>). A page can be live but missing from the sitemap, so compare this list with what you meant to publish.</p>
     <h2>What to do with the CSV</h2>

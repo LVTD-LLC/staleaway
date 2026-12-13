@@ -83,7 +83,8 @@ def test_normalize_sitemap_url(raw, expected):
         ("https://example.com/sitemap.xml.gz", ".gz"),
         ("https://127.0.0.1/sitemap.xml", "IP address"),
         ("https://example.com:8443/sitemap.xml", "port"),
-        ("", "Enter a website address"),
+        ("", "Enter a sitemap address"),
+        ("https://" + "a" * 400 + ".example/sitemap.xml", "without spaces"),
     ],
 )
 def test_normalize_sitemap_url_rejects(raw, message):
@@ -126,6 +127,24 @@ def test_urlset_lists_pages_oldest_first_with_age_counts_and_safe_csv():
     assert rows[0] == ["url", "sitemap_lastmod", "days_since_lastmod", "owner", "review_action", "notes"]
     assert rows[1][0] == "https://example.com/old" and rows[1][2] == str((TODAY - date(2024, 1, 5)).days)
     assert all(not row[0].startswith(("=", "+", "-", "@")) for row in rows)
+
+
+def test_future_dates_and_long_urls_are_not_trusted():
+    body = urlset(("https://example.com/future", "2030-01-01"), ("https://example.com/" + "x" * 1200, ""))
+    result = run("https://example.com/s.xml", {("example.com", "/s.xml"): (200, "", body)})
+    assert [e.url for e in result.entries] == ["https://example.com/future"]
+    assert result.entries[0].lastmod_date is None and result.skipped_entries == 1
+    assert result.age_counts()["undated"] == 1
+
+
+def test_large_index_is_streamed_and_marked_incomplete(monkeypatch):
+    monkeypatch.setattr(sitemap_inventory, "MAX_INDEX_CHILDREN_READ", 5)
+    monkeypatch.setattr(sitemap_inventory, "MAX_ENTRIES", 1)
+    children = [f"https://example.com/c{n}.xml" for n in range(50)]
+    responses = {("example.com", "/i.xml"): (200, "", index(*children))}
+    result = run("https://example.com/i.xml", responses)
+    assert result.index_truncated and not result.complete
+    assert result.children_not_opened == 0 and len(result.files) == 1 + 7
 
 
 def test_csv_cells_that_look_like_formulas_are_neutralized():

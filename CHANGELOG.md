@@ -2,7 +2,8 @@
 
 - New free content inventory tool at /tools/content-inventory: enter a public XML sitemap address to list every page URL it publishes with the stated last-modified date, oldest first, and download it as a CSV with owner, review action and notes columns.
 - Sitemap indexes open up to 10 child sitemaps on the same domain; nested indexes, compressed files, other-domain children, files over 5 MB and lists over 2,000 pages are reported as incomplete rather than silently dropped.
-- Uses the sitemap finder's HTTPS-only pinned-address fetch, rate limits, one-lookup-per-process slot and `SITEMAP_FINDER_ENABLED` kill switch. Document type declarations are refused before XML parsing, and CSV cells that look like spreadsheet formulas are neutralized.
+- Sitemaps are streamed rather than loaded whole; future last-modified dates and page addresses over 1,000 characters are not trusted, and very large sitemap indexes are marked incomplete.
+- Uses the sitemap finder's HTTPS-only pinned-address fetch, rate limits, one-lookup-per-process slot and `SITEMAP_FINDER_ENABLED` kill switch. Document type declarations and non-UTF-8 files are refused before XML parsing, and CSV cells that look like spreadsheet formulas are neutralized.
 - The sitemap address and page list are not saved or sent to analytics or Sentry; anonymous analytics records only the outcome class.
 - Linked from the free tools page and the sitemap finder's next steps.
 
