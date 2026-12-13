@@ -120,7 +120,9 @@ def normalize_sitemap_url(raw: str) -> tuple[str, str, str]:
     value = (raw or "").strip()
     if not value:
         raise FinderInputError("Enter a sitemap address, such as https://example.com/sitemap.xml.")
-    if len(value) > MAX_URL_LENGTH + 300 or any(ord(char) < 33 for char in value):
+    if len(value) > MAX_URL_LENGTH + 300:
+        raise FinderInputError("That sitemap address is too long.")
+    if any(ord(char) < 33 for char in value):
         raise FinderInputError("Enter a single sitemap address without spaces.")
     if "://" not in value:
         value = "https://" + value
@@ -138,8 +140,8 @@ def normalize_sitemap_url(raw: str) -> tuple[str, str, str]:
     if path.lower().endswith(".gz"):
         raise FinderInputError("Compressed .gz sitemaps cannot be read here. Enter an uncompressed XML sitemap.")
     request_path = path + (f"?{parts.query}" if parts.query else "")
-    if len(request_path) > MAX_URL_LENGTH or any(ord(char) < 33 for char in request_path):
-        raise FinderInputError("Enter a single sitemap address without spaces.")
+    if len(request_path) > MAX_URL_LENGTH:
+        raise FinderInputError("That sitemap address is too long.")
     return f"https://{host}{request_path}", host, request_path
 
 

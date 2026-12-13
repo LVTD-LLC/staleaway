@@ -85,6 +85,7 @@ def test_normalize_sitemap_url(raw, expected):
         ("https://example.com:8443/sitemap.xml", "port"),
         ("", "Enter a sitemap address"),
         ("https://" + "a" * 400 + ".example/sitemap.xml", "without spaces"),
+        ("https://example.com/" + "s" * 2100 + ".xml", "too long"),
     ],
 )
 def test_normalize_sitemap_url_rejects(raw, message):
