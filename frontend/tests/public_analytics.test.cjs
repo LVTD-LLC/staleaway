@@ -182,6 +182,20 @@ function fixture(overrides = {}) {
     assert.equal(x.calls[1].options.credentials, "omit");
     checks++;
   }
+  for (const outcome of ["found", "partial", "not_found", "incomplete", "input_error", "unavailable"]) {
+    const x = toolFixture(JSON.stringify(outcome), "/tools/content-inventory");
+    assert.equal(await capturePublicToolOutcome(x.win, x.doc), true);
+    const result = JSON.parse(x.calls[0].options.body);
+    assert.equal(result.properties.tool, "content_inventory");
+    assert.equal(result.properties.tool_outcome, outcome);
+    assert.equal(JSON.stringify(x.calls).includes(PRIVATE), false);
+    checks++;
+  }
+  {
+    const x = toolFixture(JSON.stringify("partial"));
+    assert.equal(await capturePublicToolOutcome(x.win, x.doc), false);
+    assert.equal(x.calls.length, 0); checks++;
+  }
   for (const [text, path] of [
     [null, "/tools/sitemap-finder"], ["invalid-json", "/tools/sitemap-finder"],
     [JSON.stringify("example.com"), "/tools/sitemap-finder"], [JSON.stringify(PRIVATE), "/tools/sitemap-finder"],

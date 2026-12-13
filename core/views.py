@@ -21,6 +21,7 @@ from core.choices import BlogPostStatus
 from core.forms import ProfileUpdateForm, SitemapForm, SitemapSettingsForm
 from core.models import BlogPost, Feedback, Page, Profile, Sitemap
 from core.sitemap_finder import FinderInputError, FinderResult, find_sitemaps
+from core.sitemap_inventory import build_inventory, inventory_outcome
 from staleaway.utils import get_staleaway_logger
 
 logger = get_staleaway_logger(__name__)
@@ -219,6 +220,55 @@ class SitemapFinderView(TemplateView):
             except FinderInputError as error:
                 context["finder_error"] = str(error)
                 context["finder_outcome"] = "input_error"
+            return self.render_to_response(context)
+        finally:
+            _sitemap_finder_slots.release()
+
+
+class ContentInventoryView(TemplateView):
+    """Build a page list from one public sitemap. Shares the finder's limits and kill switch."""
+
+    template_name = "tools/content_inventory.html"
+    preview_rows = 100
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["sitemap_guide"] = BlogPost.objects.filter(
+            slug="find-your-website-sitemap", status=BlogPostStatus.PUBLISHED
+        ).first()
+        context["content_review_guide"] = BlogPost.objects.filter(
+            slug="website-content-review-checklist", status=BlogPostStatus.PUBLISHED
+        ).first()
+        return context
+
+    def post(self, request, *args, **kwargs):
+        context = self.get_context_data(**kwargs)
+        raw = request.POST.get("sitemap", "")[:2100]
+        context["submitted"] = raw
+        context["inventory_outcome"] = "unavailable"
+        if not settings.SITEMAP_FINDER_ENABLED:
+            context["inventory_error"] = "The content inventory tool is paused right now. Try again later."
+            return self.render_to_response(context, status=503)
+        if not _sitemap_finder_slots.acquire(blocking=False):
+            context["inventory_error"] = "The tool is busy. Try again in a minute."
+            return self.render_to_response(context, status=429)
+        try:
+            if not _sitemap_finder_allowed(request):
+                context["inventory_error"] = "Too many lookups from this connection. Wait ten minutes and try again."
+                return self.render_to_response(context, status=429)
+            try:
+                result = build_inventory(raw)
+            except FinderInputError as error:
+                context["inventory_error"] = str(error)
+                context["inventory_outcome"] = "input_error"
+                return self.render_to_response(context)
+            context["inventory_outcome"] = inventory_outcome(result)
+            context["inventory_result"] = result
+            context["inventory_counts"] = result.age_counts()
+            rows = result.sorted_entries()
+            context["inventory_rows"] = rows[: self.preview_rows]
+            context["inventory_more_rows"] = max(0, len(rows) - self.preview_rows)
+            context["inventory_csv"] = result.to_csv() if rows else ""
             return self.render_to_response(context)
         finally:
             _sitemap_finder_slots.release()

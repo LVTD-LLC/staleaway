@@ -70,7 +70,7 @@ LEGACY_HOSTS = env.list("LEGACY_HOSTS", default=[])
 ALLOWED_HOSTS.extend(LEGACY_HOSTS)
 CSRF_TRUSTED_ORIGINS = [SITE_URL]
 
-# Server-side kill switch for the free sitemap finder's outbound lookups.
+# Server-side kill switch for the free sitemap finder's and content inventory tool's outbound lookups.
 SITEMAP_FINDER_ENABLED = env.bool("SITEMAP_FINDER_ENABLED", default=True)
 
 INSTALLED_APPS = [
@@ -467,7 +467,7 @@ if ENVIRONMENT == "prod":
     LOGGING["loggers"]["staleaway"]["handlers"].append("json_console")
 
 # Public tool requests whose input (a third-party domain) must not reach Sentry.
-SENTRY_PRIVATE_PATHS = ("/tools/sitemap-finder",)
+SENTRY_PRIVATE_PATHS = ("/tools/sitemap-finder", "/tools/content-inventory")
 
 
 def _sentry_is_private(event) -> bool:
