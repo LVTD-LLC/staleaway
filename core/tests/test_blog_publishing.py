@@ -260,11 +260,14 @@ def test_repository_manifests_publish_and_render(client, settings):
             assert 'href="/tools/content-review-planner"' in html
             assert 'href="/blog/website-content-review-checklist"' in html
             assert 'href="/accounts/signup/"' in html
+        if post.slug == "website-content-review-checklist":
+            assert 'href="/tools/content-inventory"' in html
         if post.slug == "find-your-website-sitemap":
             assert "worksheet" in html.lower()
             assert 'href="/accounts/signup/"' in html
             assert 'href="/blog/website-content-review-checklist"' in html
             assert 'href="/tools/sitemap-finder"' in html
+            assert 'href="/tools/content-inventory"' in html
             assert len(data["HowTo"]["step"]) == 5
             article = BeautifulSoup(html, "html.parser").select_one("article")
             examples = article.select("pre > code")

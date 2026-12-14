@@ -27,3 +27,9 @@ The initial sitemap contains three URLs. The public footer repair links the blog
 - Contextual inbound links from `/` and `/tools`; outbound to the published sitemap guide, review checklist and workload planner. Missing/draft guide rows never become public links.
 - Anchor variants: content inventory comparison; compare three public URL lists; compare inventory, sitemap and imported records; exact URL membership; three-list content inventory tool.
 - No automatic fetching, indexing diagnosis, import synchronization or customer-record changes. Sitemap finding and manual setup remain the existing guide's intent.
+
+## December 14, 2026 — content inventory tool inbound links
+
+- `/tools/content-inventory`: sole owner of "build a content inventory / page list from a sitemap" intent. Inbound now from `/tools`, `/tools/sitemap-finder`, `/blog/find-your-website-sitemap` (intro and the reconcile-inventory section) and `/blog/website-content-review-checklist` (review-priorities section).
+- `/tools/content-inventory-compare` remains the three-list comparison owner; guides still link its XML helper for readers who only have XML source.
+- Anchor variants: content inventory tool; free content inventory tool.
