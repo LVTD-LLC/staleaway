@@ -1,3 +1,8 @@
+# 2026-12-14 — Point guide readers to the content inventory tool
+
+- The sitemap guide now offers the free content inventory tool as the quickest way to turn a selected sitemap address into a page list with stated last-modified dates, before the existing XML-copy helper for readers who only have XML source.
+- The content review checklist mentions the tool where readers choose which pages to review first, and says the sitemap date is a starting signal rather than a priority.
+
 # 2026-12-13 — Build a content inventory from a sitemap
 
 - New free content inventory tool at /tools/content-inventory: enter a public XML sitemap address to list every page URL it publishes with the stated last-modified date, oldest first, and download it as a CSV with owner, review action and notes columns.
