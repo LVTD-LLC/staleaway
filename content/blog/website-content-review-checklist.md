@@ -66,7 +66,7 @@ Use this suggested manual order for a small review batch:
 
 Iowa’s [content audit guidance](https://dxtraining.iowa.gov/auditing-content) offers crucial pages as one starting point and cautions that low traffic does not necessarily mean content is unhelpful. The order above is Staleaway’s suggested working method, not an institutional policy or a tested scoring model.
 
-**Need a list of pages to choose from?** The free [content inventory tool](/tools/content-inventory) lists the page URLs in a public sitemap, oldest stated `lastmod` date first, as a CSV with empty owner and review-action columns. Treat that date as a starting signal, not a priority: some platforms set it to a build date or leave it out, so apply the order above.
+**Need a list of pages to choose from?** The free [content inventory tool](/tools/content-inventory) lists the page URLs in a public sitemap, oldest stated `lastmod` date first and undated pages last, as a CSV with empty owner and review-action columns. Treat that date as a starting signal, not a priority: some platforms set it to a build date or leave it out, so use the order above to decide what to review first.
 
 **A fictional batch choice:** You have a contact page with a confirmed wrong address, an event page whose registration deadline is approaching, and an older evergreen guide with no reported change. Escalate the address correction immediately. Give the event check an owner and a date before registration closes. Leave the guide in the next routine batch unless another finding changes its priority. A popular guide does not automatically outrank the incorrect address.
 
