@@ -40,13 +40,15 @@ Platform documentation checked October 13, 2026. Confirm the address on your own
 
 <h3 id="other-ways-to-find-sitemap">Other ways to find a sitemap address</h3>
 
-**Try the other common filenames.** If `/sitemap.xml` is missing, try `/sitemap_index.xml` and `/wp-sitemap.xml`. The free [sitemap finder](/tools/sitemap-finder) checks those three paths and the robots.txt `Sitemap:` lines in one step. A site can give its sitemap a different name or put it in a subfolder, so a `Sitemap:` line or the CMS setting is more reliable than guessing more filenames.
+**Try the other common filenames.** If `/sitemap.xml` is missing, try `/sitemap_index.xml` and `/wp-sitemap.xml`, or run the [sitemap finder](/tools/sitemap-finder), which checks all three and robots.txt in one step.
 
 **Search for indexed XML files.** In Google, search `site:example.com filetype:xml`, replacing `example.com` with the domain. Google [documents both operators](https://developers.google.com/search/docs/monitor-debug/search-operators). A result may reveal a sitemap address; open it to check that it is a sitemap rather than another XML file. An empty result proves nothing: Google notes that search operators are bound by indexing and retrieval limits.
 
-**Own the site? Check Search Console.** Google Search Console’s [Sitemaps report](https://support.google.com/webmasters/answer/7451001) lists sitemaps submitted for your property. Google says it shows only sitemaps submitted through that report or its API, not ones discovered through robots.txt. An empty report does not mean the site has no sitemap. Sources checked December 15, 2026.
+**Own the site? Check Search Console.** Google Search Console’s [Sitemaps report](https://support.google.com/webmasters/answer/7451001) lists sitemaps submitted for your property. Google says it shows only sitemaps submitted through that report or its API, not ones discovered through robots.txt. An empty report does not mean the site has no sitemap.
 
 **Checking a site you don’t manage?** The address, robots.txt, search and finder methods work on any public website. CMS settings and Search Console need access to that site. Some sites do not publish a public sitemap or keep it behind a login; respect that rather than trying to get around it.
+
+Google sources in this section checked December 15, 2026.
 
 <h2 id="read-sitemap-xml">2. Identify an XML page list or index</h2>
 
