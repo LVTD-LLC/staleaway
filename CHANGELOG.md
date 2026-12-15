@@ -1,3 +1,8 @@
+# 2026-12-15 — More ways to find a sitemap in the sitemap guide
+
+- The sitemap guide has a new "Other ways to find a sitemap address" section: other common filenames (and why a robots.txt `Sitemap:` line beats guessing), a Google `site:` + `filetype:xml` search with its limits, and Search Console's Sitemaps report, which only lists sitemaps submitted through it or its API.
+- It now says which steps work on a website you don't manage, and adds a matching question to the guide's FAQ and its structured data.
+
 # 2026-12-14 — Point guide readers to the content inventory tool
 
 - The sitemap guide now offers the free content inventory tool as the quickest way to turn a selected sitemap address into a page list with stated last-modified dates, before the existing XML-copy helper for readers who only have XML source.

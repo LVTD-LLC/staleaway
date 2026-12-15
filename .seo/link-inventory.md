@@ -33,3 +33,8 @@ The initial sitemap contains three URLs. The public footer repair links the blog
 - `/tools/content-inventory`: sole owner of "build a content inventory / page list from a sitemap" intent. Inbound now from `/tools`, `/tools/sitemap-finder`, `/blog/find-your-website-sitemap` (intro and the reconcile-inventory section) and `/blog/website-content-review-checklist` (review-priorities section).
 - `/tools/content-inventory-compare` remains the three-list comparison owner; guides still link its XML helper for readers who only have XML source.
 - Anchor variants: content inventory tool; free content inventory tool.
+
+## December 15, 2026 — sitemap guide: other ways to find a sitemap
+
+- `/blog/find-your-website-sitemap` remains the sole owner of "how to find a sitemap of a website" intent (including sites you don't manage). New anchor `#other-ways-to-find-sitemap` (linked from the guide's jump list); one more contextual link to `/tools/sitemap-finder` in that section.
+- Outbound sources: Google search operators documentation and the Search Console Sitemaps report help page.
