@@ -194,7 +194,7 @@ def test_management_command_and_public_discovery(tmp_path, settings, client):
         if post.slug == "find-your-website-sitemap":
             assert data["HowTo"]["step"][0]["name"] == "Find the sitemap address"
             assert data["HowTo"]["step"][-1]["name"] == "Import and verify listed pages"
-            assert len(data["FAQPage"]["mainEntity"]) == 3
+            assert len(data["FAQPage"]["mainEntity"]) == 4
         elif post.slug == "website-content-review-checklist":
             assert "FAQPage" not in data
     for post in BlogPost.objects.all():
@@ -268,6 +268,10 @@ def test_repository_manifests_publish_and_render(client, settings):
             assert 'href="/blog/website-content-review-checklist"' in html
             assert 'href="/tools/sitemap-finder"' in html
             assert 'href="/tools/content-inventory"' in html
+            assert 'id="other-ways-to-find-sitemap"' in html
+            assert 'href="#other-ways-to-find-sitemap"' in html
+            assert "https://support.google.com/webmasters/answer/7451001" in html
+            assert len(data["FAQPage"]["mainEntity"]) == 4
             assert len(data["HowTo"]["step"]) == 5
             article = BeautifulSoup(html, "html.parser").select_one("article")
             examples = article.select("pre > code")

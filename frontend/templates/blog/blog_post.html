@@ -133,6 +133,7 @@
     "@context": "https://schema.org",
     "@type": "FAQPage",
     "mainEntity": [
+      {"@type": "Question", "name": "How do I find the sitemap of a website I do not manage?", "acceptedAnswer": {"@type": "Answer", "text": "Add /sitemap.xml to its domain, then open its robots.txt file and look for a Sitemap: line. The free sitemap finder checks both. CMS settings and Search Console require access to the site, and some sites do not publish a public sitemap."}},
       {"@type": "Question", "name": "Does having a sitemap mean my pages are indexed?", "acceptedAnswer": {"@type": "Answer", "text": "No. Google says a sitemap does not guarantee crawling or indexing. A content review also needs a human check of the page itself."}},
       {"@type": "Question", "name": "Can I use my homepage or robots.txt URL instead?", "acceptedAnswer": {"@type": "Answer", "text": "No. Find the XML sitemap address first. Staleaway imports the supplied sitemap; it does not discover it from a homepage or a robots.txt file."}},
       {"@type": "Question", "name": "Will Staleaway review or rewrite the pages for me?", "acceptedAnswer": {"@type": "Answer", "text": "No. Staleaway sends review reminders. You check the content and make changes in your own publishing system."}}

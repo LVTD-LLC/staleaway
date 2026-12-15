@@ -1,6 +1,6 @@
 To find your website sitemap, try your domain followed by `/sitemap.xml`, check `/robots.txt` for a `Sitemap:` address, or open your CMS’s sitemap settings. Then check whether that address lists pages or links to other sitemap files. Choose the public pages you want to review before importing the list into Staleaway.
 
-You can follow these steps without a Staleaway account. You need a browser and a website you manage; CMS access helps if the common locations do not work. The goal is a usable list for human content reviews.
+You can follow these steps without a Staleaway account. Finding and reading a sitemap works on any public website; the scope, import and review steps assume a site you manage. CMS access helps if the common locations do not work. The goal is a usable list for human content reviews.
 
 **Prefer a quick check?** Enter a public domain in the free [sitemap finder](/tools/sitemap-finder). It reads the site’s robots.txt for `Sitemap:` lines and checks `/sitemap.xml`, `/sitemap_index.xml` and `/wp-sitemap.xml`; the domain you enter is not saved. Open any address it lists to confirm it contains the pages you expect, then continue with step 2. If it finds nothing, the robots.txt and CMS steps below still apply. Once you know a sitemap’s address, the free [content inventory tool](/tools/content-inventory) can list its page URLs as a downloadable CSV.
 
@@ -12,7 +12,7 @@ You can follow these steps without a Staleaway account. You need a browser and a
 4. Check import readiness with the worksheet below.
 5. Import and verify listed pages.
 
-**Jump to:** [Find the address](#find-sitemap-address) · [Read the XML](#read-sitemap-xml) · [Choose the scope](#choose-review-scope) · [Reconcile your inventory](#reconcile-review-inventory) · [Check readiness](#check-import-readiness) · [Verify the import](#verify-imported-pages) · [Prepare for your first reminder](#first-review-reminder)
+**Jump to:** [Find the address](#find-sitemap-address) · [Other ways to find it](#other-ways-to-find-sitemap) · [Read the XML](#read-sitemap-xml) · [Choose the scope](#choose-review-scope) · [Reconcile your inventory](#reconcile-review-inventory) · [Check readiness](#check-import-readiness) · [Verify the import](#verify-imported-pages) · [Prepare for your first reminder](#first-review-reminder)
 
 <h2 id="find-sitemap-address">1. Find the sitemap address</h2>
 
@@ -37,6 +37,18 @@ Found your WordPress sitemap and want to revisit its pages regularly? See [WordP
 **Webflow:** check `/sitemap.xml`. If it is missing, inspect Site settings → SEO → Sitemap. [Webflow’s auto-generation instructions](https://help.webflow.com/hc/en-us/articles/33961355371667-Create-a-sitemap-in-Webflow) require enabling the setting, saving and publishing; a project may instead use a custom sitemap. Check with whoever maintains the site before changing that configuration.
 
 Platform documentation checked October 13, 2026. Confirm the address on your own site. If you do not manage its settings, ask the maintainer for the public XML sitemap URL rather than changing plugins or search-visibility settings to experiment.
+
+<h3 id="other-ways-to-find-sitemap">Other ways to find a sitemap address</h3>
+
+**Try the other common filenames.** If `/sitemap.xml` is missing, try `/sitemap_index.xml` and `/wp-sitemap.xml`, or run the [sitemap finder](/tools/sitemap-finder), which checks all three and robots.txt in one step.
+
+**Search for indexed XML files.** In Google, search `site:example.com filetype:xml`, replacing `example.com` with the domain. Google [documents both operators](https://developers.google.com/search/docs/monitor-debug/search-operators). A result may reveal a sitemap address; open it to check that it is a sitemap rather than another XML file. An empty result proves nothing: Google notes that search operators are bound by indexing and retrieval limits.
+
+**Own the site? Check Search Console.** Google Search Console’s [Sitemaps report](https://support.google.com/webmasters/answer/7451001) lists sitemaps submitted for your property. Google says it shows only sitemaps submitted through that report or its API, not ones discovered through robots.txt. An empty report does not mean the site has no sitemap.
+
+**Checking a site you don’t manage?** The address, robots.txt, search and finder methods work on any public website. CMS settings and Search Console need access to that site. Some sites do not publish a public sitemap or keep it behind a login; respect that rather than trying to get around it.
+
+Google sources in this section checked December 15, 2026.
 
 <h2 id="read-sitemap-xml">2. Identify an XML page list or index</h2>
 
@@ -202,6 +214,10 @@ If a reminder does not arrive, revisit these saved settings, the intended inbox 
 - **Changing search or privacy settings to force an import.** Resolve the intended public input with the maintainer. Content review is not a reason to expose private material.
 
 ## Questions before you start
+
+### How do I find the sitemap of a website I do not manage?
+
+Add /sitemap.xml to its domain, then open its robots.txt file and look for a Sitemap: line. The free sitemap finder checks both. CMS settings and Search Console require access to the site, and some sites do not publish a public sitemap.
 
 ### Does having a sitemap mean my pages are indexed?
 
