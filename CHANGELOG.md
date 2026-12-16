@@ -1,3 +1,9 @@
+# 2026-12-16 — Answer "What is my sitemap URL?" on the sitemap finder
+
+- The sitemap finder page opens its guidance with a short answer to "What is my sitemap URL?": the usual `/sitemap.xml` address, WordPress, Yoast, Shopify and Webflow defaults, and why a robots.txt `Sitemap:` line is the address to trust.
+- It adds where site managers can see the address (CMS or SEO plugin settings, and Search Console's Sitemaps report, which lists only sitemaps submitted there) and that the Sitemaps protocol allows a sitemap in a folder, which the finder reports only when robots.txt declares it.
+- The page title and description now name the sitemap URL question; the finder itself is unchanged.
+
 # 2026-12-15 — More ways to find a sitemap in the sitemap guide
 
 - The sitemap guide has a new "Other ways to find a sitemap address" section: other common filenames (and why a robots.txt `Sitemap:` line beats guessing), a Google `site:` + `filetype:xml` search with its limits, and Search Console's Sitemaps report, which only lists sitemaps submitted through it or its API.

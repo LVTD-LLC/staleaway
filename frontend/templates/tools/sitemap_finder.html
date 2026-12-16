@@ -1,17 +1,17 @@
 {% extends 'base_landing.html' %}
 {% load static %}
 {% block meta %}
-<title>Sitemap Finder — Find a Website's XML Sitemap | Staleaway</title>
-<meta name="description" content="Enter a domain to find its XML sitemap. Reads robots.txt Sitemap lines and checks /sitemap.xml, /sitemap_index.xml and /wp-sitemap.xml. Free." />
+<title>Sitemap Finder — Find Any Website's Sitemap URL | Staleaway</title>
+<meta name="description" content="What is my sitemap URL? Enter a domain to check its robots.txt Sitemap lines, /sitemap.xml, /sitemap_index.xml and /wp-sitemap.xml. Free." />
 <meta name="robots" content="index, follow" />
 <link rel="canonical" href="{{ site_url }}{% url 'sitemap_finder' %}" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Sitemap Finder — Find a Website's XML Sitemap | Staleaway" />
+<meta property="og:title" content="Sitemap Finder — Find Any Website's Sitemap URL | Staleaway" />
 <meta property="og:description" content="Find a public website's sitemap from robots.txt and the most common sitemap addresses." />
 <meta property="og:url" content="{{ site_url }}{% url 'sitemap_finder' %}" />
 <meta property="og:image" content="{{ site_url }}{% static 'vendors/images/logo.png' %}" />
 <meta name="twitter:card" content="summary" />
-<meta name="twitter:title" content="Sitemap Finder — Find a Website's XML Sitemap | Staleaway" />
+<meta name="twitter:title" content="Sitemap Finder — Find Any Website's Sitemap URL | Staleaway" />
 <meta name="twitter:description" content="Find a public website's sitemap from robots.txt and the most common sitemap addresses." />
 <meta name="twitter:image" content="{{ site_url }}{% static 'vendors/images/logo.png' %}" />
 {% endblock %}
@@ -20,7 +20,7 @@
   <nav class="sa-tool-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'landing_page' %}">Home</a> / <a href="{% url 'tools' %}">Free tools</a> / <span aria-current="page">Sitemap finder</span></nav>
   <header class="sa-tool-heading"><p class="sa-eyebrow">Free sitemap tool</p><h1>Sitemap finder</h1>
     <p>Enter a public domain to find its XML sitemap. The finder reads the site's <code>robots.txt</code> for <code>Sitemap:</code> lines, then checks three common addresses: <code>/sitemap.xml</code>, <code>/sitemap_index.xml</code> and <code>/wp-sitemap.xml</code>. It makes at most five small requests and does not crawl pages.</p>
-    <p class="sa-tool-note">Updated <time datetime="2026-12-13">December 13, 2026</time> · Free, no account needed · All Staleaway features are free.</p>
+    <p class="sa-tool-note">Updated <time datetime="2026-12-16">December 16, 2026</time> · Free, no account needed · All Staleaway features are free.</p>
   </header>
   <section class="sa-planner" aria-labelledby="finder-heading">
     <h2 id="finder-heading">Find a website's sitemap</h2>
@@ -80,6 +80,10 @@
     {% endif %}
   </section>
   <div class="sa-tool-copy">
+    <h2 id="what-is-my-sitemap-url">What is my sitemap URL?</h2>
+    <p>For most websites it is <code>https://your-domain/sitemap.xml</code>. WordPress generates <code>/wp-sitemap.xml</code> by default, SEO plugins such as Yoast commonly use <code>/sitemap_index.xml</code>, and Shopify and Webflow publish <code>/sitemap.xml</code>. The address a site declares itself is the one to trust: open <code>https://your-domain/robots.txt</code> and look for a line that starts with <code>Sitemap:</code>. Entering your domain in the finder above runs both checks at once.</p>
+    <p>If you manage the site, two other places can show the address: your CMS or SEO plugin settings, and the Sitemaps report in Google Search Console, which <a href="https://support.google.com/webmasters/answer/7451001">lists only sitemaps submitted through that report or its API</a>, not ones Google found in robots.txt.</p>
+    <p>No filename is required. The <a href="https://www.sitemaps.org/protocol.html#location">Sitemaps protocol</a> allows a sitemap in a folder, such as <code>/blog/sitemap.xml</code>, where it can list only pages under that folder. The finder reports an unusual address like that only when robots.txt declares it; otherwise check your settings or ask whoever maintains the site.</p>
     <h2>How the sitemap finder works</h2>
     <p>The finder follows the order an editor would use by hand. First it opens <code>https://your-domain/robots.txt</code> and lists every <code>Sitemap:</code> line, because the <a href="https://www.sitemaps.org/protocol.html#submit_robots">Sitemaps protocol</a> lets a site declare its sitemap there. It shows those addresses exactly as written and does not open them for you.</p>
     <p>Next it requests <code>/sitemap.xml</code>, <code>/sitemap_index.xml</code> and <code>/wp-sitemap.xml</code> on the same domain and reads only the start of each response. A file containing a <code>urlset</code> element lists pages; a <code>sitemapindex</code> element lists other sitemap files. WordPress has generated <code>/wp-sitemap.xml</code> by default <a href="https://make.wordpress.org/core/2020/07/22/new-xml-sitemaps-functionality-in-wordpress-5-5/">since version 5.5</a>, and SEO plugins such as Yoast commonly use <code>/sitemap_index.xml</code>. Shopify, Webflow and many other platforms publish <code>/sitemap.xml</code>.</p>
@@ -116,6 +120,6 @@
 {% if public_analytics and finder_outcome %}{{ finder_outcome|json_script:"public-tool-outcome" }}{% endif %}
 {% endblock %}
 {% block schema %}
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Sitemap Finder","description":"Find a public website's XML sitemap from robots.txt Sitemap lines and common sitemap addresses.","url":"{{ site_url|escapejs }}{% url 'sitemap_finder' %}","applicationCategory":"BusinessApplication","operatingSystem":"Any web browser","isAccessibleForFree":true,"dateModified":"2026-12-13","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Staleaway","url":"{{ site_url|escapejs }}/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Sitemap Finder","description":"Find a public website's XML sitemap from robots.txt Sitemap lines and common sitemap addresses.","url":"{{ site_url|escapejs }}{% url 'sitemap_finder' %}","applicationCategory":"BusinessApplication","operatingSystem":"Any web browser","isAccessibleForFree":true,"dateModified":"2026-12-16","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Staleaway","url":"{{ site_url|escapejs }}/"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"{{ site_url|escapejs }}/"},{"@type":"ListItem","position":2,"name":"Free tools","item":"{{ site_url|escapejs }}{% url 'tools' %}"},{"@type":"ListItem","position":3,"name":"Sitemap finder","item":"{{ site_url|escapejs }}{% url 'sitemap_finder' %}"}]}</script>
 {% endblock %}
