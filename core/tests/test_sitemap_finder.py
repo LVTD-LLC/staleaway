@@ -214,7 +214,7 @@ def test_sitemap_finder_page_metadata_schema_and_links(client, settings):
     assert matches == ["2026-12-16"]
     assert "How to read each result" in html and "What to do with the sitemap you found" in html
     assert '<h2 id="what-is-my-sitemap-url">What is my sitemap URL?</h2>' in html
-    assert "sitemap URL" in title and "What is my sitemap URL?" in description
+    assert "Sitemap URL" in title and "What is my sitemap URL?" in description
     assert "https://support.google.com/webmasters/answer/7451001" in html
     assert "https://www.sitemaps.org/protocol.html#location" in html
     main = re.sub(r"<form.*?</form>|<[^>]+>", " ", re.search(r"<main.*?</main>", html, re.S).group(0), flags=re.S)
