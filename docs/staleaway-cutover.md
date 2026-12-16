@@ -16,6 +16,10 @@ For existing production configure BOTH web and worker:
 - `POSTGRES_HOST=srv-captain--staleaway-postgres`
 - `REDIS_HOST=srv-captain--staleaway-redis`
 - `AWS_S3_BUCKET_NAME=cleanapp-prod` (the actual existing bucket, not a new name)
+- For R2 set `AWS_S3_ENDPOINT_URL` to the HTTPS account endpoint, `R2_MEDIA_HOST=images.staleaway.com`,
+  and use bucket-scoped `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. Keep the bucket name above.
+  The public host serves objects directly, without a bucket prefix. For rollback, reconcile any uploads,
+  restore the old endpoint and credentials and unset `R2_MEDIA_HOST`.
 - `Q_CLUSTER_NAME=cleanapp-q` (preserves signed/queued Django Q jobs)
 - `LEGACY_HOSTS=pagefresh.lvtd.dev,cleanapp.dev,www.staleaway.com`
 - `DEFAULT_FROM_EMAIL=Rasul from Staleaway <rasul@lvtd.dev>`

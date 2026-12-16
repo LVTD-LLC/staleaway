@@ -1,3 +1,7 @@
+# 2026-12-16 — Support R2 for blog media
+
+- Separate public image URLs from the R2 upload endpoint for web and workers. Preserve local storage and the existing production bucket name.
+
 # 2026-12-16 — Answer "What is my sitemap URL?" on the sitemap finder
 
 - The sitemap finder page opens its guidance with a short answer to "What is my sitemap URL?": the most common `/sitemap.xml` address, WordPress and Yoast defaults, and why a robots.txt `Sitemap:` line is the address to trust.

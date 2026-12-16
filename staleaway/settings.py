@@ -25,6 +25,7 @@ from sentry_sdk.integrations.redis import RedisIntegration
 from structlog_sentry import SentryProcessor
 
 from staleaway.logging_utils import scrubbing_callback
+from staleaway.media_storage import media_config
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -218,7 +219,6 @@ if not aws_s3_endpoint_url:
         },
     }
 else:
-    MEDIA_URL = f"{aws_s3_endpoint_url}/{folder_name}/"
     STORAGES = {
         "default": {
             "BACKEND": "storages.backends.s3.S3Storage",
@@ -237,6 +237,9 @@ else:
             "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
         },
     }
+    MEDIA_URL, STORAGES["default"]["OPTIONS"] = media_config(
+        STORAGES["default"]["OPTIONS"], env("R2_MEDIA_HOST", default="")
+    )
 
 WEBPACK_LOADER = {
     "MANIFEST_FILE": BASE_DIR.joinpath("frontend/build/manifest.json"),
