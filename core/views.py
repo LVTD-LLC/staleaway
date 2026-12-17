@@ -239,6 +239,9 @@ class ContentInventoryView(TemplateView):
         context["content_review_guide"] = BlogPost.objects.filter(
             slug="website-content-review-checklist", status=BlogPostStatus.PUBLISHED
         ).first()
+        context["outdated_content_guide"] = BlogPost.objects.filter(
+            slug="find-outdated-website-content", status=BlogPostStatus.PUBLISHED
+        ).first()
         return context
 
     def post(self, request, *args, **kwargs):

@@ -175,4 +175,38 @@
 }
 </script>
 {% endif %}
+{% if repository_authored and blog_post.slug == 'find-outdated-website-content' %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do I know if my website content is outdated?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Look for past dates, words like \"new\" or \"upcoming\", and facts that have changed, such as prices, hours, addresses and staff names. Search your site for each old value. Then read the page: content is outdated when it would mislead or fail a visitor today, not just because it is old."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does an old last-modified date mean a page is outdated?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. An old date tells you nobody has changed the page for a while, which makes it worth checking. Many pages stay accurate for years, and some platforms report build dates instead of real edit dates."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should I delete outdated content?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not always. Update pages that still serve a need, redirect obsolete pages to a current page that does the same job, and remove a page only when nothing replaces it and nothing important links to it."
+      }
+    }
+  ]
+}
+</script>
+{% endif %}
 {% endblock schema %}

@@ -104,7 +104,7 @@
     <ol>
       <li>Open it in Google Sheets or Excel and delete rows outside your scope, such as tag archives or pages another team owns.</li>
       <li>Fill in the owner column, then use the action column for keep, update, merge or remove. The <a href="{% if content_review_guide %}{{ content_review_guide.get_absolute_url }}{% else %}{% url 'blog_posts' %}{% endif %}">website content review checklist</a> lists what to check on each page.</li>
-      <li>Start with the oldest rows and the undated ones. Estimate how many fit in a week with the <a href="{% url 'content_review_planner' %}">content review workload planner</a>.</li>
+      <li>Start with the oldest rows and the undated ones. Estimate how many fit in a week with the <a href="{% url 'content_review_planner' %}">content review workload planner</a>.{% if outdated_content_guide %} An old date is a reason to check a page, not proof it is wrong; <a href="{{ outdated_content_guide.get_absolute_url }}">how to find outdated content on your website</a> covers searches that catch old facts on recently edited pages too.{% endif %}</li>
       <li>If you already keep your own page list, check it against this one with the <a href="{% url 'content_inventory_compare' %}">content inventory comparison tool</a>.</li>
     </ol>
     <h2>Limits and privacy</h2>
