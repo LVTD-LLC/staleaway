@@ -59,6 +59,8 @@ SECRET_KEY = env("SECRET_KEY")
 DEBUG = env("DEBUG")
 
 SITE_URL = env("SITE_URL")
+TURNSTILE_SITE_KEY = env("TURNSTILE_SITE_KEY", default="")
+TURNSTILE_SECRET_KEY = env("TURNSTILE_SECRET_KEY", default="")
 PLAUSIBLE_SITE_DOMAIN = env("PLAUSIBLE_SITE_DOMAIN", default="staleaway.com")
 
 # Remove the port from the SITE_URL and the https prefix (mostly for dev)

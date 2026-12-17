@@ -1,3 +1,7 @@
+# 2026-12-17 — Account protection
+
+- Require Cloudflare Turnstile before password signup and sign-in, including direct submissions to legacy hosts.
+
 # 2026-12-17 — Guide: how to find outdated content on your website
 
 - New guide at /blog/find-outdated-website-content: warning signs of an out-of-date page, five ways to find candidates (a page list sorted by sitemap `lastmod` date, `site:` searches for past years and time-bound words, searching for facts you know have changed, a Search Console period comparison, and questions from whoever answers visitors), what each method finds and misses, a keep/update/redirect/remove triage with a fictional example, and how to keep pages from going stale again.
