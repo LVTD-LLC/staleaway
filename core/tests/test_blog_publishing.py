@@ -283,6 +283,7 @@ def test_repository_manifests_publish_and_render(client, settings):
                 "/blog/content-review-vs-change-monitoring",
                 "/accounts/signup/",
                 "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap",
+                "https://support.google.com/webmasters/answer/17011165",
             ):
                 assert f'href="{href}"' in html
         if post.slug == "find-your-website-sitemap":

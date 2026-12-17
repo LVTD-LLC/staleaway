@@ -1,4 +1,4 @@
-To find outdated content on your website, collect candidates from four places: a page list sorted by last-modified date, a search of your own site for past years and time-bound words, a search for facts you know have changed, and pages whose search traffic has dropped. Then open each candidate and confirm it. An old date does not prove a page is wrong, and a recent date does not prove it is right.
+To find outdated content on your website, collect candidates from five places: a page list sorted by last-modified date, a search of your own site for past years and time-bound words, a search for facts you know have changed, pages whose search traffic has dropped, and the people who answer visitors' questions. Then open each candidate and confirm it. An old date does not prove a page is wrong, and a recent date does not prove it is right.
 
 This guide works on a site of any size without a crawler or a paid audit tool. You need a way to see your published pages and a place to write down what you find.
 
@@ -31,11 +31,11 @@ The last sign is the one most tools sort by, and the weakest on its own. A conta
 
 ### 1. Sort your pages by their last-modified date
 
-Start with a list of every published page and the date each one last changed. If your website has an XML sitemap, the free [content inventory tool](/tools/content-inventory) turns it into a CSV of page addresses with the `lastmod` date the sitemap states, oldest first, with empty owner and action columns. If you do not know the sitemap address, the [sitemap finder](/tools/sitemap-finder) checks the usual places.
+Start with a list of your published pages and the date each one last changed. If your website has an XML sitemap, the free [content inventory tool](/tools/content-inventory) turns it into a CSV of page addresses with the `lastmod` date the sitemap states, oldest first, with empty owner and action columns. If you do not know the sitemap address, the [sitemap finder](/tools/sitemap-finder) checks the usual places.
 
 Your content management system may offer the same view. Some do it directly: the State of Iowa's Drupal websites include an [Outdated Content list](https://dxtraining.iowa.gov/outdated-content) of items that have not been updated in two years or more.
 
-Treat these dates with care. Google says it uses `lastmod` only when the value is [consistently and verifiably accurate](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap), and that it should reflect the last significant change to the page, not a copyright year. Some platforms set every page to the date of the last site rebuild; others leave the date out. Before trusting the order, open two or three pages and check that their dates make sense.
+Treat these dates with care. Google says it uses `lastmod` when the value is [consistently and verifiably accurate](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap), and that it should reflect the last significant change to the page, not a minor edit such as a copyright-date update. Some platforms set every page to the date of the last site rebuild; others leave the date out. Before trusting the order, open two or three pages and check that their dates make sense.
 
 ### 2. Search your site for past years and time-bound words
 
@@ -62,7 +62,7 @@ Then search your site for each **old** value: the old street name, the old price
 
 ### 4. Compare search traffic between two periods
 
-If your site is in [Google Search Console](https://support.google.com/webmasters/answer/7576553), open the Performance report, compare the last three months with the same period a year earlier, and look at the pages whose clicks or impressions fell the most. A drop can mean searchers moved to fresher results. It can also mean seasonality, a ranking change or a page that was always low-traffic, so use it to pick pages to read, not as proof that they are out of date.
+If your site is in Google Search Console, open the [Performance report](https://support.google.com/webmasters/answer/7576553), choose Compare in the date filter to [set two periods side by side](https://support.google.com/webmasters/answer/17011165), such as the last three months and the same months a year earlier, and look on the Pages tab for the pages whose clicks or impressions fell the most. A drop can mean searchers moved to fresher results. It can also mean seasonality, a ranking change or a page that was always low-traffic, so use it to pick pages to read, not as proof that they are out of date.
 
 ### 5. Ask the people who answer questions
 
@@ -96,7 +96,7 @@ Open each candidate and read it as a visitor would. Then record one of four deci
 
 For legal, medical, financial or safety information, ask a qualified person to confirm the update before you publish it.
 
-**A fictional example.** A small nonprofit runs the changed-fact search and the phrase search on its 40-page site. It writes down five candidates:
+**A fictional example.** A small nonprofit runs the changed-fact search, the phrase search and a date-sorted page list on its 40-page site. It writes down five candidates:
 
 <table>
 <thead>
@@ -111,7 +111,7 @@ For legal, medical, financial or safety information, ask a qualified person to c
 </tbody>
 </table>
 
-Two of the five oldest-looking pages needed no change. The page that mattered most, the contact page, was found by searching for the old phone number, not by its date.
+Two of the five candidates needed no change. The page that mattered most, the contact page, was found by searching for the old phone number, not by its date.
 
 For the page-by-page checks, use the [website content review checklist](/blog/website-content-review-checklist). It covers facts, links, the visitor's next step and how to record what you decided.
 
