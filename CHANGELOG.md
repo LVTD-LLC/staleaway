@@ -1,3 +1,9 @@
+# 2026-12-17 — Guide: how to find outdated content on your website
+
+- New guide at /blog/find-outdated-website-content: warning signs of an out-of-date page, five ways to find candidates (a page list sorted by sitemap `lastmod` date, `site:` searches for past years and time-bound words, searching for facts you know have changed, a Search Console period comparison, and questions from whoever answers visitors), what each method finds and misses, a keep/update/redirect/remove triage with a fictional example, and how to keep pages from going stale again.
+- Cites Google's guidance that `lastmod` is used only when consistently accurate and that `site:` results are not exhaustive; FAQ answers match the visible text and the FAQPage structured data.
+- The content inventory tool's "What to do with the CSV" steps link to the guide while it is published.
+
 # 2026-12-16 — Support R2 for blog media
 
 - Separate public image URLs from the R2 upload endpoint for web and workers. Preserve local storage and the existing production bucket name.

@@ -229,6 +229,7 @@ def test_repository_manifests_publish_and_render(client, settings):
         "website-content-review-checklist",
         "find-your-website-sitemap",
         "content-review-vs-change-monitoring",
+        "find-outdated-website-content",
     }
     for desired, _previous_digest in publications:
         desired.save(force_insert=True)
@@ -262,6 +263,29 @@ def test_repository_manifests_publish_and_render(client, settings):
             assert 'href="/accounts/signup/"' in html
         if post.slug == "website-content-review-checklist":
             assert 'href="/tools/content-inventory"' in html
+        if post.slug == "find-outdated-website-content":
+            assert data["BlogPosting"]["headline"] == post.title
+            assert "HowTo" not in data
+            assert len(data["FAQPage"]["mainEntity"]) == 3
+            article = BeautifulSoup(html, "html.parser").select_one("article")
+            visible = article.get_text(" ", strip=True)
+            for question in data["FAQPage"]["mainEntity"]:
+                assert question["name"] in visible
+                assert question["acceptedAnswer"]["text"] in visible
+            assert "A fictional example." in visible
+            assert len(article.select("table")) == 2
+            assert "```" not in visible
+            for href in (
+                "/tools/content-inventory",
+                "/tools/sitemap-finder",
+                "/blog/website-content-review-checklist",
+                "/tools/content-review-planner",
+                "/blog/content-review-vs-change-monitoring",
+                "/accounts/signup/",
+                "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap",
+                "https://support.google.com/webmasters/answer/17011165",
+            ):
+                assert f'href="{href}"' in html
         if post.slug == "find-your-website-sitemap":
             assert "worksheet" in html.lower()
             assert 'href="/accounts/signup/"' in html

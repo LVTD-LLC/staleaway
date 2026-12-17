@@ -248,3 +248,21 @@ def test_sentry_scrubs_inventory_requests():
     event = {"transaction": "/tools/content-inventory", "request": {"data": {"sitemap": "x"}}}
     assert "data" not in project_settings.sentry_before_send(event, {})["request"]
     assert project_settings.sentry_before_send_transaction({"transaction": "/tools/content-inventory"}, {}) is None
+
+
+def test_outdated_content_guide_link_only_when_published(client):
+    from core.choices import BlogPostStatus
+    from core.models import BlogPost
+
+    assert "/blog/find-outdated-website-content" not in client.get(reverse("content_inventory")).content.decode()
+    post = BlogPost.objects.create(
+        slug="find-outdated-website-content",
+        title="How to find outdated content on your website",
+        content="Body",
+        tags="",
+        status=BlogPostStatus.DRAFT,
+    )
+    assert post.get_absolute_url() not in client.get(reverse("content_inventory")).content.decode()
+    post.status = BlogPostStatus.PUBLISHED
+    post.save()
+    assert f'href="{post.get_absolute_url()}"' in client.get(reverse("content_inventory")).content.decode()
