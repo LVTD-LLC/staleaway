@@ -43,3 +43,10 @@ features. Existing database fields and migrations remain intact to preserve data
 - [Domain cutover](docs/staleaway-cutover.md)
 - [Design](DESIGN.md)
 - [Technology](TECH.md)
+
+### Account protection
+
+Configure a managed Cloudflare Turnstile widget for the canonical SITE_URL hostname.
+Set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY on the web service before deploying.
+Production password signup and login fail closed if verification is unavailable.
+For local development and tests, omit both keys to skip the check.

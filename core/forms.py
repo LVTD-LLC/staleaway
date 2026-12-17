@@ -5,6 +5,7 @@ import pytz
 from functools import lru_cache
 
 from core.models import Profile, Sitemap
+from core.turnstile import TurnstileMixin
 from core.utils import DivErrorList
 
 
@@ -27,13 +28,17 @@ def get_timezone_list():
     return sorted(timezones, key=lambda x: x['label'])
 
 
-class CustomSignUpForm(SignupForm):
+class CustomSignUpForm(TurnstileMixin, SignupForm):
+    turnstile_action = "signup"
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.error_class = DivErrorList
 
 
-class CustomLoginForm(LoginForm):
+class CustomLoginForm(TurnstileMixin, LoginForm):
+    turnstile_action = "login"
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.error_class = DivErrorList
