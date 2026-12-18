@@ -67,6 +67,7 @@ class DocumentationView(TemplateView):
         for key, slug in {
             "content_review_guide": "website-content-review-checklist",
             "sitemap_guide": "find-your-website-sitemap",
+            "outdated_content_guide": "find-outdated-website-content",
         }.items():
             context[key] = BlogPost.objects.filter(
                 slug=slug, status=BlogPostStatus.PUBLISHED

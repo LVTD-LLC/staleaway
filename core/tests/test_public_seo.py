@@ -39,7 +39,7 @@ def test_public_discovery_uses_configured_origin(client, settings):
             assert data[0]["url"] == "https://canonical-site.example" + path
             published, modified = {
                 "/for/nonprofits": ("2026-10-23", "2026-11-02"),
-                "/for/documentation": ("2026-11-06", "2026-12-08"),
+                "/for/documentation": ("2026-11-06", "2026-12-18"),
                 "/for/wordpress": ("2026-11-08", "2026-11-08"),
             }[path]
             assert data[0]["datePublished"] == published
@@ -124,3 +124,20 @@ def test_documentation_platform_table_is_sourced_and_scoped(client):
     assert "We did not test these products" in html
     assert "The account owner; no reviewer assignment" in html
     assert "while signed in to the owning account" in html
+
+
+def test_documentation_links_outdated_content_guide_only_when_published(client):
+    assert "/blog/find-outdated-website-content" not in client.get("/for/documentation").content.decode()
+    post = BlogPost.objects.create(
+        slug="find-outdated-website-content",
+        title="How to find outdated content on your website",
+        content="Body",
+        tags="",
+        status=BlogPostStatus.DRAFT,
+    )
+    assert post.get_absolute_url() not in client.get("/for/documentation").content.decode()
+    post.status = BlogPostStatus.PUBLISHED
+    post.save()
+    html = client.get("/for/documentation").content.decode()
+    assert f'href="{post.get_absolute_url()}"' in html
+    assert "search your docs for the old name" in html

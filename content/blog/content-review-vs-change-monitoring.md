@@ -172,7 +172,7 @@ Choose another product when your immediate need is automated change detection, u
 
 ### Can unchanged website content be out of date?
 
-Yes. A page can remain unchanged while the business facts behind it change. Check its claims against current sources and the responsible owner. Monitoring relevant upstream sources can help, but a quiet monitor alone does not prove the page is current.
+Yes. A page can remain unchanged while the business facts behind it change. Check its claims against current sources and the responsible owner. Monitoring relevant upstream sources can help, but a quiet monitor alone does not prove the page is current. To find pages that still state a fact you know has changed, search your own site for the old value. [How to find outdated content on your website](/blog/find-outdated-website-content) walks through that method and four others.
 
 ### Do I need both content review and change monitoring?
 

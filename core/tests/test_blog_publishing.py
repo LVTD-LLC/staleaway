@@ -263,6 +263,9 @@ def test_repository_manifests_publish_and_render(client, settings):
             assert 'href="/accounts/signup/"' in html
         if post.slug == "website-content-review-checklist":
             assert 'href="/tools/content-inventory"' in html
+            assert 'href="/blog/find-outdated-website-content"' in html
+        if post.slug == "content-review-vs-change-monitoring":
+            assert 'href="/blog/find-outdated-website-content"' in html
         if post.slug == "find-outdated-website-content":
             assert data["BlogPosting"]["headline"] == post.title
             assert "HowTo" not in data

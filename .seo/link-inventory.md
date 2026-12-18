@@ -38,3 +38,8 @@ The initial sitemap contains three URLs. The public footer repair links the blog
 
 - `/blog/find-your-website-sitemap` remains the sole owner of "how to find a sitemap of a website" intent (including sites you don't manage). New anchor `#other-ways-to-find-sitemap` (linked from the guide's jump list); one more contextual link to `/tools/sitemap-finder` in that section.
 - Outbound sources: Google search operators documentation and the Search Console Sitemaps report help page.
+
+## December 18, 2026 — outdated-content guide inbound links
+
+- `/blog/find-outdated-website-content`: sole owner of "find outdated / stale content on a website" intent. Inbound now from `/blog` (listing), `/tools/content-inventory` ("What to do with the CSV" step 3), `/blog/website-content-review-checklist` (review-priorities section, after the inventory-tool paragraph), `/blog/content-review-vs-change-monitoring` (FAQ "Can unchanged website content be out of date?") and `/for/documentation` (renamed-control scenario, rendered only while the guide is published).
+- Anchor variant: how to find outdated content on your website (the three new links from the checklist, the comparison FAQ and the docs page point at the changed-fact search for old values).
