@@ -1,3 +1,8 @@
+# 2026-12-18 — Link the outdated-content guide from related pages
+
+- The website content review checklist's page-priority section, the content review vs change monitoring FAQ on unchanged pages, and the documentation use case's renamed-control scenario now point to /blog/find-outdated-website-content and its changed-fact search for old values.
+- The documentation page link appears only while the guide is published; its visible and structured-data updated date and sitemap `lastmod` move to 2026-12-18.
+
 # 2026-12-17 — Account protection
 
 - Require Cloudflare Turnstile before password signup and sign-in, including direct submissions to legacy hosts.

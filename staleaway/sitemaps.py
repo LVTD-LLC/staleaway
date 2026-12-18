@@ -38,7 +38,7 @@ class StaticViewSitemap(sitemaps.Sitemap):
         if item in {"landing_page", "for_wordpress"}:
             return date(2026, 11, 8)
         if item == "for_documentation":
-            return date(2026, 12, 8)
+            return date(2026, 12, 18)
         if item == "content_inventory_compare":
             return date(2026, 12, 4)
         if item == "sitemap_finder":
