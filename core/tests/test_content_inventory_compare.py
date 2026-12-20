@@ -43,7 +43,7 @@ def test_inventory_tool_is_public_indexable_and_server_rendered(client, settings
     assert data[0]["@type"] == "WebApplication"
     assert data[0]["url"] == settings.SITE_URL + path
     assert data[0]["offers"] == {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
-    assert data[0]["dateModified"] == "2026-12-04"
+    assert data[0]["dateModified"] == "2026-12-20"
     assert data[0]["isAccessibleForFree"] is True
     assert data[1]["@type"] == "BreadcrumbList"
     assert data[1]["itemListElement"][-1]["item"] == settings.SITE_URL + path
@@ -64,7 +64,7 @@ def test_inventory_discovery_and_precise_sitemap_dates(client):
     }
     assert sum(url.endswith(path) for url in entries) == 1
     for suffix in [path, "/tools", "/"]:
-        expected = {path: "2026-12-04", "/tools": "2026-12-13"}.get(suffix, "2026-11-08")
+        expected = {path: "2026-12-20", "/tools": "2026-12-13"}.get(suffix, "2026-11-08")
         assert next(value for url, value in entries.items() if url.endswith(suffix)) == expected
     assert next(value for url, value in entries.items() if url.endswith("/tools/content-review-planner")) == "2026-11-05"
 
@@ -118,3 +118,12 @@ def test_xml_preparation_is_optional_disabled_without_js_and_explicit(client):
     assert "No XML extraction has run" in html
     assert "No child sitemap, page or external entity is fetched" in html
     assert "no partial list was extracted" not in html  # No error before input.
+
+
+def test_comparison_hands_off_to_content_inventory_tool(client):
+    html = client.get(reverse("content_inventory_compare")).content.decode()
+    inventory = reverse("content_inventory")
+    header, _, body = html.partition('id="inventory-tool-heading"')
+    assert f'href="{inventory}">content inventory tool</a> builds one from a public sitemap' in header
+    assert f'href="{inventory}">content inventory tool</a> can read it for you' in body
+    assert "Copy the <code>url</code> column from its CSV" in body

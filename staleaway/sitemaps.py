@@ -40,7 +40,7 @@ class StaticViewSitemap(sitemaps.Sitemap):
         if item == "for_documentation":
             return date(2026, 12, 18)
         if item == "content_inventory_compare":
-            return date(2026, 12, 4)
+            return date(2026, 12, 20)
         if item == "sitemap_finder":
             return date(2026, 12, 16)
         if item in {"content_inventory", "tools"}:
