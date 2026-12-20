@@ -30,7 +30,7 @@ The initial sitemap contains three URLs. The public footer repair links the blog
 
 ## December 14, 2026 — content inventory tool inbound links
 
-- `/tools/content-inventory`: sole owner of "build a content inventory / page list from a sitemap" intent. Inbound now from `/tools`, `/tools/sitemap-finder`, `/blog/find-your-website-sitemap` (intro and the reconcile-inventory section) and `/blog/website-content-review-checklist` (review-priorities section).
+- `/tools/content-inventory`: sole owner of "build a content inventory / page list from a sitemap" intent. Inbound now from `/tools`, `/tools/sitemap-finder`, `/blog/find-your-website-sitemap` (intro and the reconcile-inventory section) and `/blog/website-content-review-checklist` (review-priorities section) and `/tools/content-inventory-compare` (header pointer for readers without a page list, and the sitemap-list section's CSV `url` column handoff; added 2026-12-20).
 - `/tools/content-inventory-compare` remains the three-list comparison owner; guides still link its XML helper for readers who only have XML source.
 - Anchor variants: content inventory tool; free content inventory tool.
 

@@ -1,3 +1,8 @@
+# 2026-12-20 — Point the comparison tool to the content inventory tool
+
+- The content inventory comparison tool now tells readers without a page list that the free content inventory tool builds one from a public sitemap, and explains how to copy that tool's CSV `url` column into the selected sitemap list. The XML helper stays for readers who already have one page sitemap's source.
+- The comparison page's visible and structured-data updated date and sitemap `lastmod` move to 2026-12-20.
+
 # 2026-12-18 — Link the outdated-content guide from related pages
 
 - The website content review checklist's page-priority section, the content review vs change monitoring FAQ on unchanged pages, and the documentation use case's renamed-control scenario now point to /blog/find-outdated-website-content and its changed-fact search for old values.
