@@ -43,3 +43,8 @@ The initial sitemap contains three URLs. The public footer repair links the blog
 
 - `/blog/find-outdated-website-content`: sole owner of "find outdated / stale content on a website" intent. Inbound now from `/blog` (listing), `/tools/content-inventory` ("What to do with the CSV" step 3), `/blog/website-content-review-checklist` (review-priorities section, after the inventory-tool paragraph), `/blog/content-review-vs-change-monitoring` (FAQ "Can unchanged website content be out of date?") and `/for/documentation` (renamed-control scenario, rendered only while the guide is published).
 - Anchor variant: how to find outdated content on your website (the three new links from the checklist, the comparison FAQ and the docs page point at the changed-fact search for old values).
+
+## December 21, 2026 — homepage hub links to the newest owners
+
+- `/` now links `/tools/content-inventory` (anchor: build a content inventory from a public sitemap) in the workload-planner section, before the three-list comparison pointer, and `/blog/find-outdated-website-content` (anchor: find outdated content on your website) in its own section after the checklist section, only while that guide is published.
+- Before this change the live homepage linked neither; the inventory tool's contextual inbound links were `/tools`, the compare and finder tools and three guides; the outdated-content guide's were `/blog`, two guides, `/for/documentation` and the inventory tool.
