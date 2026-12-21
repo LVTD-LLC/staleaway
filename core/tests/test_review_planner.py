@@ -82,7 +82,8 @@ def test_tools_are_discoverable_without_blog_fixtures(client):
             expected = (
                 "2026-11-05" if location.endswith(planner)
                 else "2026-12-13" if location.endswith("/tools")
-                else "2026-11-08" if location.endswith((wordpress, "/"))
+                else "2026-11-08" if location.endswith(wordpress)
+                else "2026-12-21" if location.endswith("/")
                 else "2026-12-18" if location.endswith(documentation)
                 else "2026-11-02"
             )

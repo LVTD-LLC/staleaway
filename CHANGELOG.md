@@ -1,3 +1,9 @@
+# 2026-12-21 — Link the homepage to the content inventory tool and outdated-content guide
+
+- The homepage's review-workload section now points readers without a page list to the free content inventory tool, which builds an oldest-first page list and CSV from a public sitemap.
+- A new homepage section introduces the guide to finding outdated website content (sitemap dates, searching for changed facts, visitor questions, keep/update/redirect/remove) and appears only while the guide is published.
+- The homepage sitemap `lastmod` moves to 2026-12-21.
+
 # 2026-12-20 — Point the comparison tool to the content inventory tool
 
 - The content inventory comparison tool now tells readers without a page list that the free content inventory tool builds one from a public sitemap, and explains how to copy that tool's CSV `url` column into the selected sitemap list. The XML helper stays for readers who already have one page sitemap's source.

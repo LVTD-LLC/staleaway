@@ -267,6 +267,7 @@ def test_repository_manifests_publish_and_render(client, settings):
         if post.slug == "content-review-vs-change-monitoring":
             assert 'href="/blog/find-outdated-website-content"' in html
         if post.slug == "find-outdated-website-content":
+            assert f'href="{post.get_absolute_url()}"' in client.get("/").content.decode()
             assert data["BlogPosting"]["headline"] == post.title
             assert "HowTo" not in data
             assert len(data["FAQPage"]["mainEntity"]) == 3

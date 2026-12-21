@@ -1,7 +1,9 @@
 import json
 import re
+from xml.etree import ElementTree
 
 import pytest
+from django.urls import reverse
 
 from core.choices import BlogPostStatus
 from core.models import BlogPost
@@ -141,3 +143,27 @@ def test_documentation_links_outdated_content_guide_only_when_published(client):
     html = client.get("/for/documentation").content.decode()
     assert f'href="{post.get_absolute_url()}"' in html
     assert "search your docs for the old name" in html
+
+
+def test_home_links_inventory_tool_and_outdated_guide_only_when_published(client):
+    home = client.get("/").content.decode()
+    assert f'href="{reverse("content_inventory")}"' in home
+    assert "Build a content inventory from a public sitemap" in home
+    assert "/blog/find-outdated-website-content" not in home
+    post = BlogPost.objects.create(
+        slug="find-outdated-website-content",
+        title="How to find outdated content on your website",
+        content="Body",
+        tags="",
+        status=BlogPostStatus.DRAFT,
+    )
+    assert post.get_absolute_url() not in client.get("/").content.decode()
+    post.status = BlogPostStatus.PUBLISHED
+    post.save()
+    home = client.get("/").content.decode()
+    assert f'href="{post.get_absolute_url()}"' in home
+    assert "Not sure which pages" in home
+    root = ElementTree.fromstring(client.get("/sitemap.xml").content)
+    ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    entries = {r.findtext("sm:loc", namespaces=ns): r.findtext("sm:lastmod", namespaces=ns) for r in root.findall("sm:url", ns)}
+    assert [v for u, v in entries.items() if u.endswith("/") and u.count("/") == 3] == ["2026-12-21"]
