@@ -35,7 +35,7 @@ Start with a list of your published pages and the date each one last changed. If
 
 Your content management system may offer the same view. Some do it directly: the State of Iowa's Drupal websites include an [Outdated Content list](https://dxtraining.iowa.gov/outdated-content) of items that have not been updated in two years or more.
 
-Treat these dates with care. Google says it uses `lastmod` when the value is [consistently and verifiably accurate](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap), and that it should reflect the last significant change to the page, not a minor edit such as a copyright-date update. Some platforms set every page to the date of the last site rebuild; others leave the date out. Before trusting the order, open two or three pages and check that their dates make sense.
+Treat these dates with care. Google says it uses `lastmod` when the value is [consistently and verifiably accurate](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap), and that it should reflect the last significant change to the page, not a minor edit such as a copyright-date update. Some platforms set every page to the date of the last site rebuild; others leave the date out. Before trusting the order, open two or three pages and check that their dates make sense. In our check of 342 websites, at least 30% had a sitemap with no dates or nearly the same date on every page; [how to tell if your sitemap's lastmod dates are reliable](/blog/sitemap-lastmod) shows a five-minute test.
 
 ### 2. Search your site for past years and time-bound words
 

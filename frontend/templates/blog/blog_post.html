@@ -209,4 +209,38 @@
 }
 </script>
 {% endif %}
+{% if repository_authored and blog_post.slug == 'sitemap-lastmod' %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What does lastmod mean in a sitemap?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It is the date a website says a page last changed. The field is optional. The website's own software fills it in, so it is only as accurate as that software's settings."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is lastmod required in a sitemap?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Only the page address is required. Leave the date out for pages where you do not know it, rather than filling in today's date."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should I update lastmod when I review a page but change nothing?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The date should show the last significant change to the page. Record the review in your own spreadsheet or content management system instead."
+      }
+    }
+  ]
+}
+</script>
+{% endif %}
 {% endblock schema %}

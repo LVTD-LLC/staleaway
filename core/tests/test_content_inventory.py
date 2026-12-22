@@ -207,13 +207,13 @@ def test_page_metadata_schema_sitemap_and_links(client, settings):
     title = re.search(r"<title>(.*?)</title>", html).group(1)
     assert "Content Inventory Tool" in title and "noindex" not in html and html.count("<h1") == 1
     data = schemas(response)
-    assert data[0]["@type"] == "WebApplication" and data[0]["dateModified"] == "2026-12-13"
+    assert data[0]["@type"] == "WebApplication" and data[0]["dateModified"] == "2026-12-22"
     for source in ["/tools", "/tools/sitemap-finder"]:
         assert f'href="{path}"' in client.get(source).content.decode()
     root = ElementTree.fromstring(client.get("/sitemap.xml").content)
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     entries = {r.findtext("sm:loc", namespaces=ns): r.findtext("sm:lastmod", namespaces=ns) for r in root.findall("sm:url", ns)}
-    assert [v for u, v in entries.items() if u.endswith(path)] == ["2026-12-13"]
+    assert [v for u, v in entries.items() if u.endswith(path)] == ["2026-12-22"]
 
 
 def test_post_renders_inventory_without_persisting_or_leaking_to_analytics(client, settings, monkeypatch):
@@ -266,3 +266,21 @@ def test_outdated_content_guide_link_only_when_published(client):
     post.status = BlogPostStatus.PUBLISHED
     post.save()
     assert f'href="{post.get_absolute_url()}"' in client.get(reverse("content_inventory")).content.decode()
+
+
+def test_lastmod_guide_link_only_when_published(client):
+    from core.choices import BlogPostStatus
+    from core.models import BlogPost
+
+    path = reverse("content_inventory")
+    post = BlogPost.objects.create(
+        slug="sitemap-lastmod",
+        title="Sitemap lastmod: can you trust the date?",
+        content="Body",
+        tags="",
+        status=BlogPostStatus.DRAFT,
+    )
+    assert post.get_absolute_url() not in client.get(path).content.decode()
+    post.status = BlogPostStatus.PUBLISHED
+    post.save()
+    assert f'href="{post.get_absolute_url()}"' in client.get(path).content.decode()

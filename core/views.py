@@ -246,6 +246,9 @@ class ContentInventoryView(TemplateView):
         context["outdated_content_guide"] = BlogPost.objects.filter(
             slug="find-outdated-website-content", status=BlogPostStatus.PUBLISHED
         ).first()
+        context["lastmod_guide"] = BlogPost.objects.filter(
+            slug="sitemap-lastmod", status=BlogPostStatus.PUBLISHED
+        ).first()
         return context
 
     def post(self, request, *args, **kwargs):

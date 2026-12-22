@@ -230,6 +230,7 @@ def test_repository_manifests_publish_and_render(client, settings):
         "find-your-website-sitemap",
         "content-review-vs-change-monitoring",
         "find-outdated-website-content",
+        "sitemap-lastmod",
     }
     for desired, _previous_digest in publications:
         desired.save(force_insert=True)
@@ -290,6 +291,29 @@ def test_repository_manifests_publish_and_render(client, settings):
                 "https://support.google.com/webmasters/answer/17011165",
             ):
                 assert f'href="{href}"' in html
+        if post.slug == "sitemap-lastmod":
+            assert data["BlogPosting"]["headline"] == post.title
+            assert "HowTo" not in data
+            assert len(data["FAQPage"]["mainEntity"]) == 3
+            article = BeautifulSoup(html, "html.parser").select_one("article")
+            visible = article.get_text(" ", strip=True)
+            for question in data["FAQPage"]["mainEntity"]:
+                assert question["name"] in visible
+                assert question["acceptedAnswer"]["text"] in visible
+            assert len(article.select("table")) == 4
+            assert "```" not in visible
+            for link in article.select('a[href^="#"]'):
+                assert article.find(id=link["href"][1:]) is not None
+            for href in (
+                "/tools/content-inventory",
+                "/tools/sitemap-finder",
+                "/blog/find-outdated-website-content",
+                "/blog/website-content-review-checklist",
+                "/accounts/signup/",
+            ):
+                assert f'href="{href}"' in html
+        if post.slug == "find-outdated-website-content":
+            assert 'href="/blog/sitemap-lastmod"' in html
         if post.slug == "find-your-website-sitemap":
             assert "worksheet" in html.lower()
             assert 'href="/accounts/signup/"' in html

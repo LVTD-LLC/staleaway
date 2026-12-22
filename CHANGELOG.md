@@ -1,3 +1,9 @@
+# 2026-12-22 — Guide: can you trust sitemap lastmod dates?
+
+- New guide at /blog/sitemap-lastmod: what `lastmod` means, valid date formats, an original check of 342 public website sitemaps, a five-minute test for your own sitemap (one spreadsheet formula or one command), why the dates go wrong on common platforms, and how Google and Bing say they use them.
+- The content inventory tool links to the guide next to its dates and in its CSV steps while the guide is published; its updated date and sitemap `lastmod` move to 2026-12-22.
+- The outdated-content guide links to the new guide where it warns about `lastmod` dates.
+
 # 2026-12-22 — Find the oldest WordPress content on the WordPress page
 
 - /for/wordpress now shows how to list published posts and pages by last edit: two admin addresses that sort the Posts and Pages screens, the free content inventory tool for a list from the public sitemap, and a WP-CLI export.
