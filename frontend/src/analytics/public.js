@@ -1,6 +1,6 @@
 // Deliberately use PostHog's capture API, not an auto-collecting remote SDK.
 // Contract: https://posthog.com/docs/api/capture (verified 2026-10-27).
-const INGEST_URL = "https://us.i.posthog.com/i/v0/e/";
+const INGEST_URL = "https://e.staleaway.com/i/v0/e/";
 const STORAGE_KEY = "staleaway_public_visitor_v1";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const REFERRERS = [
