@@ -122,13 +122,11 @@ The most common mistake is using the date the sitemap was made. When Bing studie
 
 It is an easy mistake to make, because the right date has to come from somewhere. Here is what some common tools say they do. We read their documentation or code on December 22, 2026, but did not test each one. For Shopify, see [what we saw in its product sitemaps](#shopify-product-dates).
 
-| Tool | Where the date comes from | What to watch for |
-|---|---|---|
-| WordPress | The built-in sitemap has given [individual posts and the homepage](https://make.wordpress.org/core/2024/03/08/miscellaneous-developer-changes-in-wordpress-6-5/) a date since version 6.5, taken from the last time the post was saved | Saving a tiny fix counts as a change, and an SEO plugin may replace this sitemap |
-| Next.js | Whatever your code supplies. The [example in the documentation](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap) uses `new Date()`, the current time, for every page | Copied as it is, the example gives every page the same date and time |
-| Astro | The [sitemap integration](https://docs.astro.build/en/guides/integrations-guide/sitemap/) adds no date unless you set one | One fixed `lastmod` setting applies to every page |
-| Docusaurus | The [sitemap plugin](https://docusaurus.io/docs/api/plugins/@docusaurus/plugin-sitemap) leaves dates off by default | Set `lastmod` to `date` to turn them on |
-| Hugo | A date in the page's own settings, or the [last Git commit](https://gohugo.io/configuration/front-matter/) for the file if you turn on `enableGitInfo` | A commit that reformats every file updates every date |
+- **WordPress:** the built-in sitemap has given [individual posts and the homepage](https://make.wordpress.org/core/2024/03/08/miscellaneous-developer-changes-in-wordpress-6-5/) a date since version 6.5, taken from the last time the post was saved. Saving a tiny fix counts as a change, and an SEO plugin may replace this sitemap.
+- **Next.js:** whatever your code supplies. The [example in the documentation](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap) uses `new Date()`, the current time, for every page. Copied as it is, the example gives every page the same date and time.
+- **Astro:** the [sitemap integration](https://docs.astro.build/en/guides/integrations-guide/sitemap/) adds no date unless you set one. One fixed `lastmod` setting applies to every page.
+- **Docusaurus:** the [sitemap plugin](https://docusaurus.io/docs/api/plugins/@docusaurus/plugin-sitemap) leaves dates off by default. Set `lastmod` to `date` to turn them on.
+- **Hugo:** a date in the page's own settings, or the [last Git commit](https://gohugo.io/configuration/front-matter/) for the file if you turn on `enableGitInfo`. A commit that reformats every file updates every date.
 
 If your software does not know when a page changed, leave the date out. Google says that is [fine for pages such as a homepage or category page](https://developers.google.com/search/blog/2023/06/sitemaps-lastmod-ping), which mostly collect other pages. No date is more honest than a made-up one.
 

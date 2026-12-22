@@ -300,7 +300,7 @@ def test_repository_manifests_publish_and_render(client, settings):
             for question in data["FAQPage"]["mainEntity"]:
                 assert question["name"] in visible
                 assert question["acceptedAnswer"]["text"] in visible
-            assert len(article.select("table")) == 5
+            assert len(article.select("table")) == 4
             assert "```" not in visible
             for link in article.select('a[href^="#"]'):
                 assert article.find(id=link["href"][1:]) is not None
