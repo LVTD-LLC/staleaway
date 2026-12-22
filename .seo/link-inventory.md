@@ -53,3 +53,9 @@ The initial sitemap contains three URLs. The public footer repair links the blog
 
 - `/for/wordpress#wordpress-oldest` owns "find old WordPress posts / sort by last modified" within the existing WordPress fit page; no separate guide.
 - New outbound links: `/tools/content-inventory` (anchor: content inventory tool) and, only while published, `/blog/find-outdated-website-content` (anchor: finding outdated content on your website). The page previously linked to neither.
+
+## December 22, 2026 — sitemap lastmod guide
+
+- `/blog/sitemap-lastmod`: sole owner of "sitemap lastmod" meaning, format and reliability intent, with an original study of 342 public sitemaps. Inbound: `/blog` (listing), `/tools/content-inventory` (result note and CSV steps, only while published) and `/blog/find-outdated-website-content` (last-modified date section).
+- Outbound: `/tools/sitemap-finder`, `/tools/content-inventory`, `/blog/find-outdated-website-content`, `/blog/website-content-review-checklist`, `/accounts/signup/`.
+- Anchor variants: can you trust sitemap lastmod dates; check whether lastmod dates can be trusted; how to tell if your sitemap's lastmod dates are reliable.

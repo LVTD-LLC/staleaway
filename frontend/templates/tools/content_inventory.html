@@ -20,7 +20,7 @@
   <nav class="sa-tool-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'landing_page' %}">Home</a> / <a href="{% url 'tools' %}">Free tools</a> / <span aria-current="page">Content inventory</span></nav>
   <header class="sa-tool-heading"><p class="sa-eyebrow">Free content inventory tool</p><h1>Build a content inventory from your sitemap</h1>
     <p>Enter a public XML sitemap address. The tool reads the sitemap, and up to 10 child sitemaps on the same domain if it is a sitemap index, then lists every page URL with the last-modified date the sitemap states. Pages are sorted oldest first, so you can see where a content review should start. Download the list as a CSV with empty owner, action and notes columns.</p>
-    <p class="sa-tool-note">Updated <time datetime="2026-12-13">December 13, 2026</time> · Free, no account needed · All Staleaway features are free.</p>
+    <p class="sa-tool-note">Updated <time datetime="2026-12-22">December 22, 2026</time> · Free, no account needed · All Staleaway features are free.</p>
   </header>
   <section class="sa-planner" aria-labelledby="inventory-heading">
     <h2 id="inventory-heading">Create your page list</h2>
@@ -45,7 +45,7 @@
         <li>More than 12 months ago: <strong>{{ inventory_counts.old }}</strong></li>
         <li>No usable last-modified date: <strong>{{ inventory_counts.undated }}</strong></li>
       </ul>
-      <p class="sa-tool-note">Dates come from each sitemap's <code>lastmod</code> field as the site publishes it. Some platforms set it to the build date or leave it out, so treat it as a starting signal, not proof that a page's content changed or stayed the same.</p>
+      <p class="sa-tool-note">Dates come from each sitemap's <code>lastmod</code> field as the site publishes it. Some platforms set it to the build date or leave it out, so treat it as a starting signal, not proof that a page's content changed or stayed the same.{% if lastmod_guide %} <a href="{{ lastmod_guide.get_absolute_url }}">Check whether these lastmod dates can be trusted</a>.{% endif %}</p>
       <div class="sa-tool-actions"><a class="sa-button" href="data:text/csv;charset=utf-8,{{ inventory_csv|urlencode:'' }}" download="content-inventory-{{ inventory_result.host }}.csv">Download CSV ({{ inventory_result.entries|length }} row{{ inventory_result.entries|length|pluralize }})</a></div>
       <div class="overflow-x-auto mt-4">
         <table class="sa-doc-table">
@@ -104,6 +104,7 @@
     <ol>
       <li>Open it in Google Sheets or Excel and delete rows outside your scope, such as tag archives or pages another team owns.</li>
       <li>Fill in the owner column, then use the action column for keep, update, merge or remove. The <a href="{% if content_review_guide %}{{ content_review_guide.get_absolute_url }}{% else %}{% url 'blog_posts' %}{% endif %}">website content review checklist</a> lists what to check on each page.</li>
+      {% if lastmod_guide %}<li>Check that the dates mean something before you sort by them. If most rows share one day, the date often comes from a rebuild, import or launch; <a href="{{ lastmod_guide.get_absolute_url }}">can you trust sitemap lastmod dates?</a> has a one-formula test.</li>{% endif %}
       <li>Start with the oldest rows and the undated ones. Estimate how many fit in a week with the <a href="{% url 'content_review_planner' %}">content review workload planner</a>.{% if outdated_content_guide %} An old date is a reason to check a page, not proof it is wrong; <a href="{{ outdated_content_guide.get_absolute_url }}">how to find outdated content on your website</a> covers searches that catch old facts on recently edited pages too.{% endif %}</li>
       <li>If you already keep your own page list, check it against this one with the <a href="{% url 'content_inventory_compare' %}">content inventory comparison tool</a>.</li>
     </ol>
@@ -116,6 +117,6 @@
 {% if public_analytics and inventory_outcome %}{{ inventory_outcome|json_script:"public-tool-outcome" }}{% endif %}
 {% endblock %}
 {% block schema %}
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Content Inventory Tool","description":"Build a content inventory from a public XML sitemap: page URLs with their stated last-modified dates, oldest first, as a CSV.","url":"{{ site_url|escapejs }}{% url 'content_inventory' %}","applicationCategory":"BusinessApplication","operatingSystem":"Any web browser","isAccessibleForFree":true,"dateModified":"2026-12-13","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Staleaway","url":"{{ site_url|escapejs }}/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Content Inventory Tool","description":"Build a content inventory from a public XML sitemap: page URLs with their stated last-modified dates, oldest first, as a CSV.","url":"{{ site_url|escapejs }}{% url 'content_inventory' %}","applicationCategory":"BusinessApplication","operatingSystem":"Any web browser","isAccessibleForFree":true,"dateModified":"2026-12-22","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Staleaway","url":"{{ site_url|escapejs }}/"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"{{ site_url|escapejs }}/"},{"@type":"ListItem","position":2,"name":"Free tools","item":"{{ site_url|escapejs }}{% url 'tools' %}"},{"@type":"ListItem","position":3,"name":"Content inventory","item":"{{ site_url|escapejs }}{% url 'content_inventory' %}"}]}</script>
 {% endblock %}
