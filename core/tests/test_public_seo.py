@@ -184,6 +184,7 @@ def test_wordpress_page_explains_sorting_by_last_edit(client, status):
     assert "edit.php?post_type=page&amp;post_status=publish&amp;orderby=modified&amp;order=asc" in section
     assert 'href="/tools/content-inventory"' in section
     assert "pick pages at random" in section
+    assert "--ignore_sticky_posts=1" in section
     assert (f'href="/blog/{slug}"' in section) == (status == BlogPostStatus.PUBLISHED)
     faq = next(item for item in schemas(response) if item["@type"] == "FAQPage")
     for entry in faq["mainEntity"]:

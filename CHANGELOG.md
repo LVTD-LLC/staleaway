@@ -2,7 +2,8 @@
 
 - /for/wordpress now shows how to list published posts and pages by last edit: two admin addresses that sort the Posts and Pages screens, the free content inventory tool for a list from the public sitemap, and a WP-CLI export.
 - It explains why the Date column looks out of order (it shows the publication date), that WordPress's own sitemap has included last-modified dates since version 6.5, and that Staleaway's reminders pick pages at random rather than by age.
-- A matching question joins the page's FAQ and its structured data; the updated date and sitemap `lastmod` move to 2026-12-22.
+- The content inventory tool's result now says reminders pick unreviewed pages at random, instead of implying the oldest pages come first.
+- A matching question joins the WordPress page's FAQ and its structured data; the updated date and sitemap `lastmod` move to 2026-12-22.
 
 # 2026-12-21 — Link the homepage to the content inventory tool and outdated-content guide
 

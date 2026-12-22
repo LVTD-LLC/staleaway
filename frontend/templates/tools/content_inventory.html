@@ -83,7 +83,7 @@
       {% if inventory_result.budget_exhausted %}<p class="sa-tool-note">The site responded slowly, so some files were not read.</p>{% endif %}
       <div class="sa-tool-example mt-6">
         <h4 class="font-bold">Turn the inventory into a review habit</h4>
-        <p>Staleaway imports this sitemap and emails you a few of its pages on a daily, weekly or monthly schedule, so the oldest pages get checked without a spreadsheet marathon. Every feature is free.</p>
+        <p>Staleaway imports this sitemap and emails you a few of its pages on a daily, weekly or monthly schedule, picked at random from the ones you have not reviewed. Check the oldest important pages from this list yourself first. Every feature is free.</p>
         <a class="sa-button" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'account_signup' %}{% endif %}">Set up free review reminders ↗</a>
       </div>
     </section>
