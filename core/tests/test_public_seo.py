@@ -42,7 +42,7 @@ def test_public_discovery_uses_configured_origin(client, settings):
             published, modified = {
                 "/for/nonprofits": ("2026-10-23", "2026-11-02"),
                 "/for/documentation": ("2026-11-06", "2026-12-18"),
-                "/for/wordpress": ("2026-11-08", "2026-11-08"),
+                "/for/wordpress": ("2026-11-08", "2026-12-22"),
             }[path]
             assert data[0]["datePublished"] == published
             assert data[0]["dateModified"] == modified
@@ -167,3 +167,26 @@ def test_home_links_inventory_tool_and_outdated_guide_only_when_published(client
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     entries = {r.findtext("sm:loc", namespaces=ns): r.findtext("sm:lastmod", namespaces=ns) for r in root.findall("sm:url", ns)}
     assert [v for u, v in entries.items() if u.endswith("/") and u.count("/") == 3] == ["2026-12-21"]
+
+
+@pytest.mark.parametrize("status", [None, BlogPostStatus.DRAFT, BlogPostStatus.PUBLISHED])
+def test_wordpress_page_explains_sorting_by_last_edit(client, status):
+    slug = "find-outdated-website-content"
+    if status is not None:
+        BlogPost.objects.create(
+            title="Synthetic title", slug=slug, content="Synthetic body", tags="", status=status
+        )
+    response = client.get("/for/wordpress")
+    html = response.content.decode()
+    section = html.split('id="wordpress-oldest"', 1)[1].split("</section>", 1)[0]
+    assert 'href="#wordpress-oldest"' in html
+    assert "edit.php?post_status=publish&amp;orderby=modified&amp;order=asc" in section
+    assert "edit.php?post_type=page&amp;post_status=publish&amp;orderby=modified&amp;order=asc" in section
+    assert 'href="/tools/content-inventory"' in section
+    assert "pick pages at random" in section
+    assert "--ignore_sticky_posts=1" in section
+    assert (f'href="/blog/{slug}"' in section) == (status == BlogPostStatus.PUBLISHED)
+    faq = next(item for item in schemas(response) if item["@type"] == "FAQPage")
+    for entry in faq["mainEntity"]:
+        assert f"<h3>{entry['name']}</h3>" in html
+        assert entry["acceptedAnswer"]["text"].replace("&", "&amp;") in html

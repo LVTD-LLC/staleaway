@@ -48,3 +48,8 @@ The initial sitemap contains three URLs. The public footer repair links the blog
 
 - `/` now links `/tools/content-inventory` (anchor: build a content inventory from a public sitemap) in the workload-planner section, before the three-list comparison pointer, and `/blog/find-outdated-website-content` (anchor: find outdated content on your website) in its own section after the checklist section, only while that guide is published.
 - Before this change the live homepage linked neither; the inventory tool's contextual inbound links were `/tools`, the compare and finder tools and three guides; the outdated-content guide's were `/blog`, two guides, `/for/documentation` and the inventory tool.
+
+## December 22, 2026 — WordPress page: find the content edited longest ago
+
+- `/for/wordpress#wordpress-oldest` owns "find old WordPress posts / sort by last modified" within the existing WordPress fit page; no separate guide.
+- New outbound links: `/tools/content-inventory` (anchor: content inventory tool) and, only while published, `/blog/find-outdated-website-content` (anchor: finding outdated content on your website). The page previously linked to neither.
