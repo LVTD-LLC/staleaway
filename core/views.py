@@ -25,7 +25,16 @@ from core import billing, waitlist
 from core.blog_publishing import is_repository_post
 from core.choices import BlogPostStatus, WaitlistStatus
 from core.forms import ProfileUpdateForm, SitemapForm, SitemapSettingsForm, WaitlistForm
-from core.models import ApiToken, BlogPost, Feedback, Page, Profile, Sitemap, WaitlistEntry
+from core.models import (
+    ApiToken,
+    BlogPost,
+    Feedback,
+    OAuthGrant,
+    Page,
+    Profile,
+    Sitemap,
+    WaitlistEntry,
+)
 from core.page_dates import check_page_dates, page_dates_outcome
 from core.sitemap_finder import FinderInputError, FinderResult, find_sitemaps
 from core.sitemap_inventory import build_inventory, inventory_outcome
@@ -560,7 +569,10 @@ MAX_API_TOKENS = 20
 @login_required
 def create_api_token(request):
     profile = request.user.profile
-    if ApiToken.objects.filter(profile=profile, revoked_at__isnull=True).count() >= MAX_API_TOKENS:
+    personal = ApiToken.objects.filter(
+        profile=profile, revoked_at__isnull=True, oauth_grant__isnull=True
+    )
+    if personal.count() >= MAX_API_TOKENS:
         messages.error(request, "Revoke a token you no longer use before creating another.")
     else:
         record, plaintext = ApiToken.issue(profile, request.POST.get("name", ""))
@@ -575,10 +587,25 @@ def revoke_api_token(request, token_id):
     from django.utils import timezone
 
     updated = ApiToken.objects.filter(
-        profile=request.user.profile, pk=token_id, revoked_at__isnull=True
+        profile=request.user.profile,
+        pk=token_id,
+        revoked_at__isnull=True,
+        oauth_grant__isnull=True,
     ).update(revoked_at=timezone.now())
     if updated:
         messages.success(request, "Token revoked. Anything using it has lost access.")
+    return redirect(reverse("settings") + "#api")
+
+
+@require_POST
+@login_required
+def disconnect_oauth_app(request, grant_id):
+    grant = OAuthGrant.objects.filter(
+        profile=request.user.profile, pk=grant_id, revoked_at__isnull=True
+    ).first()
+    if grant:
+        grant.revoke()
+        messages.success(request, f"{grant.client.name} was disconnected.")
     return redirect(reverse("settings") + "#api")
 
 
@@ -695,8 +722,11 @@ class UserSettingsView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
             profile=user.profile
         ).order_by("-created_at")
         context["api_tokens"] = ApiToken.objects.filter(
-            profile=user.profile, revoked_at__isnull=True
+            profile=user.profile, revoked_at__isnull=True, oauth_grant__isnull=True
         )
+        context["oauth_grants"] = OAuthGrant.objects.filter(
+            profile=user.profile, revoked_at__isnull=True
+        ).select_related("client")
         # Shown once, straight after creation; only the hash is kept.
         context["new_api_token"] = self.request.session.pop("new_api_token", None)
         context["mcp_url"] = settings.SITE_URL.rstrip("/") + reverse("mcp")

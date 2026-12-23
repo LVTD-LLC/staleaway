@@ -3,207 +3,98 @@
 {% mjml %}
 <mjml>
   <mj-head>
+    <mj-title>{{ total_pages }} page{{ total_pages|pluralize }} to review</mj-title>
+    <mj-preview>{% for sitemap_data in sitemaps_with_pages %}{% for page in sitemap_data.pages %}{{ page.title|default:page.url_path }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if not forloop.last %}, {% endif %}{% endfor %}</mj-preview>
     <mj-attributes>
-      <mj-all font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" />
-      <mj-text padding="0" />
+      <mj-all font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" />
+      <mj-text padding="0" color="#14171a" line-height="1.5" />
+      <mj-section padding="0" />
     </mj-attributes>
     <mj-style>
-      .meta-label {
-        font-size: 13px;
-        font-weight: 600;
-        color: #374151;
-        display: inline-block;
-        margin-right: 4px;
-      }
-      .meta-value {
-        font-size: 13px;
-        color: #56606b;
-      }
-      .field-row {
-        margin-bottom: 8px;
-        line-height: 1.6;
-      }
-      .meta-section {
-        background-color: #fbfaf6;
-        border-radius: 6px;
-        padding: 12px;
-        margin-top: 12px;
-        margin-bottom: 16px;
-      }
-      .meta-section-title {
-        font-size: 12px;
-        font-weight: 600;
-        color: #56606b;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin-bottom: 8px;
-      }
-      .meta-tag {
-        font-size: 12px;
-        color: #56606b;
-        margin-bottom: 4px;
-        line-height: 1.4;
-      }
-      .meta-tag-label {
-        font-weight: 600;
-        color: #3d444c;
-        margin-right: 4px;
-      }
-      .meta-check {
-        color: #0f7b4f;
-        margin-right: 4px;
-      }
-      .meta-cross {
-        color: #ef4444;
-        margin-right: 4px;
-      }
+      a { color: #0a5c3a; }
+      .page-title a { color: #14171a; text-decoration: none; }
+      .mark { background-color: #fff1a1; padding: 1px 5px; border-radius: 3px; }
+      .muted { color: #56606b; }
     </mj-style>
   </mj-head>
 
-  <mj-body background-color="#fbfaf6">
-    <mj-section background-color="#fbfaf6" padding="32px 24px 24px">
+  <mj-body background-color="#fbfaf6" width="600px">
+    <mj-section padding="28px 24px 8px">
       <mj-column>
-        <mj-text font-size="24px" font-weight="700" color="#14171a" align="center">
-          Staleaway
+        <mj-text font-size="17px" font-weight="800" letter-spacing="-0.3px">
+          <span style="display:inline-block;background-color:#14171a;color:#fff1a1;border-radius:6px;padding:1px 7px;margin-right:6px;">S</span>Staleaway
         </mj-text>
       </mj-column>
     </mj-section>
 
-    <mj-section background-color="#fbfaf6" padding="0 24px 32px">
+    <mj-section padding="16px 24px 20px">
       <mj-column>
-        <mj-text font-size="16px" color="#14171a" line-height="1.5" padding="0 0 12px 0">
-          Hi {{ user.first_name|default:user.username }},
+        <mj-text font-size="28px" font-weight="800" line-height="1.15" letter-spacing="-0.6px">
+          <span class="mark">{{ total_pages }} page{{ total_pages|pluralize }}</span> to review
         </mj-text>
-        <mj-text font-size="15px" color="#3d444c" line-height="1.6">
-          It's time to review {{ total_pages }} page{{ total_pages|pluralize }} from your sitemap{{ total_sitemaps|pluralize }}:
+        <mj-text font-size="16px" color="#3d444c" padding="12px 0 0">
+          Hi {{ user.first_name|default:user.username }}, open each page, check that it is still true, and fix what is not. The button marks the page reviewed and takes you to it.
         </mj-text>
       </mj-column>
     </mj-section>
 
     {% for sitemap_data in sitemaps_with_pages %}
-    <mj-section background-color="#fbfaf6" padding="0 24px {% if forloop.last %}32{% else %}24{% endif %}px">
-      <mj-column border="1px solid #e4e0d5" border-radius="8px" padding="0" background-color="#ffffff">
-        <mj-text font-size="13px" font-weight="600" color="#374151" text-transform="uppercase" letter-spacing="0.5px" padding="20px 20px 4px">
-          {{ sitemap_data.sitemap.sitemap_url }}
+    <mj-section padding="0 24px 6px">
+      <mj-column>
+        <mj-text font-size="12px" font-weight="700" color="#56606b" text-transform="uppercase" letter-spacing="0.6px">
+          {{ sitemap_data.sitemap.sitemap_url }} · {{ sitemap_data.pages_count }} page{{ sitemap_data.pages_count|pluralize }} to review
         </mj-text>
-        <mj-text font-size="13px" color="#56606b" padding="0 20px 20px">
-          {{ sitemap_data.pages_count }} page{{ sitemap_data.pages_count|pluralize }} to review
-        </mj-text>
+      </mj-column>
+    </mj-section>
 
-        {% for page in sitemap_data.pages %}
-        {% if not forloop.first %}
-        <mj-divider border-color="#e4e0d5" border-width="1px" padding="0 20px" />
+    {% for page in sitemap_data.pages %}
+    <mj-section padding="0 24px 12px">
+      <mj-column background-color="#ffffff" border="1px solid #e4e0d5" border-radius="12px" padding="18px 20px">
+        <mj-text font-size="18px" font-weight="700" line-height="1.3" css-class="page-title">
+          <a href="{{ page.review_url }}">{% if page.title %}{{ page.title }}{% else %}{{ page.url_path }}{% endif %}</a>
+        </mj-text>
+        <mj-text font-size="14px" color="#56606b" padding="2px 0 0">
+          {{ page.url_path }}
+        </mj-text>
+        {% if page.description %}
+        <mj-text font-size="14px" color="#3d444c" padding="10px 0 0">
+          {{ page.description|truncatechars:180 }}
+        </mj-text>
         {% endif %}
-
-        <mj-text padding="20px 20px 0">
-          {% if page.title %}
-          <div class="field-row">
-            <span class="meta-label">Title:</span>
-            <span class="meta-value">{{ page.title }}</span>
-          </div>
+        <mj-text font-size="13px" color="#56606b" padding="10px 0 0">
+          {% if not page.description or not page.og_image or not page.twitter_card %}
+          <span class="mark">Missing:</span>
+          {% if not page.description %} meta description{% if not page.og_image or not page.twitter_card %},{% endif %}{% endif %}
+          {% if not page.og_image %} share image{% if not page.twitter_card %},{% endif %}{% endif %}
+          {% if not page.twitter_card %} X card{% endif %}
+          ·
           {% endif %}
-
-          <div class="field-row">
-            <span class="meta-label">Path:</span>
-            <span class="meta-value">{{ page.url_path }}</span>
-          </div>
-
-          <div class="meta-section">
-            <div class="meta-section-title">Meta Tags</div>
-
-            <div class="meta-tag">
-              <span class="meta-tag-label">Description:</span>
-              {% if page.description %}
-                {{ page.description }}
-              {% else %}
-                <span class="meta-cross">✗</span> Not present
-              {% endif %}
-            </div>
-
-            <div class="meta-tag">
-              <span class="meta-tag-label">Author:</span>
-              {% if page.author %}
-                {{ page.author }}
-              {% else %}
-                <span class="meta-cross">✗</span> Not present
-              {% endif %}
-            </div>
-
-            <div class="meta-tag">
-              <span class="meta-tag-label">Keywords:</span>
-              {% if page.keywords %}
-                {{ page.keywords }}
-              {% else %}
-                <span class="meta-cross">✗</span> Not present
-              {% endif %}
-            </div>
-
-            <div class="meta-tag">
-              <span class="meta-tag-label">OG Tags:</span>
-              {% if page.og_image or page.og_type %}
-                <div style="margin-left: 16px; margin-top: 4px;">
-                  <div style="margin-bottom: 2px;">
-                    type: {% if page.og_type %}{{ page.og_type }}{% else %}<span style="color: #9ca3af;">Not present</span>{% endif %}
-                  </div>
-                  <div>
-                    image: {% if page.og_image %}<a href="{{ page.og_image }}" target="_blank" rel="noopener noreferrer" style="color: #0f7b4f; text-decoration: underline;">link</a>{% else %}<span style="color: #9ca3af;">Not present</span>{% endif %}
-                  </div>
-                </div>
-              {% else %}
-                <span class="meta-cross">✗</span> Not present
-              {% endif %}
-            </div>
-
-            <div class="meta-tag">
-              <span class="meta-tag-label">Twitter:</span>
-              {% if page.twitter_card %}
-                <div style="margin-left: 16px; margin-top: 4px;">
-                  <div style="margin-bottom: 2px;">
-                    card: {{ page.twitter_card }}
-                  </div>
-                  <div>
-                    image: {% if page.twitter_image %}<a href="{{ page.twitter_image }}" target="_blank" rel="noopener noreferrer" style="color: #0f7b4f; text-decoration: underline;">link</a>{% else %}<span style="color: #9ca3af;">Not present</span>{% endif %}
-                  </div>
-                </div>
-              {% else %}
-                <span class="meta-cross">✗</span> Not present
-              {% endif %}
-            </div>
-
-            <div class="meta-tag">
-              <span class="meta-tag-label">Schema Validation:</span>
-              <a href="https://validator.schema.org/#url={{ page.url|urlencode }}" target="_blank" rel="noopener noreferrer" style="color: #0f7b4f; text-decoration: underline;">Check structured data</a>
-            </div>
-          </div>
+          <a href="https://validator.schema.org/#url={{ page.url|urlencode }}" target="_blank" rel="noopener noreferrer">Check structured data</a>
         </mj-text>
-
-        <mj-button href="{{ page.review_url }}" background-color="#0f7b4f" color="#ffffff" border-radius="6px" font-size="14px" font-weight="600" padding="0 20px 20px" inner-padding="12px 24px">
+        <mj-button href="{{ page.review_url }}" align="left" background-color="#0f7b4f" color="#ffffff" border-radius="999px" font-size="15px" font-weight="700" padding="16px 0 0" inner-padding="11px 22px">
           Review This Page
         </mj-button>
-        {% endfor %}
       </mj-column>
     </mj-section>
     {% endfor %}
+    <mj-section padding="0 0 10px"><mj-column><mj-spacer height="1px" /></mj-column></mj-section>
+    {% endfor %}
 
-    <mj-section background-color="#fbfaf6" padding="30px 20px">
+    <mj-section padding="10px 24px 32px">
       <mj-column>
-        <mj-text font-size="14px" color="#56606b" align="center" line-height="20px">
-          This is an automated reminder to help you keep your pages up to date.
+        <mj-text font-size="14px" color="#56606b">
+          Pages are picked at random from the ones you have not reviewed yet.
+          <a href="{{ site_url }}/settings">Change your schedule or recipients</a> ·
+          <a href="{{ site_url }}/home">See your progress</a>
         </mj-text>
-        <mj-text font-size="14px" color="#56606b" align="center" line-height="20px" padding="10px 0 0 0">
-          Have questions? Reply to this email and I'll be happy to help!
+        <mj-text font-size="14px" color="#56606b" padding="10px 0 0">
+          Have questions? Reply to this email. It comes straight to Rasul.
+        </mj-text>
+        <mj-text font-size="12px" color="#8a929b" padding="18px 0 0">
+          Staleaway · LVTD, LLC
         </mj-text>
       </mj-column>
     </mj-section>
-
-    <mj-section background-color="#f3f0e6" padding="20px">
-      <mj-column>
-        <mj-text font-size="12px" color="#9ca3af" align="center">
-          © 2025 Staleaway. All rights reserved.
-        </mj-text>
-      </mj-column>
-    </mj-section>
-
   </mj-body>
 </mjml>
 {% endmjml %}

@@ -65,6 +65,7 @@ Do not run host `pytest` directly for normal validation. The project rules expec
 - Access rules live in `Profile.access_level` / `Profile.has_access`. Gate app views with `AccessRequiredMixin`; do not check Stripe fields or `state` directly.
 - `Profile.is_grandfathered` marks founding accounts. Billing code must never clear it.
 - Signup is invite-only through `core/adapters.py` and `core/waitlist.py`. Do not add another way to create accounts.
+- OAuth for MCP lives in `core/oauth.py`. Keep PKCE mandatory, redirect URIs exact-match, and codes and refresh tokens hashed and single-use.
 - Stripe calls go through `core/billing.py`. Webhook handling must stay idempotent; Stripe retries deliveries.
 - `Profile.state` and its transitions are lifecycle analytics, not entitlements.
 - Browser helpers under `/api/` use Django Ninja with session auth (`core/api/views.py`). The public API is `/api/v1/` (`core/api/v1.py`) and MCP is `/mcp/` (`core/mcp.py`); both authenticate with hashed bearer tokens (`ApiToken`) and never with cookies.

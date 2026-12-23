@@ -21,6 +21,28 @@ the public docs table. `test_api_mcp.py` fails if the three surfaces disagree.
 - Both endpoints accept `Authorization: Bearer <token>` only. Session cookies are ignored, which
   is why the routes are CSRF-exempt.
 - A token has full access to its account. There are no scopes yet.
+- OAuth-issued access tokens use the same header and are described below.
+
+## OAuth for MCP clients (`core/oauth.py`)
+
+MCP clients that support authorization need only the server URL.
+
+1. An unauthenticated `POST /mcp/` returns 401 with `WWW-Authenticate: Bearer resource_metadata=...`.
+2. `/.well-known/oauth-protected-resource` names this site as the authorization server;
+   `/.well-known/oauth-authorization-server` lists the endpoints.
+3. The client registers itself at `/oauth/register` (public clients only, no secret). Redirect
+   URIs must be https, http on loopback, or an application scheme; registration is rate-limited per address.
+4. `/oauth/authorize` requires sign-in, shows a consent screen and requires PKCE S256. A bad
+   client or redirect URI is shown as an error page and never redirected.
+5. `/oauth/token` exchanges the code (single use, 5 minutes, bound to client, redirect URI and
+   verifier) for a one-hour access token and a 60-day refresh token.
+
+Access tokens are `ApiToken` rows with `expires_at` and an `oauth_grant`, so `/mcp/` and
+`/api/v1/` treat them like personal tokens. Refresh tokens rotate on every use. A replayed
+authorization code or refresh token revokes the whole grant. People disconnect apps in
+Settings; clients can call `/oauth/revoke`. Codes and refresh tokens are stored as hashes.
+
+Verified end to end with the official Python SDK's `OAuthClientProvider`.
 
 ## Access
 
@@ -41,4 +63,4 @@ Verified with the official Python SDK client (`mcp.client.streamable_http`).
 
 - Per-token scopes or read-only tokens.
 - Rate limits per token.
-- OAuth for MCP clients that require it.
+- Cleanup of unused registered clients and expired codes.

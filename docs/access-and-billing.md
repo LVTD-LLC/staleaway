@@ -27,6 +27,14 @@ clears `is_grandfathered`.
 
 The form shows the same confirmation for new, repeated and already-registered addresses.
 
+## Trial emails
+
+`core.tasks.send_trial_notices` runs hourly (django-q schedule "Trial Notices", created by
+migration `0022`). It sends one plain-text email from Rasul about 48 hours before a trial ends
+and one after it has ended, to accounts that are neither founding accounts nor subscribed.
+Each is sent once per account (`trial_ending_notice_sent_at`, `trial_ended_notice_sent_at`);
+a failed delivery is retried on the next run.
+
 ## Stripe
 
 - One product, one monthly price (`STRIPE_PRICE_ID`), shown as `PRO_PRICE_DISPLAY`.

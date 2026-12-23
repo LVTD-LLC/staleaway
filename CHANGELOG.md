@@ -1,3 +1,10 @@
+# 2026-12-23 — OAuth sign-in for MCP, trial emails and a new review email
+
+- AI apps can now connect to the MCP server with only its URL. The app opens a Staleaway page where the person signs in and chooses Allow access; no token is copied. Connected apps are listed in Settings → API and MCP and can be disconnected there. Personal tokens keep working.
+- Under the hood this is OAuth 2.1 with PKCE, dynamic client registration and rotating refresh tokens, following the MCP authorization specification.
+- New trial emails from Rasul: one about two days before a trial ends and one after it has ended, each sent once, with the person's review progress and a link to subscribe. Founding and subscribed accounts never get them.
+- The review email is redesigned: page title, path, description, anything missing for sharing, and one Review button per page, with links to change the schedule and see progress.
+
 # 2026-12-23 — REST API and MCP server
 
 - Every account action is now available to scripts and AI agents: 18 actions covering sitemaps, pages, review status, schedules, recipients, account settings, billing status and links, and feedback.

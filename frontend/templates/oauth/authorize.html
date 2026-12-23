@@ -1,0 +1,27 @@
+{% extends 'base_landing.html' %}
+{% block meta %}<title>Connect an app - Staleaway</title><meta name="robots" content="noindex" />{% endblock meta %}
+{% block content %}
+<div class="sa-auth">
+  <p class="sa-eyebrow">Connect an app</p>
+  <h1>Allow {{ client.name }} to use your Staleaway account?</h1>
+  <p>Signed in as <strong>{{ user.email }}</strong>. It will send you back to <strong>{{ redirect_host }}</strong>.</p>
+  <div class="sa-card">
+    <p><strong>This app will be able to do anything you can do in Staleaway:</strong></p>
+    <ul class="sa-checks is-plain">
+      <li>See your sitemaps, pages and review progress</li>
+      <li>Add, change and delete sitemaps</li>
+      <li>Mark pages reviewed or skipped</li>
+      <li>Change your schedule and email recipients</li>
+      <li>See your plan and create billing links for you to open</li>
+    </ul>
+    <p class="sa-help">It cannot see your password or card details. You can disconnect it at any time in Settings.</p>
+    <form method="post" action="{% url 'oauth_authorize' %}" class="sa-form-stack">
+      {% csrf_token %}
+      {% for name, value in fields.items %}<input type="hidden" name="{{ name }}" value="{{ value }}" />{% endfor %}
+      <button class="sa-button sa-button-large" type="submit" name="decision" value="approve">Allow access</button>
+      <button class="sa-button-secondary" type="submit" name="decision" value="deny" style="width:100%">Cancel</button>
+    </form>
+  </div>
+  <div class="sa-note" style="margin-top:22px"><p>Only allow this if you just started connecting an app yourself. If this page appeared unexpectedly, choose Cancel.</p></div>
+</div>
+{% endblock %}

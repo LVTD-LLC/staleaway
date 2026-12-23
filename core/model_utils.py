@@ -23,3 +23,7 @@ def hash_api_token(token: str) -> str:
     import hashlib
 
     return hashlib.sha256(token.encode()).hexdigest()
+
+
+def generate_oauth_client_id():
+    return "sac_" + secrets.token_urlsafe(18)
