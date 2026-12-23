@@ -59,3 +59,10 @@ The initial sitemap contains three URLs. The public footer repair links the blog
 - `/blog/sitemap-lastmod`: sole owner of "sitemap lastmod" meaning, format and reliability intent, with an original study of 342 public sitemaps. Inbound: `/blog` (listing), `/tools/content-inventory` (result note and CSV steps, only while published) and `/blog/find-outdated-website-content` (last-modified date section).
 - Outbound: `/tools/sitemap-finder`, `/tools/content-inventory`, `/blog/find-outdated-website-content`, `/blog/website-content-review-checklist`, `/accounts/signup/`.
 - Anchor variants: can you trust sitemap lastmod dates; check whether lastmod dates can be trusted; how to tell if your sitemap's lastmod dates are reliable.
+
+## December 23, 2026 — website last updated checker
+
+- `/tools/last-updated-checker`: sole owner of "when was a website / web page last updated" and "last updated checker" intent (one page at a time). Inbound: `/tools`, `/tools/sitemap-finder` (what to do with the sitemap, step 3) and `/tools/content-inventory` (what to do with the CSV).
+- Boundaries: `/tools/content-inventory` owns stated dates for a whole sitemap; `/blog/sitemap-lastmod` owns what `lastmod` means and whether to trust it; `/blog/find-outdated-website-content` owns finding outdated content.
+- Outbound: `/tools/sitemap-finder`, `/tools/content-inventory`, `/accounts/signup/` and, only while published, the lastmod, outdated-content and checklist guides.
+- Anchor variants: website last updated checker; check when a page was updated.

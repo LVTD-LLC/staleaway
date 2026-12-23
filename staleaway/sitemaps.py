@@ -29,6 +29,7 @@ class StaticViewSitemap(sitemaps.Sitemap):
             "content_inventory_compare",
             "content_inventory",
             "sitemap_finder",
+            "last_updated_checker",
             "for_nonprofits",
             "for_documentation",
             "for_wordpress",
@@ -44,11 +45,9 @@ class StaticViewSitemap(sitemaps.Sitemap):
         if item == "content_inventory_compare":
             return date(2026, 12, 20)
         if item == "sitemap_finder":
-            return date(2026, 12, 16)
-        if item == "content_inventory":
-            return date(2026, 12, 22)
-        if item == "tools":
-            return date(2026, 12, 13)
+            return date(2026, 12, 23)
+        if item in {"content_inventory", "last_updated_checker", "tools"}:
+            return date(2026, 12, 23)
         if item == "for_nonprofits":
             return date(2026, 11, 2)
         if item == "content_review_planner":

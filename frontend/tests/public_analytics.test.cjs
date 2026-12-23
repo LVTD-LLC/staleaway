@@ -191,6 +191,15 @@ function fixture(overrides = {}) {
     assert.equal(JSON.stringify(x.calls).includes(PRIVATE), false);
     checks++;
   }
+  for (const outcome of ["found", "not_found", "incomplete", "input_error", "unavailable"]) {
+    const x = toolFixture(JSON.stringify(outcome), "/tools/last-updated-checker");
+    assert.equal(await capturePublicToolOutcome(x.win, x.doc), true);
+    const result = JSON.parse(x.calls[0].options.body);
+    assert.equal(result.properties.tool, "last_updated_checker");
+    assert.equal(result.properties.tool_outcome, outcome);
+    assert.equal(JSON.stringify(x.calls).includes(PRIVATE), false);
+    checks++;
+  }
   {
     const x = toolFixture(JSON.stringify("partial"));
     assert.equal(await capturePublicToolOutcome(x.win, x.doc), false);

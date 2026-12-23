@@ -20,6 +20,7 @@ from core.blog_publishing import is_repository_post
 from core.choices import BlogPostStatus
 from core.forms import ProfileUpdateForm, SitemapForm, SitemapSettingsForm
 from core.models import BlogPost, Feedback, Page, Profile, Sitemap
+from core.page_dates import check_page_dates, page_dates_outcome
 from core.sitemap_finder import FinderInputError, FinderResult, find_sitemaps
 from core.sitemap_inventory import build_inventory, inventory_outcome
 from staleaway.utils import get_staleaway_logger
@@ -279,6 +280,47 @@ class ContentInventoryView(TemplateView):
             context["inventory_rows"] = rows[: self.preview_rows]
             context["inventory_more_rows"] = max(0, len(rows) - self.preview_rows)
             context["inventory_csv"] = result.to_csv() if rows else ""
+            return self.render_to_response(context)
+        finally:
+            _sitemap_finder_slots.release()
+
+
+class LastUpdatedCheckerView(TemplateView):
+    """Show the dates one public page states. Shares the finder's limits and kill switch."""
+
+    template_name = "tools/last_updated_checker.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        for key, slug in {
+            "lastmod_guide": "sitemap-lastmod",
+            "outdated_content_guide": "find-outdated-website-content",
+            "content_review_guide": "website-content-review-checklist",
+        }.items():
+            context[key] = BlogPost.objects.filter(slug=slug, status=BlogPostStatus.PUBLISHED).first()
+        return context
+
+    def post(self, request, *args, **kwargs):
+        context = self.get_context_data(**kwargs)
+        raw = request.POST.get("page", "")[:2200]
+        context["submitted"] = raw
+        context["dates_outcome"] = "unavailable"
+        if not settings.SITEMAP_FINDER_ENABLED:
+            context["dates_error"] = "The last updated checker is paused right now. Try again later."
+            return self.render_to_response(context, status=503)
+        if not _sitemap_finder_slots.acquire(blocking=False):
+            context["dates_error"] = "The tool is busy. Try again in a minute."
+            return self.render_to_response(context, status=429)
+        try:
+            if not _sitemap_finder_allowed(request):
+                context["dates_error"] = "Too many lookups from this connection. Wait ten minutes and try again."
+                return self.render_to_response(context, status=429)
+            try:
+                context["dates_result"] = check_page_dates(raw)
+                context["dates_outcome"] = page_dates_outcome(context["dates_result"])
+            except FinderInputError as error:
+                context["dates_error"] = str(error)
+                context["dates_outcome"] = "input_error"
             return self.render_to_response(context)
         finally:
             _sitemap_finder_slots.release()

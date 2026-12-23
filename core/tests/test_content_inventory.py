@@ -207,13 +207,13 @@ def test_page_metadata_schema_sitemap_and_links(client, settings):
     title = re.search(r"<title>(.*?)</title>", html).group(1)
     assert "Content Inventory Tool" in title and "noindex" not in html and html.count("<h1") == 1
     data = schemas(response)
-    assert data[0]["@type"] == "WebApplication" and data[0]["dateModified"] == "2026-12-22"
+    assert data[0]["@type"] == "WebApplication" and data[0]["dateModified"] == "2026-12-23"
     for source in ["/tools", "/tools/sitemap-finder"]:
         assert f'href="{path}"' in client.get(source).content.decode()
     root = ElementTree.fromstring(client.get("/sitemap.xml").content)
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     entries = {r.findtext("sm:loc", namespaces=ns): r.findtext("sm:lastmod", namespaces=ns) for r in root.findall("sm:url", ns)}
-    assert [v for u, v in entries.items() if u.endswith(path)] == ["2026-12-22"]
+    assert [v for u, v in entries.items() if u.endswith(path)] == ["2026-12-23"]
 
 
 def test_post_renders_inventory_without_persisting_or_leaking_to_analytics(client, settings, monkeypatch):
