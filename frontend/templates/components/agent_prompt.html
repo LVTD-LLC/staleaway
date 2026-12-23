@@ -1,0 +1,21 @@
+{# Copyable setup prompt for an AI agent. The text lives in agent_prompt_text.txt. #}
+<section class="sa-agent" aria-labelledby="{{ heading_id|default:'agent-access-heading' }}" data-controller="clipboard">
+  <div class="sa-agent-intro">
+    <p class="sa-eyebrow">AI agents</p>
+    <h2 id="{{ heading_id|default:'agent-access-heading' }}">Give your AI agent access</h2>
+    <p>Copy this prompt and paste it into Claude, Cursor, ChatGPT or any agent that supports MCP. It sets up the connection and asks you to approve it.</p>
+    <ol class="sa-agent-steps">
+      <li><span>1</span>Copy the prompt</li>
+      <li><span>2</span>Paste it into your agent</li>
+      <li><span>3</span>Choose Allow access</li>
+    </ol>
+  </div>
+  <div class="sa-agent-prompt">
+    <div class="sa-agent-bar">
+      <span>Setup prompt</span>
+      <button type="button" class="sa-button sa-button-small" data-action="clipboard#copy" data-clipboard-target="button">Copy prompt</button>
+    </div>
+    <pre tabindex="0" aria-label="Setup prompt for your AI agent" data-clipboard-target="source">{% include 'components/agent_prompt_text.txt' %}</pre>
+    <p class="sa-agent-status" role="status" aria-live="polite" data-clipboard-target="status"></p>
+  </div>
+</section>

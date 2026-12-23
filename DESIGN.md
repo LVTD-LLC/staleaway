@@ -31,6 +31,7 @@ Use the highlighter (`.sa-mark`, `.sa-note`, `.sa-badge-stale`) only for "this n
 - Surfaces: `.sa-card`, `.sa-note`, `.sa-badge(-fresh|-stale|-danger)`, `.sa-progress`, `.sa-table` in `.sa-table-wrap`, `.sa-alert(-error|-success|-warn)`.
 - Marketing: `.sa-hero`, `.sa-section` (+ `.sa-section-alt`), `.sa-section-head`, `.sa-prose`, `.sa-steps`, `.sa-plan`, `.sa-faq`, `.sa-linkgrid`, `.sa-final`.
 - App: `.sa-app-shell`, `.sa-page-head`, `.sa-stats`, `.sa-list` / `.sa-list-row`, `.sa-empty`, `.sa-settings` with `.sa-settings-nav`, `.sa-modal`.
+- Agent setup: `components/agent_prompt.html` (`.sa-agent`) is the one copy-prompt card; its text is `components/agent_prompt_text.txt`. Reuse it rather than writing another snippet.
 - Guides, audience pages and free tools keep their `sa-tool-*` / `sa-planner*` markup and are styled centrally.
 
 ## Rules

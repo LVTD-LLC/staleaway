@@ -79,6 +79,7 @@
     {% endfor %}
   </ul>
   <p class="sa-help" style="margin-top:18px">Open a sitemap to check which pages imported, then confirm your reminder preferences. <a href="{% url 'settings' %}#reminder-settings">Check email recipients and timing</a>. Saved settings apply without a separate activation step; a reminder still needs available unreviewed pages.</p>
+  <div style="margin-top:32px">{% include 'components/agent_prompt.html' %}</div>
   {% else %}
   <div class="sa-empty">
     <h2>No sitemaps yet</h2>

@@ -1,3 +1,8 @@
+# 2026-12-23 — "Give your AI agent access" copy-prompt card
+
+- New card with a Copy prompt button on the dashboard, in Settings → API and MCP, on /docs/api and on the landing page. The prompt tells an agent how to add the Staleaway MCP server, start the sign-in, fall back to a personal token if it cannot do OAuth, confirm the connection, and what to ask before changing anything.
+- The button confirms the copy and, where the browser blocks clipboard access, selects the prompt so it can be copied by keyboard.
+
 # 2026-12-23 — OAuth sign-in for MCP, trial emails and a new review email
 
 - AI apps can now connect to the MCP server with only its URL. The app opens a Staleaway page where the person signs in and chooses Allow access; no token is copied. Connected apps are listed in Settings → API and MCP and can be disconnected there. Personal tokens keep working.

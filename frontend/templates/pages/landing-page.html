@@ -136,19 +136,14 @@
 </section>
 
 <section class="sa-section sa-section-alt" aria-labelledby="agent-heading">
-  <div class="sa-shell sa-split">
-    <div class="sa-prose">
+  <div class="sa-shell">
+    <div class="sa-section-head">
       <p class="sa-eyebrow">API and MCP</p>
       <h2 id="agent-heading">Hand the list to your AI agent.</h2>
-      <p>Staleaway has an MCP server and a REST API. Connect an agent and it can see which pages still need review, open them, and report what looks out of date.</p>
-      <p>You approve the corrections. The agent marks the page reviewed when the check is done.</p>
-      <p><a class="sa-button-secondary" href="{% url 'api_docs' %}">Read the API and MCP guide</a></p>
+      <p>Staleaway has an MCP server and a REST API. Connect an agent and it can see which pages still need review, open them, and report what looks out of date. You approve the corrections.</p>
     </div>
-    <div>
-      <p class="sa-preview-label">Add one URL to your AI app</p>
-      <pre class="sa-code" aria-label="Staleaway MCP server address">{{ site_url }}/mcp/</pre>
-      <p class="sa-help" style="margin-top:12px">Your app opens a Staleaway sign-in page. Choose Allow access and it is connected. Personal tokens are available for scripts.</p>
-    </div>
+    {% include 'components/agent_prompt.html' with heading_id='agent-access-landing' %}
+    <p class="sa-help" style="text-align:center;margin-top:18px"><a href="{% url 'api_docs' %}">Read the API and MCP guide</a></p>
   </div>
 </section>
 
