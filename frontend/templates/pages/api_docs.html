@@ -1,0 +1,77 @@
+{% extends 'base_landing.html' %}
+{% block meta %}
+<title>Staleaway API and MCP Server for AI Agents</title>
+<meta name="description" content="Connect an AI agent to Staleaway over MCP, or use the REST API. Every action on the site is available: sitemaps, pages, schedules, recipients and billing." />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="{{ site_url }}{% url 'api_docs' %}" />
+{% endblock meta %}
+{% block content %}
+<div class="sa-tool-page sa-shell">
+  <nav class="sa-tool-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'landing_page' %}">Home</a> / <span aria-current="page">API and MCP</span></nav>
+  <header class="sa-tool-heading">
+    <p class="sa-eyebrow">For agents and scripts</p>
+    <h1>Staleaway API and MCP server</h1>
+    <p>Anything you can do on staleaway.com, an agent or a script can do too: add sitemaps, list the pages that still need review, mark them reviewed, change schedules and recipients, and check billing. The MCP server and the REST API expose the same {{ tools|length }} actions.</p>
+  </header>
+
+  <section class="sa-tool-card">
+    <h2>1. Create a token</h2>
+    <p>Sign in, open <a href="{% url 'settings' %}#api">Settings → API and MCP</a> and create a token. It starts with <code>sa_</code>, is shown once, and has full access to your account. Revoke it there at any time.</p>
+  </section>
+
+  <section class="sa-tool-card">
+    <h2>2. Connect an agent over MCP</h2>
+    <p>The server speaks MCP's Streamable HTTP transport at:</p>
+    <p><code>{{ mcp_url }}</code></p>
+    <p>Send your token as a bearer token. In a client that takes a JSON configuration:</p>
+<pre class="sa-code">{
+  "mcpServers": {
+    "staleaway": {
+      "type": "http",
+      "url": "{{ mcp_url }}",
+      "headers": { "Authorization": "Bearer sa_your_token" }
+    }
+  }
+}</pre>
+    <p>With Claude Code:</p>
+<pre class="sa-code">claude mcp add --transport http staleaway {{ mcp_url }} \
+  --header "Authorization: Bearer sa_your_token"</pre>
+    <p class="sa-tool-note">The server is stateless and answers each request with JSON. It does not open an event stream, so a GET request returns 405.</p>
+  </section>
+
+  <section class="sa-tool-card">
+    <h2>3. Or call the REST API</h2>
+    <p>Base URL: <code>{{ api_base }}</code>. Send and receive JSON.</p>
+<pre class="sa-code">curl {{ api_base }}/sitemaps \
+  -H "Authorization: Bearer sa_your_token"
+
+curl -X POST {{ api_base }}/sitemaps \
+  -H "Authorization: Bearer sa_your_token" \
+  -H "Content-Type: application/json" \
+  -d '{"sitemap_url": "https://example.com/sitemap.xml"}'</pre>
+    <p>Errors look like <code>{"error": {"code": "not_found", "message": "..."}}</code> with a matching HTTP status. <code>402</code> means the trial has ended and the account needs a subscription. The machine-readable reference is <a href="{% url 'api_v1:api_v1_openapi' %}">openapi.json</a>.</p>
+  </section>
+
+  <section class="sa-tool-copy" style="max-width:none">
+    <h2>Actions</h2>
+    <p>Each row is one MCP tool and one REST route.</p>
+    <div class="sa-table-wrap">
+      <table class="sa-table">
+        <thead><tr><th scope="col">MCP tool</th><th scope="col">REST route</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          {% for tool in tools %}
+          <tr><td><code>{{ tool.name }}</code></td><td class="whitespace-nowrap"><code>{{ tool.method }} {{ tool.path }}</code></td><td>{{ tool.description }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <h2>What an agent should know</h2>
+    <ul>
+      <li><strong>Reviewed means checked.</strong> <code>set_page_reviewed</code> records that someone confirmed the page is accurate. An agent should call it after a real check, with a person approving any correction.</li>
+      <li><strong>Imports are asynchronous.</strong> After <code>add_sitemap</code>, pages appear once the background import has run.</li>
+      <li><strong>Deletes are permanent.</strong> <code>delete_sitemap</code> removes its pages and review history.</li>
+      <li><strong>Payment stays with a person.</strong> The billing actions return Stripe links for a person to open.</li>
+    </ul>
+  </section>
+</div>
+{% endblock %}

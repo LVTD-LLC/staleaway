@@ -25,7 +25,7 @@ from core import billing, waitlist
 from core.blog_publishing import is_repository_post
 from core.choices import BlogPostStatus, WaitlistStatus
 from core.forms import ProfileUpdateForm, SitemapForm, SitemapSettingsForm, WaitlistForm
-from core.models import BlogPost, Feedback, Page, Profile, Sitemap, WaitlistEntry
+from core.models import ApiToken, BlogPost, Feedback, Page, Profile, Sitemap, WaitlistEntry
 from core.page_dates import check_page_dates, page_dates_outcome
 from core.sitemap_finder import FinderInputError, FinderResult, find_sitemaps
 from core.sitemap_inventory import build_inventory, inventory_outcome
@@ -553,6 +553,47 @@ def send_waitlist_invite(request, entry_id):
 BILLING_HELP = "Email rasul@staleaway.com and we will sort it out."
 
 
+MAX_API_TOKENS = 20
+
+
+@require_POST
+@login_required
+def create_api_token(request):
+    profile = request.user.profile
+    if ApiToken.objects.filter(profile=profile, revoked_at__isnull=True).count() >= MAX_API_TOKENS:
+        messages.error(request, "Revoke a token you no longer use before creating another.")
+    else:
+        record, plaintext = ApiToken.issue(profile, request.POST.get("name", ""))
+        request.session["new_api_token"] = plaintext
+        logger.info("API token created", profile_id=profile.pk, token_id=record.pk)
+    return redirect(reverse("settings") + "#api")
+
+
+@require_POST
+@login_required
+def revoke_api_token(request, token_id):
+    from django.utils import timezone
+
+    updated = ApiToken.objects.filter(
+        profile=request.user.profile, pk=token_id, revoked_at__isnull=True
+    ).update(revoked_at=timezone.now())
+    if updated:
+        messages.success(request, "Token revoked. Anything using it has lost access.")
+    return redirect(reverse("settings") + "#api")
+
+
+class ApiDocsView(TemplateView):
+    template_name = "pages/api_docs.html"
+
+    def get_context_data(self, **kwargs):
+        from core import services
+
+        context = super().get_context_data(**kwargs)
+        base = settings.SITE_URL.rstrip("/")
+        context.update(tools=services.TOOLS, api_base=base + "/api/v1", mcp_url=base + reverse("mcp"))
+        return context
+
+
 class PricingView(TemplateView):
     template_name = "pages/pricing.html"
     extra_context = {"price": settings.PRO_PRICE_DISPLAY, "trial_days": settings.TRIAL_DAYS}
@@ -653,6 +694,12 @@ class UserSettingsView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
         context["email_preferences"] = EmailPreference.objects.filter(
             profile=user.profile
         ).order_by("-created_at")
+        context["api_tokens"] = ApiToken.objects.filter(
+            profile=user.profile, revoked_at__isnull=True
+        )
+        # Shown once, straight after creation; only the hash is kept.
+        context["new_api_token"] = self.request.session.pop("new_api_token", None)
+        context["mcp_url"] = settings.SITE_URL.rstrip("/") + reverse("mcp")
 
         return context
 

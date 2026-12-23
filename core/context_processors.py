@@ -33,6 +33,7 @@ def posthog_api_key(request):
             "landing_page",
             "waitlist",
             "pricing",
+            "api_docs",
             "blog_posts",
             "uses",
             "tools",

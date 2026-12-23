@@ -14,8 +14,10 @@
       <a href="#reminder-settings">Recipients</a>
       <a href="#schedule">Send time</a>
       {% if sitemaps %}<a href="#sitemap-settings">Sitemaps</a>{% endif %}
+      <a href="#api">API and MCP</a>
       <a href="{% url 'billing' %}">Billing</a>
     </nav>
+    <div>
     <form action="" method="post">
       {% csrf_token %}
       {{ form.non_field_errors }}
@@ -119,6 +121,46 @@
 
       <div class="sa-savebar"><button type="submit" class="sa-button sa-button-large">Save</button></div>
     </form>
+
+    <section id="api" class="sa-settings-section" style="margin-top:34px;padding-top:34px;border-top:1px solid var(--sa-line-strong)">
+      <h2>API and MCP</h2>
+      <p>Let a script or an AI agent do anything you can do here. A token has full access to this account, so treat it like a password. <a class="sa-link" href="{% url 'api_docs' %}">Read the API and MCP guide</a></p>
+      {% if new_api_token %}
+      <div class="sa-note" role="status" style="margin-bottom:18px">
+        <p><strong>Copy your new token now.</strong> It is shown once and cannot be recovered.</p>
+        <p style="margin-top:8px"><code class="break-all" style="font-size:15px">{{ new_api_token }}</code></p>
+        <p class="sa-help" style="margin-top:10px">MCP server URL: <code>{{ mcp_url }}</code></p>
+      </div>
+      {% endif %}
+      <form method="post" action="{% url 'create_api_token' %}" class="sa-field" style="margin-bottom:16px">
+        {% csrf_token %}
+        <label for="api-token-name">New token name</label>
+        <div class="sa-inline-form">
+          <input id="api-token-name" name="name" type="text" maxlength="80" placeholder="e.g. Claude on my laptop" required />
+          <button type="submit" class="sa-button-secondary">Create token</button>
+        </div>
+      </form>
+      {% if api_tokens %}
+      <div class="sa-table-wrap">
+        <table class="sa-table">
+          <thead><tr><th scope="col">Name</th><th scope="col">Token</th><th scope="col">Last used</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody>
+            {% for token in api_tokens %}
+            <tr>
+              <td>{{ token.name }}</td>
+              <td><code>{{ token.prefix }}…</code></td>
+              <td class="sa-muted">{% if token.last_used_at %}{{ token.last_used_at|timesince }} ago{% else %}Never{% endif %}</td>
+              <td style="text-align:right"><form method="post" action="{% url 'revoke_api_token' token.pk %}">{% csrf_token %}<button type="submit" class="sa-button-secondary sa-button-small sa-button-danger">Revoke</button></form></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="sa-help">No tokens yet.</p>
+      {% endif %}
+    </section>
+    </div>
   </div>
 </div>
 {% endblock content %}

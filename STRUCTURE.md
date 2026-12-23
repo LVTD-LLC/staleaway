@@ -7,7 +7,9 @@
 - `core/waitlist.py`, `core/adapters.py`: invite-only signup (requests, invitation email, allauth gate).
 - `core/billing.py`: Stripe customer, Checkout, customer portal and webhook handling for the Pro plan.
 - `core/tasks.py`, `utils.py`: sitemap parsing, review email selection and scheduling.
-- `core/api/`: session-authenticated UI helpers and the original admin blog endpoint.
+- `core/api/`: session-authenticated UI helpers, the original admin blog endpoint, and `v1.py`, the public REST API.
+- `core/services.py`: the single registry of account actions used by the REST API and MCP.
+- `core/mcp.py`: stateless MCP Streamable HTTP endpoint over the same registry.
 - `content/blog/`: reviewed Markdown and digest-checked publication manifests; deployment contract in `docs/blog-publishing.md`.
 - `core/tests/`: baseline behavior plus restoration, branding and compatibility regression tests.
 - `frontend/templates/`: landing, app, account and email templates.

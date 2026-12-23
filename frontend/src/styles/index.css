@@ -369,6 +369,7 @@ html { scroll-behavior: smooth; }
 .sa-tool-copy li { margin: 8px 0; }
 .sa-tool-copy h2 { margin-top: 44px; }
 .sa-tool-copy code, .sa-tool-card code { font-size: .9em; padding: 2px 6px; background: #efece2; border-radius: 6px; }
+.sa-code { margin: 14px 0; padding: 16px 18px; background: var(--sa-ink); color: #f3f0e6; border-radius: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; line-height: 1.55; overflow-x: auto; white-space: pre; }
 .sa-tool-discovery { padding: 22px 24px; margin: 24px 0; border-radius: var(--sa-radius); background: var(--sa-stale-soft); border: 1px solid #efe2a0; }
 .sa-tool-discovery h2 { font-size: 24px; margin-bottom: 10px; }
 .sa-inventory-inputs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 24px; }

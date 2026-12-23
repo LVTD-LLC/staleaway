@@ -120,6 +120,7 @@
           <li>Keep track of what you have reviewed</li>
           <li>Skip pages you mark as never needing review</li>
           <li>Send the same reminder to teammates</li>
+          <li>Let your AI agent work the list over MCP or the API</li>
         </ul>
       </div>
       <div class="sa-card">
@@ -134,7 +135,30 @@
   </div>
 </section>
 
-<section class="sa-section sa-section-alt" aria-labelledby="pricing-heading">
+<section class="sa-section sa-section-alt" aria-labelledby="agent-heading">
+  <div class="sa-shell sa-split">
+    <div class="sa-prose">
+      <p class="sa-eyebrow">API and MCP</p>
+      <h2 id="agent-heading">Hand the list to your AI agent.</h2>
+      <p>Staleaway has an MCP server and a REST API. Connect an agent and it can see which pages still need review, open them, and report what looks out of date.</p>
+      <p>You approve the corrections. The agent marks the page reviewed when the check is done.</p>
+      <p><a class="sa-button-secondary" href="{% url 'api_docs' %}">Read the API and MCP guide</a></p>
+    </div>
+    <pre class="sa-code" aria-label="Example MCP client configuration">{
+  "mcpServers": {
+    "staleaway": {
+      "type": "http",
+      "url": "{{ site_url }}/mcp/",
+      "headers": {
+        "Authorization": "Bearer sa_your_token"
+      }
+    }
+  }
+}</pre>
+  </div>
+</section>
+
+<section class="sa-section" aria-labelledby="pricing-heading">
   <div class="sa-shell">
     <div class="sa-section-head">
       <p class="sa-eyebrow">Pricing</p>
@@ -148,7 +172,7 @@
   </div>
 </section>
 
-<section class="sa-section" aria-labelledby="faq-heading">
+<section class="sa-section sa-section-alt" aria-labelledby="faq-heading">
   <div class="sa-shell">
     <div class="sa-section-head"><h2 id="faq-heading">Questions people ask first</h2></div>
     <div class="sa-faq">
@@ -162,7 +186,7 @@
   </div>
 </section>
 
-<section class="sa-section sa-section-alt" aria-labelledby="tools-heading">
+<section class="sa-section" aria-labelledby="tools-heading">
   <div class="sa-shell">
     <div class="sa-section-head">
       <p class="sa-eyebrow">Free, no account needed</p>
@@ -186,7 +210,7 @@
   </div>
 </section>
 
-<section class="sa-section" aria-labelledby="audience-heading">
+<section class="sa-section sa-section-alt" aria-labelledby="audience-heading">
   <div class="sa-shell">
     <div class="sa-section-head"><h2 id="audience-heading">Where a review habit fits</h2></div>
     <div class="sa-linkgrid">

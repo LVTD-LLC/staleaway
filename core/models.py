@@ -376,3 +376,53 @@ class WaitlistEntry(BaseModel):
 
     def get_invite_url(self):
         return reverse("accept_invite", kwargs={"token": self.invite_token})
+
+
+class ApiToken(BaseModel):
+    """Bearer credential for the REST API and MCP endpoint. Only a hash is stored."""
+
+    profile = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name="api_tokens")
+    name = models.CharField(max_length=80)
+    token_hash = models.CharField(max_length=64, unique=True)
+    prefix = models.CharField(max_length=12, help_text="First characters, shown to identify it")
+    last_used_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.name} ({self.prefix}...)"
+
+    @classmethod
+    def issue(cls, profile, name: str):
+        """Create a token and return (record, plaintext). The plaintext is never stored."""
+        from core.model_utils import generate_api_token, hash_api_token
+
+        plaintext = generate_api_token()
+        record = cls.objects.create(
+            profile=profile,
+            name=name.strip()[:80] or "API token",
+            token_hash=hash_api_token(plaintext),
+            prefix=plaintext[:10],
+        )
+        return record, plaintext
+
+    @classmethod
+    def authenticate(cls, plaintext: str | None):
+        from core.model_utils import API_TOKEN_PREFIX, hash_api_token
+
+        if not plaintext or not plaintext.startswith(API_TOKEN_PREFIX) or len(plaintext) > 200:
+            return None
+        record = (
+            cls.objects.select_related("profile__user")
+            .filter(token_hash=hash_api_token(plaintext), revoked_at__isnull=True)
+            .first()
+        )
+        if not record or not record.profile.user.is_active:
+            return None
+        now = timezone.now()
+        # One write a minute is enough to show whether a token is in use.
+        if not record.last_used_at or (now - record.last_used_at).total_seconds() > 60:
+            cls.objects.filter(pk=record.pk).update(last_used_at=now)
+        return record

@@ -42,7 +42,7 @@ def test_sitemap_public_pages_and_full_blog_modification_timestamp(client, setti
     urls = {node.findtext("s:loc", namespaces=ns): node for node in root}
     paths = [url.removeprefix("https://testserver") for url in urls]
     assert sorted(paths) == [
-        "/", "/blog", "/blog/public", "/for/documentation", "/for/nonprofits", "/for/wordpress", "/pricing", "/tools",
+        "/", "/blog", "/blog/public", "/docs/api", "/for/documentation", "/for/nonprofits", "/for/wordpress", "/pricing", "/tools",
         "/tools/content-inventory", "/tools/content-inventory-compare", "/tools/content-review-planner", "/tools/last-updated-checker", "/tools/sitemap-finder", "/uses", "/waitlist"
     ]
     stamp = urls["https://testserver/blog/public"].findtext("s:lastmod", namespaces=ns)

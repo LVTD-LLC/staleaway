@@ -2,6 +2,7 @@ from django.contrib import admin, messages
 
 from core import waitlist
 from core.models import (
+    ApiToken,
     BlogPost,
     EmailPreference,
     EmailSent,
@@ -99,3 +100,10 @@ class EmailPreferenceAdmin(admin.ModelAdmin):
     list_filter = ("enabled", "created_at")
     search_fields = ("email_address", "profile__user__email")
     list_editable = ("enabled",)
+
+
+@admin.register(ApiToken)
+class ApiTokenAdmin(admin.ModelAdmin):
+    list_display = ("name", "profile", "prefix", "last_used_at", "revoked_at", "created_at")
+    search_fields = ("name", "profile__user__email", "prefix")
+    readonly_fields = ("profile", "token_hash", "prefix", "last_used_at", "created_at")
