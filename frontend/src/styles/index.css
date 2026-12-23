@@ -266,7 +266,7 @@ html { scroll-behavior: smooth; }
 .sa-auth { max-width: 460px; margin: 56px auto 80px; padding: 0 20px; }
 .sa-auth-wide { max-width: 620px; }
 .sa-auth h1 { font-size: 38px; margin-bottom: 10px; }
-.sa-auth > p { color: #2c333a; margin-bottom: 22px; }
+.sa-auth > p:not(.sa-eyebrow) { color: #2c333a; margin-bottom: 22px; }
 .sa-auth .sa-card { display: grid; gap: 16px; padding: 26px; }
 .sa-auth .sa-button { width: 100%; }
 .sa-auth-alt { margin-top: 18px; font-size: 15px; color: var(--sa-muted); text-align: center; }
@@ -319,7 +319,8 @@ html { scroll-behavior: smooth; }
 .sa-settings-section:last-of-type { border-bottom: 0; }
 .sa-settings-section > h2 { font-size: 24px; margin-bottom: 6px; }
 .sa-settings-section > p { color: var(--sa-muted); font-size: 15.5px; margin-bottom: 18px; max-width: 60ch; }
-.sa-savebar { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 12px; padding: 14px 0; background: linear-gradient(transparent, var(--sa-paper) 30%); }
+.sa-savebar { display: flex; justify-content: flex-end; gap: 12px; padding: 4px 0 0; }
+.sa-toolbar.hidden, .sa-card.hidden, .sa-modal.hidden, .sa-modal-overlay.hidden, .sa-menu.hidden { display: none; }
 .sa-email-item, .sa-app [data-email-item] { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; background: var(--sa-surface); border: 1px solid var(--sa-line); border-radius: 12px; }
 .sa-app [data-email-item] .flex-1 { min-width: 0; overflow-wrap: anywhere; }
 .sa-app input, .sa-app .flex-1 { min-width: 0; }
@@ -342,7 +343,7 @@ html { scroll-behavior: smooth; }
 .sa-tool-breadcrumb a, .sa-tool-copy a:not(.sa-button), .sa-tool-discovery a, .sa-tool-heading p a:not(.sa-button), .sa-tool-card a:not(.sa-button), .sa-tool-note a { text-decoration: underline; text-underline-offset: 3px; }
 .sa-tool-heading { max-width: 780px; margin-bottom: 36px; }
 .sa-tool-heading h1 { font-size: clamp(38px, 5.6vw, 64px); margin: 12px 0 20px; }
-.sa-tool-heading > p { font-size: 19px; margin-bottom: 14px; color: #2c333a; }
+.sa-tool-heading > p:not(.sa-eyebrow) { font-size: 19px; margin-bottom: 14px; color: #2c333a; }
 .sa-tool-heading .sa-button { margin-top: 8px; }
 .sa-tool-note { color: var(--sa-muted); font-size: 14px; margin-top: 8px; }
 .sa-planner, .sa-tool-card { padding: 30px; background: var(--sa-surface); border: 1px solid var(--sa-line-strong); border-radius: 20px; margin-bottom: 18px; }
@@ -425,7 +426,11 @@ html { scroll-behavior: smooth; }
   .sa-browser-body { padding: 20px 18px 24px; }
   .sa-browser-body h3 { font-size: 23px; }
   .sa-pin { position: static; transform: none; max-width: none; margin-top: 12px; }
-  .sa-stale-list, .sa-linkgrid, .sa-stats, .sa-form-grid, .sa-planner-inputs { grid-template-columns: 1fr; }
+  .sa-stale-list, .sa-linkgrid, .sa-form-grid, .sa-planner-inputs { grid-template-columns: 1fr; }
+  .sa-stats { gap: 8px; }
+  .sa-stat { padding: 12px 12px; }
+  .sa-stat dt { font-size: 11px; letter-spacing: .03em; }
+  .sa-stat dd { font-size: 26px; }
   .sa-plan { padding: 26px 22px; box-shadow: 5px 5px 0 var(--sa-ink); }
   .sa-plan-price strong { font-size: 54px; }
   .sa-final { padding: 60px 18px; }
@@ -439,6 +444,8 @@ html { scroll-behavior: smooth; }
   .sa-blog { padding: 28px 18px 60px; }
   .sa-modal-panel { padding: 22px; box-shadow: 5px 5px 0 var(--sa-ink); }
   .sa-post-list a { flex-direction: column; }
+  .sa-table .sa-cell-url { min-width: 190px; }
+  .sa-table th, .sa-table td { padding: 10px 10px; }
   .sa-toasts { top: 72px; }
 }
 @media (max-width: 480px) { .sa-planner-breakdown { grid-template-columns: 1fr; } }

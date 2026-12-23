@@ -16,7 +16,7 @@
 {% if blog_post.image %}
 <meta property="og:image" content="{{ blog_post.image.url }}" />
 {% else %}
-<meta property="og:image" content="{{ site_url }}{% static 'vendors/images/logo.png' %}" />
+<meta property="og:image" content="{{ site_url }}{% static 'vendors/images/og.png' %}" />
 {% endif %}
 <meta property="og:locale" content="en_US" />
 
@@ -28,7 +28,7 @@
 {% if blog_post.image %}
 <meta name="twitter:image" content="{{ blog_post.image.url }}" />
 {% else %}
-<meta name="twitter:image" content="{{ site_url }}{% static 'vendors/images/logo.png' %}" />
+<meta name="twitter:image" content="{{ site_url }}{% static 'vendors/images/og.png' %}" />
 {% endif %}
 {% endblock meta %}
 
