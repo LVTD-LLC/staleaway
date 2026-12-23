@@ -71,7 +71,23 @@ if sitemap.status_code != 200:
 (output / "sitemap.xml").write_bytes(sitemap.content)
 print(f"Rendered {len(paths)} public previews in build/blog-preview")
 
-# Anonymous signup help and invalid-form rendering; never create an account.
+# Signup is invite-only: without an invitation the visitor is sent to the waitlist.
+closed = client.get("/accounts/signup/")
+if closed.status_code != 302 or closed["Location"] != "/waitlist":
+    raise RuntimeError("Signup without an invitation must redirect to the waitlist")
+waitlist_page = client.get("/waitlist")
+if waitlist_page.status_code != 200:
+    raise RuntimeError(f"Waitlist preview failed: HTTP {waitlist_page.status_code}")
+(output / "waitlist.html").write_bytes(waitlist_page.content)
+
+# Invited signup help and invalid-form rendering; never create an account.
+from core.choices import WaitlistStatus  # noqa: E402
+from core.models import WaitlistEntry  # noqa: E402
+
+preview_invitation = WaitlistEntry.objects.create(
+    email="preview@example.invalid", status=WaitlistStatus.INVITED
+)
+client.get(preview_invitation.get_invite_url())
 signup_cases = [
     ("signup-default", client.get("/accounts/signup/")),
     ("signup-error", client.post("/accounts/signup/", {
@@ -83,7 +99,9 @@ for name, response in signup_cases:
     if response.status_code != 200:
         raise RuntimeError(f"Signup preview failed: {name}: HTTP {response.status_code}")
     (output / f"{name}.html").write_bytes(response.content)
-print("Rendered two anonymous signup states; no account creation or sends")
+preview_invitation.delete()
+client.session.flush()
+print("Rendered the waitlist and two invited signup states; no account creation or sends")
 
 # Exercise account setup templates with synthetic users, no network or real rows.
 from unittest.mock import patch  # noqa: E402
