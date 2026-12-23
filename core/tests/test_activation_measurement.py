@@ -31,8 +31,9 @@ def queued(monkeypatch, settings):
 
 
 def test_real_signup_route_queues_only_after_successful_commit(
-    client, queued, settings, django_capture_on_commit_callbacks, django_user_model
+    invited_client, queued, settings, django_capture_on_commit_callbacks, django_user_model
 ):
+    client = invited_client
     settings.SITE_URL = "http://testserver"
     settings.ACCOUNT_EMAIL_VERIFICATION = "none"
     client.cookies["private-cookie"] = "private-marker"
@@ -53,7 +54,8 @@ def test_real_signup_route_queues_only_after_successful_commit(
     assert "private-marker" not in str(queued.call_args)
 
 
-def test_invalid_signup_is_not_a_success(client, queued, django_capture_on_commit_callbacks):
+def test_invalid_signup_is_not_a_success(invited_client, queued, django_capture_on_commit_callbacks):
+    client = invited_client
     with django_capture_on_commit_callbacks(execute=True):
         assert client.post(reverse("account_signup"), {}).status_code == 200
     queued.assert_not_called()
@@ -91,8 +93,9 @@ def test_rolled_back_signup_never_queues(profile, queued, django_capture_on_comm
 
 
 def test_queue_failure_does_not_fail_signup(
-    client, queued, settings, django_capture_on_commit_callbacks, monkeypatch
+    invited_client, queued, settings, django_capture_on_commit_callbacks, monkeypatch
 ):
+    client = invited_client
     settings.ACCOUNT_EMAIL_VERIFICATION = "none"
     queued.side_effect = RuntimeError("private-provider-detail")
     log = Mock()

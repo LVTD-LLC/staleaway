@@ -19,7 +19,8 @@ def verify(settings, monkeypatch):
 
 
 @pytest.mark.parametrize("action", ["login", "signup"])
-def test_account_gate(client, django_user_model, verify, action):
+def test_account_gate(invited_client, django_user_model, verify, action):
+    client = invited_client
     url = reverse("account_" + action)
     page = client.get(url).content.decode()
     assert 'data-sitekey="widget"' in page and f'data-action="{action}"' in page
@@ -54,3 +55,18 @@ def test_account_gate(client, django_user_model, verify, action):
     assert client.post(url, data).status_code == 302
     assert "_auth_user_id" in client.session
     assert verify.call_args.kwargs["data"] == {"secret": "private-test-value", "response": "token"}
+
+
+def test_waitlist_gate(client, verify):
+    from core.models import WaitlistEntry
+
+    url = reverse("waitlist")
+    page = client.get(url).content.decode()
+    assert 'data-sitekey="widget"' in page and 'data-action="waitlist"' in page
+    data = {"email": "reader@example.org"}
+    response = client.post(url, data)
+    assert response.status_code == 200 and b"Please complete the security check" in response.content
+    assert not WaitlistEntry.objects.exists()
+    verify.return_value.json.return_value = dict(success=True, hostname="staleaway.com", action="waitlist")
+    assert client.post(url, dict(data, **{"cf-turnstile-response": "token"})).status_code == 302
+    assert WaitlistEntry.objects.filter(email="reader@example.org").exists()

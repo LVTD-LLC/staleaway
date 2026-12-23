@@ -31,7 +31,7 @@ def test_only_canonical_public_url_reaches_collector(client, settings, path):
     assert config == {
         "api_key": settings.POSTHOG_API_KEY,
         "url": "http://testserver" + path,
-        "signup_path": "/accounts/signup/",
+        "signup_path": "/waitlist",
     }
     html = response.content.decode()
     assert "posthog.init" not in html
@@ -41,7 +41,7 @@ def test_only_canonical_public_url_reaches_collector(client, settings, path):
 @pytest.mark.parametrize(
     "path",
     [
-        "/accounts/login/", "/accounts/signup/", "/accounts/password/reset/",
+        "/accounts/login/", "/accounts/password/reset/",
         "/accounts/password/reset/key/invalid-key/", "/accounts/confirm-email/invalid-key/",
         "/home", "/settings", "/review-page/123/", "/sitemap/123",
         "/blog/missing-private-marker", "/missing-private-marker", "/for/nonprofits/private-marker", "/for/documentation/private-marker", "/for/wordpress/private-marker", "/tools/content-inventory-compare/private-marker",
@@ -121,3 +121,10 @@ def test_signup_measurement_ignores_legacy_properties(monkeypatch, profile, sett
     capture.reset_mock()
     track_event(profile.pk, "private-event", private)
     capture.assert_not_called()
+
+
+def test_closed_signup_redirect_drops_private_query(client, settings):
+    settings.POSTHOG_API_KEY = "synthetic-public-project-key"
+    response = client.get("/accounts/signup/", {"next": "/review-page/123/?token=private-marker"})
+    assert response.status_code == 302 and response["Location"] == "/waitlist"
+    assert analytics_config(client.get("/waitlist"))["url"].endswith("/waitlist")

@@ -271,6 +271,8 @@ ACCOUNT_UNIQUE_EMAIL = True
 ACCOUNT_SESSION_REMEMBER = True
 ACCOUNT_EMAIL_SUBJECT_PREFIX = ""
 ACCOUNT_EMAIL_UNKNOWN_ACCOUNTS = False
+ACCOUNT_ADAPTER = "core.adapters.InviteOnlyAccountAdapter"
+SOCIALACCOUNT_ADAPTER = "core.adapters.InviteOnlySocialAccountAdapter"
 ACCOUNT_FORMS = {
     "signup": "core.forms.CustomSignUpForm",
     "login": "core.forms.CustomLoginForm",
@@ -527,6 +529,20 @@ if SENTRY_DSN:
 
 
 POSTHOG_API_KEY = env("POSTHOG_API_KEY", default="")
+
+# Access and billing. New accounts are invite-only and start with a free trial;
+# accounts that predate paid plans are marked as founding accounts by migration.
+TRIAL_DAYS = env.int("TRIAL_DAYS", default=7)
+PRO_PRICE_DISPLAY = env("PRO_PRICE_DISPLAY", default="5.99")
+STRIPE_SECRET_KEY = env("STRIPE_SECRET_KEY", default="")
+STRIPE_PUBLISHABLE_KEY = env("STRIPE_PUBLISHABLE_KEY", default="")
+STRIPE_WEBHOOK_SECRET = env("STRIPE_WEBHOOK_SECRET", default="")
+STRIPE_PRICE_ID = env("STRIPE_PRICE_ID", default="")
+
+# Waitlist requests are emailed here (Reply-To is the applicant) and, when an
+# Apprise endpoint is configured, posted there as well.
+WAITLIST_NOTIFY_EMAIL = env("WAITLIST_NOTIFY_EMAIL", default="rasul@staleaway.com")
+APPRISE_NOTIFY_URL = env("APPRISE_NOTIFY_URL", default="")
 
 
 BUTTONDOWN_API_KEY = env("BUTTONDOWN_API_KEY", default="")

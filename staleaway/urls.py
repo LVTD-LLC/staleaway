@@ -19,6 +19,7 @@ from django.contrib.sitemaps.views import sitemap
 from django.urls import include, path
 from django.views.generic import TemplateView
 
+from core.views import AccountSignupView
 from staleaway.indexnow_views import deployment_revision, ownership_key
 from staleaway.sitemaps import sitemaps
 
@@ -31,6 +32,7 @@ urlpatterns = [
     path("indexnow-key.txt", ownership_key, name="indexnow_key"),
     path("deployment.txt", deployment_revision, name="deployment_revision"),
     path("admin/", admin.site.urls),
+    path("accounts/signup/", AccountSignupView.as_view(), name="account_signup"),
     path("accounts/", include("allauth.urls")),
     path("anymail/", include("anymail.urls")),
     path("uses", TemplateView.as_view(template_name="pages/uses.html"), name="uses"),

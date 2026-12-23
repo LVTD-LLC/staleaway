@@ -24,7 +24,7 @@
     <p>Staleaway can email you a few public WordPress pages to revisit. Add an XML sitemap and choose a reminder cadence; you do not install a WordPress plugin or connect an administrator account. Use it for a routine human review habit. If each page needs its own reviewer, deadline or approval record, evaluate a WordPress editorial workflow instead.</p>
     <p><a href="#wordpress-fit">Choose the workflow</a> · <a href="#wordpress-scope">Check public scope</a> · <a href="#wordpress-oldest">Find the oldest content</a> · <a href="#wordpress-correction">Work through a correction</a> · <a href="#wordpress-questions">Questions and limits</a></p>
     <p>By Staleaway · Published <time datetime="2026-11-08">November 8, 2026</time> · Updated <time datetime="2026-12-22">December 22, 2026</time></p>
-    <a class="sa-button" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'account_signup' %}{% endif %}">Start free review reminders ↗</a>
+    <a class="sa-button" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'waitlist' %}{% endif %}">Join the waitlist ↗</a>
   </header>
   <article class="sa-tool-copy" aria-label="WordPress reminder fit and published-page correction">
     <section aria-labelledby="wordpress-fit">
@@ -109,7 +109,7 @@
     <section aria-labelledby="wordpress-basis">
       <h2 id="wordpress-basis">What was checked for this approach</h2>
       <p>The plugin, sitemap-scope and Pages screen documentation linked above was checked November 8, 2026. The sorting addresses, sitemap dates and WP-CLI options were checked against WordPress core source and WP-CLI documentation on December 22, 2026; they were read, not run on a live site. Product boundaries were checked against the <a href="https://github.com/LVTD-LLC/staleaway/tree/c4042ffd3f48c77b8a666b8ab7471ecf058b0f00">Staleaway source</a>. The correction example is a proposed method, not a tested WordPress integration. No customer account, WordPress installation, import or reminder delivery was tested for this page.</p>
-      <p>If a separate prompt to revisit public pages fits, <a href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'account_signup' %}{% endif %}">set up free review reminders</a>. All features are currently free. Keep page-specific commitments and publishing decisions in the workflow that already owns them.</p>
+      <p>If a separate prompt to revisit public pages fits, <a href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'waitlist' %}{% endif %}">join the waitlist</a>. New accounts start with a 7-day free trial. Keep page-specific commitments and publishing decisions in the workflow that already owns them.</p>
     </section>
   </article>
 </div>

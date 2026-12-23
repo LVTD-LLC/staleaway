@@ -8,6 +8,18 @@
 {% block content %}
   <div class="container px-4 py-8 mx-auto max-w-7xl bg-white lg:min-w-0 md:pt-10 lg:flex-1">
     <div class="p-4 border-t border-b border-gray-200 sm:p-6 lg:p-8 xl:border-t-0">
+      <section class="p-4 mb-8 rounded-lg border border-gray-200" aria-labelledby="waitlist-heading">
+        <h2 id="waitlist-heading" class="text-lg font-bold text-gray-900">Waitlist <span class="text-sm font-normal text-gray-600">({{ waitlist_pending }} waiting)</span></h2>
+        {% if waitlist_entries %}
+        <div class="overflow-x-auto"><table class="mt-3 text-sm sa-doc-table">
+          <thead><tr><th>Email</th><th>Name</th><th>Website</th><th>Note</th><th>Requested</th><th>Status</th><th></th></tr></thead>
+          <tbody>{% for entry in waitlist_entries %}<tr>
+            <td><a class="underline" href="mailto:{{ entry.email }}">{{ entry.email }}</a></td><td>{{ entry.name }}</td><td>{{ entry.website }}</td><td>{{ entry.note|truncatechars:140 }}</td><td>{{ entry.created_at|date:"M j" }}</td><td>{{ entry.get_status_display }}</td>
+            <td><form method="post" action="{% url 'send_waitlist_invite' entry.pk %}">{% csrf_token %}<button class="sa-tool-secondary" type="submit">{% if entry.status == 'invited' %}Resend{% else %}Invite{% endif %}</button></form></td>
+          </tr>{% endfor %}</tbody>
+        </table></div>
+        {% else %}<p class="mt-2 text-sm text-gray-600">Nobody is waiting.</p>{% endif %}
+      </section>
       <div class="flex flex-col gap-4 justify-between items-start sm:flex-row sm:items-center">
         <h1 class="flex-1 pt-2 text-2xl font-bold text-gray-900">Admin Panel</h1>
         <div class="flex gap-3">

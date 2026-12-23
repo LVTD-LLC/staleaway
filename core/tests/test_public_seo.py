@@ -52,7 +52,7 @@ def test_public_discovery_uses_configured_origin(client, settings):
             breadcrumbs = next(item for item in data if item["@type"] == "BreadcrumbList")
             assert breadcrumbs["itemListElement"][-1]["item"] == data[0]["url"]
     home = client.get("/").content.decode()
-    assert "<title>Free Website Content Review Email Reminders | Staleaway</title>" in home
+    assert "<title>Website Content Review Email Reminders | Staleaway</title>" in home
     assert "Staleaway emails content review reminders, a few pages at a time." in home
     assert schemas(client.get("/"))[0]["url"] == "https://canonical-site.example/"
     robots = client.get("/robots.txt")
@@ -166,7 +166,7 @@ def test_home_links_inventory_tool_and_outdated_guide_only_when_published(client
     root = ElementTree.fromstring(client.get("/sitemap.xml").content)
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     entries = {r.findtext("sm:loc", namespaces=ns): r.findtext("sm:lastmod", namespaces=ns) for r in root.findall("sm:url", ns)}
-    assert [v for u, v in entries.items() if u.endswith("/") and u.count("/") == 3] == ["2026-12-21"]
+    assert [v for u, v in entries.items() if u.endswith("/") and u.count("/") == 3] == ["2026-12-23"]
 
 
 @pytest.mark.parametrize("status", [None, BlogPostStatus.DRAFT, BlogPostStatus.PUBLISHED])

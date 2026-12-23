@@ -20,7 +20,7 @@ function fixture(overrides = {}) {
     cookie: "session=" + PRIVATE,
     referrer: "https://staleaway.com/accounts/password/reset/key/" + PRIVATE,
     title: PRIVATE,
-    getElementById: () => ({textContent: JSON.stringify({api_key: "synthetic-project-key", url: "https://staleaway.com/blog", signup_path: "/accounts/signup/"})}),
+    getElementById: () => ({textContent: JSON.stringify({api_key: "synthetic-project-key", url: "https://staleaway.com/blog", signup_path: "/waitlist"})}),
   };
   return {win, doc, calls, stored};
 }
@@ -91,7 +91,7 @@ function fixture(overrides = {}) {
     x.doc.addEventListener = (type, listener) => {
       assert.equal(type, "click"); x.click = listener;
     };
-    x.event = (href = "https://staleaway.com/accounts/signup/", overrides = {}) => ({
+    x.event = (href = "https://staleaway.com/waitlist", overrides = {}) => ({
       isTrusted: true, defaultPrevented: false, button: 0,
       target: {closest: selector => { assert.equal(selector, "a[href]"); return {href, textContent: PRIVATE}; }},
       preventDefault: () => { throw Error("must not stop navigation"); },
@@ -117,9 +117,9 @@ function fixture(overrides = {}) {
   assert.equal(click.calls[1].options.keepalive, true);
   checks++;
 
-  for (const href of ["/accounts/login/", "/review-page/private/", "/accounts/signup/?next=" + PRIVATE,
-    "/accounts/signup/#" + PRIVATE, "https://elsewhere.invalid/accounts/signup/", "javascript:alert(1)",
-    "https://user:secret@staleaway.com/accounts/signup/"]) {
+  for (const href of ["/accounts/login/", "/review-page/private/", "/waitlist?next=" + PRIVATE,
+    "/waitlist#" + PRIVATE, "https://elsewhere.invalid/waitlist", "javascript:alert(1)",
+    "https://user:secret@staleaway.com/waitlist"]) {
     const x = clickFixture(); installPublicSignupClicks(x.win, x.doc);
     x.click(x.event(href)); assert.equal(x.calls.length, 0); checks++;
   }
@@ -133,7 +133,7 @@ function fixture(overrides = {}) {
     x => { x.win.navigator.globalPrivacyControl = true; },
     x => { x.win.navigator.doNotTrack = "1"; },
     x => { x.win.doNotTrack = "1"; },
-    x => { x.win.location.pathname = "/accounts/signup/"; },
+    x => { x.win.location.pathname = "/waitlist"; },
     x => { x.win.localStorage.getItem = () => { throw Error("blocked"); }; },
     x => { x.win.fetch = async () => { throw Error("offline"); }; },
   ]) {
@@ -159,7 +159,7 @@ function fixture(overrides = {}) {
     const x = fixture();
     x.win.location.pathname = path; x.win.location.search = ""; x.win.location.hash = "";
     x.doc.getElementById = id => {
-      if (id === "public-analytics-config") return {textContent: JSON.stringify({api_key: "synthetic-project-key", url: "https://staleaway.com" + path, signup_path: "/accounts/signup/"})};
+      if (id === "public-analytics-config") return {textContent: JSON.stringify({api_key: "synthetic-project-key", url: "https://staleaway.com" + path, signup_path: "/waitlist"})};
       if (id === "public-tool-outcome") return outcomeText === null ? null : {textContent: outcomeText};
       return null;
     };
@@ -217,7 +217,7 @@ function fixture(overrides = {}) {
   for (const mutate of [
     x => { x.win.navigator.globalPrivacyControl = true; },
     x => { x.win.navigator.doNotTrack = "1"; },
-    x => { x.win.location.pathname = "/accounts/signup/"; },
+    x => { x.win.location.pathname = "/waitlist"; },
     x => { x.win.fetch = async () => { throw Error("offline"); }; },
   ]) {
     const x = toolFixture(JSON.stringify("found")); mutate(x);

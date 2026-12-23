@@ -1,0 +1,44 @@
+{% extends 'base_app.html' %}
+{% block meta %}<title>Billing - Staleaway</title><meta name="robots" content="noindex" />{% endblock meta %}
+{% block content %}
+<div class="container px-4 py-8 mx-auto bg-white">
+  <div class="p-4 sm:p-6 lg:p-8">
+    <h1 class="text-2xl font-bold text-gray-900">Billing</h1>
+    {% if checkout_state == 'success' %}<p class="p-4 mt-4 text-green-800 bg-green-50 rounded-lg" role="status">Payment details saved. Your subscription shows here within a minute; reload if it has not updated.</p>{% endif %}
+    {% if checkout_state == 'cancelled' %}<p class="p-4 mt-4 text-gray-800 bg-gray-50 rounded-lg" role="status">Checkout was cancelled. Nothing was charged.</p>{% endif %}
+
+    <section class="p-6 mt-6 rounded-lg border border-gray-200" aria-labelledby="plan-heading">
+      <h2 id="plan-heading" class="text-xl font-bold text-gray-900">
+        {% if access_level == 'grandfathered' %}Pro, on the house
+        {% elif access_level == 'subscribed' %}Staleaway Pro
+        {% elif access_level == 'trial' %}Free trial: {{ profile.trial_days_left }} day{{ profile.trial_days_left|pluralize }} left
+        {% else %}Your trial has ended{% endif %}
+      </h2>
+      {% if access_level == 'grandfathered' %}
+        <p class="mt-2 text-gray-700">You joined before paid plans existed, so your account keeps every Pro feature at no charge. Nothing to do here.</p>
+      {% elif access_level == 'subscribed' %}
+        <p class="mt-2 text-gray-700">${{ price }} a month.
+          {% if profile.subscription_status == 'past_due' %}Your last payment failed. Update your card to keep reminders running.
+          {% elif profile.subscription_cancel_at_period_end %}Cancels on {{ profile.subscription_current_period_end|date:"F j, Y" }}.
+          {% elif profile.subscription_status == 'trialing' %}First charge on {{ profile.subscription_current_period_end|date:"F j, Y" }}, when your trial ends.
+          {% elif profile.subscription_current_period_end %}Renews on {{ profile.subscription_current_period_end|date:"F j, Y" }}.{% endif %}
+        </p>
+        <form class="mt-4" method="post" action="{% url 'billing_portal' %}">{% csrf_token %}<button class="sa-button" type="submit">Manage subscription</button></form>
+      {% else %}
+        {% if access_level == 'trial' %}
+          <p class="mt-2 text-gray-700">Your trial runs until {{ profile.trial_ends_at|date:"F j, Y" }}. Subscribe now and the first ${{ price }} charge still waits until the trial ends.</p>
+        {% else %}
+          <p class="mt-2 text-gray-700">Review emails are paused and your sitemaps are saved. Subscribe for ${{ price }} a month to pick up where you left off.</p>
+        {% endif %}
+        {% if billing_enabled %}
+          <form class="mt-4" method="post" action="{% url 'billing_checkout' %}">{% csrf_token %}<button class="sa-button sa-button-large" type="submit">Subscribe for ${{ price }}/month</button></form>
+          <p class="mt-3 text-sm text-gray-600">Secure checkout by Stripe. Cancel any time.</p>
+        {% else %}
+          <p class="mt-4 text-sm text-gray-600">Checkout is being set up. Email <a class="underline" href="mailto:rasul@staleaway.com">rasul@staleaway.com</a> to subscribe.</p>
+        {% endif %}
+      {% endif %}
+    </section>
+    <p class="mt-6 text-sm text-gray-600">Questions about billing? Email <a class="underline" href="mailto:rasul@staleaway.com">rasul@staleaway.com</a>.</p>
+  </div>
+</div>
+{% endblock %}

@@ -30,8 +30,7 @@ CapRover apps. Production keeps its existing database, media bucket, Redis queue
 credentials and volumes. Do not recreate storage during a branding/code change.
 
 Email uses configurable `DEFAULT_FROM_EMAIL`, `MAILGUN_SENDER_DOMAIN`, and `MJML_URL`.
-All features are free. No payment-provider credentials or webhook setup are needed.
-Historical billing columns remain inert to preserve existing records; there is no runtime integration.
+Signup is invite-only with a 7-day trial and one paid plan. The app runs without Stripe credentials; see [docs/access-and-billing.md](docs/access-and-billing.md) to enable checkout and waitlist notifications.
 
 ## Product baseline
 

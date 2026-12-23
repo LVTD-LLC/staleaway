@@ -20,7 +20,10 @@ No dependency/runtime upgrade is part of the restoration.
 
 Use `.env.example`. Keep all credentials server-side. `SITE_URL` is the canonical
 origin; `LEGACY_HOSTS` preserves old links. Email sender and Mailgun domain are
-configurable. No payment-provider configuration is required.
+configurable. Billing uses the `stripe` package with `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`
+and `STRIPE_WEBHOOK_SECRET`; without them the app runs and the billing page says checkout
+is being set up. `APPRISE_NOTIFY_URL` and `WAITLIST_NOTIFY_EMAIL` route waitlist alerts.
+See docs/access-and-billing.md.
 Optional analytics/error-reporting integrations should remain optional.
 
 Never rename existing database volumes, media buckets or queue identifiers to match

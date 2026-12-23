@@ -1,0 +1,28 @@
+{% extends 'base_landing.html' %}
+{% block meta %}
+<title>Staleaway Pricing: ${{ price }} a Month After a {{ trial_days }}-Day Trial</title>
+<meta name="description" content="One Staleaway plan with every feature: ${{ price }} a month after a {{ trial_days }}-day free trial. No card needed to start." />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="{{ site_url }}{% url 'pricing' %}" />
+{% endblock meta %}
+{% block content %}
+<div class="sa-shell sa-tool-page">
+  <header class="sa-tool-heading">
+    <p class="sa-eyebrow">Pricing</p>
+    <h1>One plan. ${{ price }} a month.</h1>
+    <p>Every account gets every feature. Start with a {{ trial_days }}-day free trial, no card needed. Subscribe when the trial ends to keep your reminders coming.</p>
+  </header>
+  <section class="sa-tool-card">
+    <h2>Staleaway Pro</h2>
+    <p><strong>${{ price }}</strong> per month, per account. Cancel any time from your billing page.</p>
+    <ul class="sa-inventory-list-stats">
+      <li>Unlimited sitemaps and pages</li>
+      <li>Daily, weekly or monthly review emails</li>
+      <li>Your choice of pages per email, send time and timezone</li>
+      <li>Extra recipients for every reminder</li>
+    </ul>
+    <div class="sa-tool-actions"><a class="sa-button sa-button-large" href="{% if user.is_authenticated %}{% url 'billing' %}{% else %}{% url 'waitlist' %}{% endif %}">{% if user.is_authenticated %}Open billing{% else %}Join the waitlist{% endif %} ↗</a></div>
+    <p class="sa-tool-note">Staleaway is invite-only for now. Accounts created before paid plans launched keep Pro at no charge.</p>
+  </section>
+</div>
+{% endblock %}

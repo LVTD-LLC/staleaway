@@ -10,6 +10,19 @@ urlpatterns = [
     path("sitemap/<int:pk>", views.SitemapDetailView.as_view(), name="sitemap_detail"),
     path("settings", views.UserSettingsView.as_view(), name="settings"),
     path("admin-panel", views.AdminPanelView.as_view(), name="admin_panel"),
+    # access
+    path("waitlist", views.WaitlistView.as_view(), name="waitlist"),
+    path("invite/<str:token>/", views.accept_invite, name="accept_invite"),
+    path(
+        "waitlist/<int:entry_id>/invite/",
+        views.send_waitlist_invite,
+        name="send_waitlist_invite",
+    ),
+    path("pricing", views.PricingView.as_view(), name="pricing"),
+    path("billing", views.BillingView.as_view(), name="billing"),
+    path("billing/checkout/", views.billing_checkout, name="billing_checkout"),
+    path("billing/portal/", views.billing_portal, name="billing_portal"),
+    path("stripe/webhook/", views.stripe_webhook, name="stripe_webhook"),
     # Public audience workflow
     path("for/nonprofits", views.NonprofitsView.as_view(), name="for_nonprofits"),
     path("for/documentation", views.DocumentationView.as_view(), name="for_documentation"),

@@ -4,7 +4,7 @@ from django.db import models
 class ProfileStates(models.TextChoices):
     STRANGER = "stranger"
     SIGNED_UP = "signed_up"
-    # Historical values retained for existing records; never used to gate features.
+    # Lifecycle analytics only. Access is decided by Profile.has_access.
     TRIAL_STARTED = "trial_started"
     TRIAL_ENDED = "trial_ended"
     SUBSCRIBED = "subscribed"
@@ -38,3 +38,19 @@ class ReviewOutcome(models.TextChoices):
     SKIPPED = "skipped", "Skipped"
     STALE = "stale", "Stale"
     NEEDS_FOLLOW_UP = "needs_follow_up", "Needs follow-up"
+
+
+class WaitlistStatus(models.TextChoices):
+    PENDING = "pending", "Waiting"
+    INVITED = "invited", "Invited"
+    ACCEPTED = "accepted", "Joined"
+    DECLINED = "declined", "Declined"
+
+
+class AccessLevel(models.TextChoices):
+    """Why an account can, or cannot, use the product right now."""
+
+    GRANDFATHERED = "grandfathered", "Pro (founding account)"
+    SUBSCRIBED = "subscribed", "Pro"
+    TRIAL = "trial", "Trial"
+    EXPIRED = "expired", "Trial ended"

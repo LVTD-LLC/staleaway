@@ -36,6 +36,20 @@ class CustomSignUpForm(TurnstileMixin, SignupForm):
         self.error_class = DivErrorList
 
 
+class WaitlistForm(TurnstileMixin, forms.Form):
+    turnstile_action = "waitlist"
+
+    email = forms.EmailField(max_length=254)
+    name = forms.CharField(max_length=120, required=False)
+    website = forms.CharField(max_length=255, required=False)
+    note = forms.CharField(max_length=2000, required=False, widget=forms.Textarea)
+    # Hidden from people; automated form fillers tend to complete it.
+    company = forms.CharField(required=False)
+
+    def clean_email(self):
+        return self.cleaned_data["email"].strip().lower()
+
+
 class CustomLoginForm(TurnstileMixin, LoginForm):
     turnstile_action = "login"
 

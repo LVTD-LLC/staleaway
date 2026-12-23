@@ -172,3 +172,5 @@ html { scroll-behavior: smooth; }
 .sa-inventory-flow { display: block; width: 100%; max-width: 380px; height: auto; margin: 0 auto; }
 .sa-inventory-discovery { margin-top: 24px; }
 @media (max-width: 900px) { .sa-inventory-inputs { grid-template-columns: 1fr; } }
+.sa-trial-banner { margin: 0; padding: 10px 24px; background: #ffe65b; color: #210340; font-size: 14px; font-weight: 600; text-align: center; }
+.sa-trial-banner a { text-decoration: underline; text-underline-offset: 3px; }

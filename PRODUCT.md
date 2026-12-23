@@ -5,8 +5,13 @@ Staleaway is a website maintenance reminder app for humans.
 The core workflow is sitemap import → scheduled email → review link → reviewed page.
 Users can set daily/weekly/monthly cadence, pages per email, timezone, preferred time,
 and additional email recipients. The dashboard lists sitemaps and their pages.
-All features are free for every account. There are no paid plans, trials, checkout,
-or pricing page. Historical account states never restrict access.
+Access (December 2026): signup is closed. Visitors join the waitlist at /waitlist;
+Rasul is notified by email and Apprise, replies personally and sends an invitation link.
+Accepting it creates the account and starts a 7-day trial with no card. After the trial
+the account needs Pro ($5.99 a month, Stripe Checkout) to add sitemaps, open the dashboard
+and receive review emails. Settings, billing and saved review links stay available.
+Accounts that existed at launch are founding accounts with permanent Pro.
+`Profile.has_access` is the only access rule; historical `state` values never restrict access.
 
 The October 2026 restoration removes later agent APIs, agency tiers and client grouping.
 Database metadata from those versions is preserved but not exposed as active product behavior.
