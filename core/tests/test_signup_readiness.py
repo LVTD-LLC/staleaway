@@ -39,7 +39,7 @@ def test_signup_help_is_published_only_and_keeps_auth_boundary(
     assert analytics_config(response) is None
     assert "posthog.init" not in html
     assert 'name="csrfmiddlewaretoken"' in html
-    assert '<form class="mt-8 space-y-6" id="signup_form" method="post" action="/accounts/signup/">' in html
+    assert '<form class="sa-form-stack" id="signup_form" method="post" action="/accounts/signup/">' in html
     assert "You can create your account before finding your sitemap." in html
     help_links = re.findall(r'<a[^>]*href="([^"]*)"[^>]*target="_blank" rel="noopener noreferrer"', html)
     assert "/#how-it-works" in help_links
@@ -51,8 +51,8 @@ def test_signup_help_is_published_only_and_keeps_auth_boundary(
         for element_id in described:
             assert 'id="' + element_id + '"' in html
     if invalid_post:
-        assert '<div id="signup-password1-errors" role="alert">' in html
-        assert '<div id="signup-password2-errors" role="alert">' in html
+        assert '<div id="signup-password1-errors" class="sa-error" role="alert">' in html
+        assert '<div id="signup-password2-errors" class="sa-error" role="alert">' in html
         assert '<p>This field is required.</p>' in html
         assert '&lt;div class=' not in html
 

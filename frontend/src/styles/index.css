@@ -123,6 +123,8 @@ html { scroll-behavior: smooth; }
 .sa-form-grid .sa-span { grid-column: 1 / -1; }
 .sa-inline-form { display: flex; gap: 10px; flex-wrap: wrap; }
 .sa-inline-form > input { flex: 1 1 220px; }
+.sa-form-stack { display: grid; gap: 16px; }
+.sa-card-gap { margin-bottom: 22px; }
 .sa-honeypot { position: absolute; left: -9999px; height: 0; overflow: hidden; }
 .sa-alert { padding: 14px 16px; border-radius: 12px; border: 1.5px solid var(--sa-line-strong); background: var(--sa-surface); font-size: 15px; }
 .sa-alert-error, .sa-tool-errors { border-color: var(--sa-danger); background: var(--sa-danger-soft); color: #7a1810; }

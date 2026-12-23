@@ -1,211 +1,124 @@
 {% extends 'base_app.html' %}
-{% load webpack_loader static %}
 {% load widget_tweaks %}
 {% load markdown_extras %}
 
-{% block meta %}
-  <title>Staleaway - User Settings</title>
-{% endblock meta %}
+{% block meta %}<title>Settings - Staleaway</title>{% endblock meta %}
 
 {% block content %}
-  <div class="container px-4 py-8 mx-auto max-w-3xl bg-white lg:min-w-0 md:pt-10 lg:flex-1">
-    {% include "components/confirm-email.html" with email_verified=email_verified %}
-    <div class="p-4 border-t border-b border-gray-200 sm:p-6 lg:p-8 xl:border-t-0">
-      <div class="flex justify-between items-center">
-        <h1 class="flex-1 pt-2 text-xl font-medium">Settings</h1>
-      </div>
-    </div>
+<div class="sa-app-shell">
+  <div class="sa-page-head"><div><h1>Settings</h1><p>Who gets review emails, when they arrive and how many pages each one holds.</p></div></div>
+  {% include "components/confirm-email.html" with email_verified=email_verified %}
+  <div class="sa-settings">
+    <nav class="sa-settings-nav" aria-label="Settings sections">
+      <a href="#profile">Profile</a>
+      <a href="#reminder-settings">Recipients</a>
+      <a href="#schedule">Send time</a>
+      {% if sitemaps %}<a href="#sitemap-settings">Sitemaps</a>{% endif %}
+      <a href="{% url 'billing' %}">Billing</a>
+    </nav>
     <form action="" method="post">
       {% csrf_token %}
+      {{ form.non_field_errors }}
 
-      <div class="px-6 py-4">
-        <div class="flex flex-col">
-          <h3 class="mb-6 text-lg font-medium leading-6 text-gray-900">Personal Information</h3>
-          <div class="mt-5 md:mt-0">
-            <div class="overflow-hidden sm:rounded-md">
-              <div class="px-2 py-5">
-                <div class="grid grid-cols-6 gap-6">
-                  {{ form.non_field_errors }}
-                  <div class="col-span-6 sm:col-span-3">
-                    {{ form.first_name.errors | safe }}
-                    <label for="{{ form.first_name.id_for_label }}" class="block text-sm font-medium text-gray-700">First name</label>
-                    {% render_field form.first_name id="first-name" name="first-name" type="text" autocomplete="given-name" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %}
-                  </div>
-
-                  <div class="col-span-6 sm:col-span-3">
-                    {{ form.last_name.errors | safe }}
-                    <label for="{{ form.last_name.id_for_label }}" class="block text-sm font-medium text-gray-700">Last name</label>
-                    {% render_field form.last_name id="last-name" name="last-name" type="text" autocomplete="family-name" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %}
-                  </div>
-                </div>
-              </div>
-            </div>
+      <section id="profile" class="sa-settings-section">
+        <h2>Profile</h2>
+        <p>Signed in as {{ user.email }}.</p>
+        <div class="sa-form-grid">
+          <div class="sa-field">
+            <label for="first-name">First name</label>
+            {% render_field form.first_name id="first-name" type="text" autocomplete="given-name" %}
+            <div class="sa-error">{{ form.first_name.errors }}</div>
+          </div>
+          <div class="sa-field">
+            <label for="last-name">Last name</label>
+            {% render_field form.last_name id="last-name" type="text" autocomplete="family-name" %}
+            <div class="sa-error">{{ form.last_name.errors }}</div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div class="block" aria-hidden="true">
-        <div class="py-5">
-          <div class="border-t border-gray-200"></div>
+      <section id="reminder-settings" class="sa-settings-section" data-controller="email">
+        <h2>Email Addresses</h2>
+        <div class="sa-help" id="review-email-recipients-help" style="display:grid;gap:8px;margin-bottom:18px;max-width:62ch">
+          <p>Review emails go to the enabled addresses below. When at least one is enabled, your account email is not automatically included. Add it here too if you want both inboxes to receive reminders.</p>
+          <p><strong>If none are enabled, review emails go to your account email.</strong> Disabling or removing every listed address does not pause reminders.</p>
+          <p>Only include people who should receive the pages and their account-owned review links. A saved address does not confirm inbox delivery or a completed review.</p>
         </div>
-      </div>
-
-      <div id="reminder-settings" class="px-6 py-4" data-controller="email">
-        <div class="flex flex-col">
-          <h3 class="mb-6 text-lg font-medium leading-6 text-gray-900">Email Addresses</h3>
-          <div class="mb-4 space-y-2 text-sm text-gray-600" id="review-email-recipients-help">
-            <p>Review emails go to the enabled addresses below. When at least one is enabled, your account email is not automatically included. Add it here too if you want both inboxes to receive reminders.</p>
-            <p><strong>If none are enabled, review emails go to your account email.</strong> Disabling or removing every listed address does not pause reminders.</p>
-            <p>Only include people who should receive the pages and their account-owned review links. A saved address does not confirm inbox delivery or a completed review.</p>
-          </div>
-
-          <div class="mb-6">
-            <label class="block mb-2 text-sm font-medium text-gray-700">Add new email address</label>
-            <div class="flex gap-2">
-              <input
-                type="email"
-                data-email-target="input"
-                placeholder="example@domain.com"
-                class="flex-1 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-              />
-              <button
-                type="button"
-                data-email-target="addButton"
-                data-action="click->email#addEmail"
-                class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md border border-transparent shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-              >
-                Add Email
-              </button>
-            </div>
-          </div>
-
-          <div data-email-target="list" class="space-y-2">
-            {% for email_pref in email_preferences %}
-            <div data-email-item class="flex justify-between items-center p-3 bg-white rounded-md border border-gray-200">
-              <div class="flex flex-1 items-center space-x-3">
-                <input
-                  type="checkbox"
-                  {% if email_pref.enabled %}checked{% endif %}
-                  data-email-id="{{ email_pref.id }}"
-                  data-action="change->email#toggleEmail"
-                  class="text-blue-600 rounded border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                />
-                <div class="flex-1">
-                  <p class="text-sm font-medium text-gray-900">{{ email_pref.email_address }}</p>
-                  <p class="text-xs text-gray-500">
-                    {% if email_pref.enabled %}
-                      <span class="text-green-600">Notifications enabled</span>
-                    {% else %}
-                      <span class="text-gray-500">Notifications disabled</span>
-                    {% endif %}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                data-email-id="{{ email_pref.id }}"
-                data-action="click->email#deleteEmail"
-                class="text-sm font-medium text-red-600 hover:text-red-800"
-              >
-                Remove
-              </button>
-            </div>
-            {% endfor %}
+        <div class="sa-field" style="margin-bottom:16px">
+          <label for="new-recipient">Add new email address</label>
+          <div class="sa-inline-form">
+            <input id="new-recipient" type="email" data-email-target="input" placeholder="example@domain.com" aria-describedby="review-email-recipients-help" />
+            <button type="button" data-email-target="addButton" data-action="click->email#addEmail" class="sa-button-secondary">Add Email</button>
           </div>
         </div>
-      </div>
-
-      <div class="block" aria-hidden="true">
-        <div class="py-5">
-          <div class="border-t border-gray-200"></div>
-        </div>
-      </div>
-
-      <div class="px-6 py-4">
-        <div class="flex flex-col">
-          <h3 class="mb-6 text-lg font-medium leading-6 text-gray-900">Email Preferences</h3>
-          <p class="mb-4 text-sm text-gray-600">Set your preferred time to receive review emails.</p>
-          <div class="mt-5 md:mt-0">
-            <div class="overflow-hidden sm:rounded-md">
-              <div class="px-2 py-5">
-                <div class="grid grid-cols-6 gap-6">
-                  <div class="col-span-6 sm:col-span-3">
-                    {{ form.preferred_email_time.errors | safe }}
-                    <label for="{{ form.preferred_email_time.id_for_label }}" class="block text-sm font-medium text-gray-700">Preferred time</label>
-                    {% render_field form.preferred_email_time class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %}
-                    <p class="mt-1 text-xs text-gray-500">Time to receive review emails (in your timezone)</p>
-                  </div>
-
-                  <div class="col-span-6 sm:col-span-3">
-                    {{ form.timezone.errors | safe }}
-                    <label for="{{ form.timezone.id_for_label }}" class="block text-sm font-medium text-gray-700">Timezone</label>
-                    {% render_field form.timezone class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" placeholder="Type to search (e.g., America/New York)" %}
-                    <datalist id="timezone-list">
-                      {% for tz in timezones %}
-                        <option value="{{ tz.value }}">{{ tz.label }}</option>
-                      {% endfor %}
-                    </datalist>
-                    <p class="mt-1 text-xs text-gray-500">Start typing to search timezones</p>
-                  </div>
-                </div>
+        <div data-email-target="list" class="space-y-2">
+          {% for email_pref in email_preferences %}
+          <div data-email-item class="flex justify-between items-center">
+            <div class="flex flex-1 items-center space-x-3">
+              <input type="checkbox" {% if email_pref.enabled %}checked{% endif %} data-email-id="{{ email_pref.id }}" data-action="change->email#toggleEmail" aria-label="Send review emails to {{ email_pref.email_address }}" />
+              <div class="flex-1">
+                <p class="text-sm font-medium text-gray-900">{{ email_pref.email_address }}</p>
+                <p class="text-xs text-gray-500">
+                  {% if email_pref.enabled %}<span class="text-green-600">Notifications enabled</span>{% else %}<span class="text-gray-500">Notifications disabled</span>{% endif %}
+                </p>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
-
-      {% if sitemaps %}
-      <div class="block" aria-hidden="true">
-        <div class="py-5">
-          <div class="border-t border-gray-200"></div>
-        </div>
-      </div>
-
-      <div class="px-6 py-4">
-        <div class="flex flex-col">
-          <h3 class="mb-6 text-lg font-medium leading-6 text-gray-900">Sitemap Review Settings</h3>
-          <p class="mb-4 text-sm text-gray-600">Configure how often you want to receive review emails and how many pages to include for each sitemap.</p>
-
-          {% for sitemap in sitemaps %}
-          <div id="sitemap-settings-{{ sitemap.id }}" class="p-4 mb-4 bg-gray-50 rounded-lg border border-gray-200">
-            <div class="mb-3">
-              <h4 class="text-sm font-medium text-gray-900 break-all">{{ sitemap.sitemap_url }}</h4>
-              <p class="text-xs text-gray-500">Added {{ sitemap.created_at|date:"M d, Y" }}</p>
-            </div>
-
-            {% with form=sitemap_forms|lookup:sitemap.id %}
-            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div>
-                <label for="id_sitemap_{{ sitemap.id }}-pages_per_review" class="block mb-1 text-sm font-medium text-gray-700">
-                  Pages per review email
-                </label>
-                {{ form.pages_per_review }}
-                <p class="mt-1 text-xs text-gray-500">Number of pages to include in each review email (1-50)</p>
-              </div>
-
-              <div>
-                <label for="id_sitemap_{{ sitemap.id }}-review_cadence" class="block mb-1 text-sm font-medium text-gray-700">
-                  Review cadence
-                </label>
-                {{ form.review_cadence }}
-                <p class="mt-1 text-xs text-gray-500">How often to send review emails</p>
-              </div>
-            </div>
-            {% endwith %}
+            <button type="button" data-email-id="{{ email_pref.id }}" data-action="click->email#deleteEmail" class="text-sm font-medium text-red-600 hover:text-red-800">Remove</button>
           </div>
           {% endfor %}
         </div>
-      </div>
+      </section>
+
+      <section id="schedule" class="sa-settings-section">
+        <h2>Email Preferences</h2>
+        <p>Set your preferred time to receive review emails.</p>
+        <div class="sa-form-grid">
+          <div class="sa-field">
+            <label for="{{ form.preferred_email_time.id_for_label }}">Preferred time</label>
+            {% render_field form.preferred_email_time %}
+            <p class="sa-help">Time to receive review emails (in your timezone)</p>
+            <div class="sa-error">{{ form.preferred_email_time.errors }}</div>
+          </div>
+          <div class="sa-field">
+            <label for="{{ form.timezone.id_for_label }}">Timezone</label>
+            {% render_field form.timezone placeholder="Type to search (e.g., America/New York)" %}
+            <datalist id="timezone-list">
+              {% for tz in timezones %}<option value="{{ tz.value }}">{{ tz.label }}</option>{% endfor %}
+            </datalist>
+            <p class="sa-help">Start typing to search timezones</p>
+            <div class="sa-error">{{ form.timezone.errors }}</div>
+          </div>
+        </div>
+      </section>
+
+      {% if sitemaps %}
+      <section id="sitemap-settings" class="sa-settings-section">
+        <h2>Sitemap Review Settings</h2>
+        <p>Configure how often you want to receive review emails and how many pages to include for each sitemap.</p>
+        {% for sitemap in sitemaps %}
+        <div id="sitemap-settings-{{ sitemap.id }}" class="sa-subcard">
+          <h3>{{ sitemap.sitemap_url }}</h3>
+          {% with form=sitemap_forms|lookup:sitemap.id %}
+          <div class="sa-form-grid">
+            <div class="sa-field">
+              <label for="id_sitemap_{{ sitemap.id }}-pages_per_review">Pages per review email</label>
+              {{ form.pages_per_review }}
+              <p class="sa-help">Number of pages to include in each review email (1-50)</p>
+            </div>
+            <div class="sa-field">
+              <label for="id_sitemap_{{ sitemap.id }}-review_cadence">Review cadence</label>
+              {{ form.review_cadence }}
+              <p class="sa-help">How often to send review emails</p>
+            </div>
+          </div>
+          {% endwith %}
+        </div>
+        {% endfor %}
+      </section>
       {% endif %}
 
-      <div class="px-6 py-4">
-        <div class="text-right">
-          <button type="submit" class="inline-flex justify-center px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md border border-transparent shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
-            Save
-          </button>
-        </div>
-      </div>
+      <div class="sa-savebar"><button type="submit" class="sa-button sa-button-large">Save</button></div>
     </form>
-
   </div>
+</div>
 {% endblock content %}

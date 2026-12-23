@@ -1,5 +1,6 @@
 import threading
-import time
+import time as time_module
+from datetime import time
 
 from allauth.account.models import EmailAddress
 from allauth.account.utils import send_email_confirmation
@@ -11,6 +12,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.core.cache import cache
+from django.db.models import Count, Q
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
@@ -157,7 +159,7 @@ def _sitemap_finder_client(request) -> str:
 
 def _sitemap_finder_allowed(request) -> bool:
     """Bound outbound lookups per client and per process without storing inputs."""
-    window = int(time.time() // SITEMAP_FINDER_WINDOW_SECONDS)
+    window = int(time_module.time() // SITEMAP_FINDER_WINDOW_SECONDS)
     with _sitemap_finder_lock:
         if _sitemap_finder_global["window"] != window:
             _sitemap_finder_global.update(window=window, count=0)
@@ -394,9 +396,30 @@ class HomeView(AccessRequiredMixin, SuccessMessageMixin, TemplateView):
         context["sitemap_guide"] = BlogPost.objects.filter(
             slug="find-your-website-sitemap", status=BlogPostStatus.PUBLISHED
         ).first()
-        context["sitemaps"] = Sitemap.objects.filter(profile=self.request.user.profile).order_by(
-            "-created_at"
+        profile = self.request.user.profile
+        sitemaps = list(
+            Sitemap.objects.filter(profile=profile)
+            .annotate(
+                page_total=Count("pages", filter=Q(pages__needs_review=True)),
+                page_reviewed=Count(
+                    "pages", filter=Q(pages__needs_review=True, pages__reviewed=True)
+                ),
+            )
+            .order_by("-created_at")
         )
+        for sitemap in sitemaps:
+            sitemap.page_remaining = sitemap.page_total - sitemap.page_reviewed
+            sitemap.review_percent = (
+                round(100 * sitemap.page_reviewed / sitemap.page_total) if sitemap.page_total else 0
+            )
+        context["sitemaps"] = sitemaps
+        context["stats"] = {
+            "pages": sum(sitemap.page_total for sitemap in sitemaps),
+            "reviewed": sum(sitemap.page_reviewed for sitemap in sitemaps),
+            "remaining": sum(sitemap.page_remaining for sitemap in sitemaps),
+        }
+        context["last_email"] = profile.emails_sent.order_by("-created_at").first()
+        context["send_time"] = profile.preferred_email_time or time(9, 0)
         return context
 
     def post(self, request, *args, **kwargs):
@@ -427,7 +450,16 @@ class SitemapDetailView(AccessRequiredMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["pages"] = Page.objects.filter(sitemap=self.object).order_by("-needs_review", "url")
+        pages = list(Page.objects.filter(sitemap=self.object).order_by("-needs_review", "url"))
+        context["pages"] = pages
+        tracked = [page for page in pages if page.needs_review]
+        reviewed = sum(1 for page in tracked if page.reviewed)
+        context["stats"] = {
+            "pages": len(tracked),
+            "reviewed": reviewed,
+            "remaining": len(tracked) - reviewed,
+            "excluded": len(pages) - len(tracked),
+        }
         return context
 
 

@@ -162,7 +162,7 @@ def test_home_links_inventory_tool_and_outdated_guide_only_when_published(client
     post.save()
     home = client.get("/").content.decode()
     assert f'href="{post.get_absolute_url()}"' in home
-    assert "Not sure which pages" in home
+    assert "which pages are stale" in home
     root = ElementTree.fromstring(client.get("/sitemap.xml").content)
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     entries = {r.findtext("sm:loc", namespaces=ns): r.findtext("sm:lastmod", namespaces=ns) for r in root.findall("sm:url", ns)}
