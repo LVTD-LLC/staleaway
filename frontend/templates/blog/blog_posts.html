@@ -12,7 +12,7 @@
 <meta property="og:title" content="Staleaway Blog" />
 <meta property="og:url" content="{{ site_url }}{% url 'blog_posts' %}" />
 <meta property="og:description" content="Read Staleaway notes on website content reviews and maintenance. Find practical ways to revisit old pages, keep information useful, and build a regular review habit." />
-<meta property="og:image" content="https://osig.app/g?site=x&style=logo&font=markerfelt&title=Staleaway Blog&subtitle=Read Staleaway notes on website content reviews and maintenance. Find practical ways to revisit old pages, keep information useful, and build a regular review habit.&image_url={{ site_url }}{% static 'vendors/images/logo.png' %}" />
+<meta property="og:image" content="{{ site_url }}{% static 'vendors/images/og.png' %}" />
 <meta property="og:locale" content="en_US" />
 
 <meta name="twitter:card" content="summary_large_image" />
@@ -20,34 +20,29 @@
 <meta name="twitter:site" content="@rasulkireev" />
 <meta name="twitter:title" content="Staleaway Blog" />
 <meta name="twitter:description" content="Read Staleaway notes on website content reviews and maintenance. Find practical ways to revisit old pages, keep information useful, and build a regular review habit." />
-<meta name="twitter:image" content="https://osig.app/g?site=x&style=logo&font=markerfelt&title=Staleaway Blog&subtitle=Read Staleaway notes on website content reviews and maintenance. Find practical ways to revisit old pages, keep information useful, and build a regular review habit.&image_url={{ site_url }}{% static 'vendors/images/logo.png' %}" />
+<meta name="twitter:image" content="{{ site_url }}{% static 'vendors/images/og.png' %}" />
 {% endblock meta %}
 
 {% block content %}
-<div class="container px-4 py-8 mx-auto md:relative">
-  <div class="mx-auto max-w-3xl">
-    <h1 class="mb-8 text-3xl font-bold text-center">Staleaway Blog</h1>
-    <aside class="sa-tool-discovery"><h2>Turn your review checklist into a manageable workload</h2><p>Estimate pages per session, review time and the weeks your plan needs with the <a href="{% url 'content_review_planner' %}">free content review workload planner</a>.</p></aside>
-    {% if blog_posts %}
-      <div class="space-y-4">
-        {% for post in blog_posts %}
-          <a href="{{ post.get_absolute_url }}" class="block rounded-lg transition duration-150 ease-in-out hover:bg-gray-100">
-            <article class="flex items-start p-4">
-              {% if post.icon %}
-                <img src="{{ post.icon.url }}" alt="{{ post.title }}" class="object-cover flex-shrink-0 mr-4 w-24 h-24 rounded-lg">
-              {% endif %}
-              <div>
-                <h2 class="mb-2 text-2xl font-semibold text-gray-900">{{ post.title }}</h2>
-                <p class="text-gray-600">{{ post.description }}</p>
-              </div>
-            </article>
-          </a>
-        {% endfor %}
-      </div>
-    {% else %}
-      <p class="text-center text-gray-600">No blog posts available at the moment.</p>
-    {% endif %}
-  </div>
+<div class="sa-blog">
+  <p class="sa-eyebrow">Guides</p>
+  <h1>Staleaway Blog</h1>
+  <aside class="sa-tool-discovery"><h2>Turn your review checklist into a manageable workload</h2><p>Estimate pages per session, review time and the weeks your plan needs with the <a href="{% url 'content_review_planner' %}">free content review workload planner</a>.</p></aside>
+  {% if blog_posts %}
+    <div class="sa-post-list">
+      {% for post in blog_posts %}
+        <a href="{{ post.get_absolute_url }}">
+          {% if post.icon %}<img src="{{ post.icon.url }}" alt="{{ post.title }}">{% endif %}
+          <article>
+            <h2>{{ post.title }}</h2>
+            <p>{{ post.description }}</p>
+          </article>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="sa-muted">No blog posts available at the moment.</p>
+  {% endif %}
 </div>
 {% endblock content %}
 

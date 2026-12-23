@@ -1,20 +1,14 @@
 {% extends 'base_app.html' %}
-{% load widget_tweaks %}
-
+{% block meta %}<title>Sign out - Staleaway</title>{% endblock meta %}
 {% block content %}
-    <div class="mx-auto my-4 prose md:my-10 lg:prose-lg">
-        <h1 class="text-center">Please confirm Sign Out</h1>
-        <form method="post" class="flex flex-row justify-center" action="{% url 'account_logout' %}">
-            {% csrf_token %}
-
-            {% if redirect_field_value %}
-                <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}"/>
-            {% endif %}
-
-            <button class="inline-flex items-center px-6 py-3 text-base font-medium text-white bg-red-600 border border-transparent border-solid rounded-md shadow-sm hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-                    type="submit">
-                Sign Out
-            </button>
-        </form>
-    </div>
+<div class="sa-auth">
+  <h1>Sign out?</h1>
+  <p>Your reminders keep running while you are signed out.</p>
+  <form method="post" action="{% url 'account_logout' %}">
+    {% csrf_token %}
+    {% if redirect_field_value %}<input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}"/>{% endif %}
+    <button class="sa-button sa-button-dark sa-button-large" type="submit">Sign Out</button>
+  </form>
+  <p class="sa-auth-alt"><a href="{% url 'home' %}">Back to your sitemaps</a></p>
+</div>
 {% endblock content %}

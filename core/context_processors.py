@@ -90,7 +90,11 @@ def available_social_providers(request):
 
 def seo_site(request):
     """Use the configured origin for public canonical and crawler URLs."""
-    return {"site_url": settings.SITE_URL.rstrip("/")}
+    return {
+        "site_url": settings.SITE_URL.rstrip("/"),
+        # The landing page embeds the one-field waitlist form outside the form view.
+        "waitlist_turnstile_site_key": settings.TURNSTILE_SITE_KEY,
+    }
 
 
 def signup_readiness(request):

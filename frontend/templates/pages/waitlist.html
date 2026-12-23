@@ -6,47 +6,44 @@
 <link rel="canonical" href="{{ site_url }}{% url 'waitlist' %}" />
 {% endblock meta %}
 {% block content %}
-<div class="sa-shell sa-tool-page">
-  <header class="sa-tool-heading">
-    <p class="sa-eyebrow">Invite-only</p>
-    {% if joined %}
-    <h1>You are on the list.</h1>
-    <p>Rasul reads every request and replies personally from <strong>rasul@staleaway.com</strong>. Your invitation arrives by email, usually within a couple of days.</p>
-    <p><a class="sa-button" href="{% url 'tools' %}">Try the free tools while you wait ↗</a></p>
-    {% else %}
-    <h1>Ask for an invitation.</h1>
-    <p>Staleaway is onboarding people one at a time. Leave your email and Rasul will reply personally with an invitation. Your {{ trial_days }}-day free trial starts when you accept it; after that Staleaway is ${{ price }} a month.</p>
-    {% endif %}
-  </header>
-  {% if not joined %}
-  <form class="sa-planner" method="post" action="{% url 'waitlist' %}" novalidate>
+<div class="sa-auth sa-auth-wide">
+  <p class="sa-eyebrow">Invite-only</p>
+  {% if joined %}
+  <h1>You are on the list.</h1>
+  <p>Rasul reads every request and replies personally from <strong>rasul@staleaway.com</strong>. Your invitation arrives by email, usually within a couple of days.</p>
+  <div class="sa-note"><p><strong>While you wait:</strong> find out what you would be reviewing. The free content inventory tool lists every page in your sitemap, oldest first.</p></div>
+  <p style="margin-top:22px"><a class="sa-button" href="{% url 'content_inventory' %}">Build a content inventory</a> <a class="sa-button-secondary" href="{% url 'tools' %}">Try the free tools while you wait</a></p>
+  {% else %}
+  <h1>Ask for an invitation.</h1>
+  <p>Staleaway is onboarding people one at a time. Leave your email and Rasul will reply personally with an invitation. Your {{ trial_days }}-day free trial starts when you accept it; after that Staleaway is ${{ price }} a month.</p>
+  <form class="sa-card" method="post" action="{% url 'waitlist' %}" novalidate>
     {% csrf_token %}
     <input type="hidden" name="source" value="{{ request.GET.from|default:'waitlist' }}" />
-    {% if form.non_field_errors %}<div class="sa-tool-errors" role="alert">{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
-    <div class="sa-planner-inputs">
-      <div class="sa-planner-field">
-        <label for="waitlist-email">Email</label>
-        <input id="waitlist-email" name="email" type="email" autocomplete="email" required value="{{ form.email.value|default:'' }}"{% if form.email.errors %} aria-invalid="true" aria-describedby="waitlist-email-error"{% endif %} />
-        {% if form.email.errors %}<p id="waitlist-email-error" class="sa-tool-field-error">{{ form.email.errors.0 }}</p>{% endif %}
-      </div>
-      <div class="sa-planner-field">
-        <label for="waitlist-name">Name <span class="sa-tool-note">(optional)</span></label>
+    {% if form.non_field_errors %}<div class="sa-alert sa-alert-error" role="alert">{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
+    <div class="sa-field">
+      <label for="waitlist-email">Email</label>
+      <input id="waitlist-email" name="email" type="email" autocomplete="email" required value="{{ form.email.value|default:'' }}"{% if form.email.errors %} aria-invalid="true" aria-describedby="waitlist-email-error"{% endif %} />
+      {% if form.email.errors %}<p id="waitlist-email-error" class="sa-error">{{ form.email.errors.0 }}</p>{% endif %}
+    </div>
+    <div class="sa-form-grid">
+      <div class="sa-field">
+        <label for="waitlist-name">Name <small>(optional)</small></label>
         <input id="waitlist-name" name="name" type="text" autocomplete="name" maxlength="120" value="{{ form.name.value|default:'' }}" />
       </div>
-      <div class="sa-planner-field">
-        <label for="waitlist-website">Website <span class="sa-tool-note">(optional)</span></label>
+      <div class="sa-field">
+        <label for="waitlist-website">Website <small>(optional)</small></label>
         <input id="waitlist-website" name="website" type="text" inputmode="url" maxlength="255" placeholder="example.com" value="{{ form.website.value|default:'' }}" />
       </div>
-      <div class="sa-planner-field">
-        <label for="waitlist-note">Which pages worry you most? <span class="sa-tool-note">(optional)</span></label>
-        <textarea id="waitlist-note" name="note" rows="3" maxlength="2000">{{ form.note.value|default:'' }}</textarea>
-      </div>
     </div>
-    <div aria-hidden="true" style="position:absolute;left:-9999px;height:0;overflow:hidden"><label for="waitlist-company">Company</label><input id="waitlist-company" name="company" type="text" tabindex="-1" autocomplete="off" /></div>
+    <div class="sa-field">
+      <label for="waitlist-note">Which pages worry you most? <small>(optional)</small></label>
+      <textarea id="waitlist-note" name="note" rows="3" maxlength="2000">{{ form.note.value|default:'' }}</textarea>
+    </div>
+    <div class="sa-honeypot" aria-hidden="true"><label for="waitlist-company">Company</label><input id="waitlist-company" name="company" type="text" tabindex="-1" autocomplete="off" /></div>
     {% include "account/turnstile.html" %}
-    <div class="sa-tool-actions"><button class="sa-button sa-button-large" type="submit">Join the waitlist</button></div>
-    <p class="sa-tool-note">Already invited? Use the link in your invitation email. Have an account? <a href="{% url 'account_login' %}">Sign in</a>.</p>
+    <button class="sa-button sa-button-large" type="submit">Join the waitlist</button>
   </form>
+  <p class="sa-auth-alt">Already invited? Use the link in your invitation email. Have an account? <a href="{% url 'account_login' %}">Sign in</a></p>
   {% endif %}
 </div>
 {% endblock %}

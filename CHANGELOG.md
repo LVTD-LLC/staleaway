@@ -1,3 +1,11 @@
+# 2026-12-23 — Redesign and new media kit
+
+- New visual system across the landing page, pricing, waitlist, sign-in, account creation, password pages, dashboard, sitemap pages, settings, billing, blog, guides and free tools: warm paper background, ink headlines in self-hosted Bricolage Grotesque, one green action colour and a yellow highlighter for anything that needs a look. `DESIGN.md` records the TastefulKit references and rules.
+- Landing page rewritten around the problem ("Somewhere on your site, a page is out of date"), with the waitlist form in the hero and at the end, what a review catches, three setup steps, an example email, what Staleaway does and does not do, pricing and an FAQ.
+- Dashboard shows pages tracked, reviewed and still to review, with a progress bar per sitemap and a clearer first-run state. Settings has section navigation. Billing shows plan status as a badge.
+- New mark, SVG and PNG favicons, Apple touch icon, a 1200x630 share image used by every page, and X header and square social images. See `docs/media-kit.md`. Share images no longer depend on a third-party image service.
+- Emails use the new colours.
+
 # 2026-12-23 — Invite-only access, 7-day trial and Staleaway Pro
 
 - Signup is closed. Visitors ask for access at /waitlist; each request is emailed to rasul@staleaway.com with Reply-To set to the applicant and, when configured, posted through Apprise.

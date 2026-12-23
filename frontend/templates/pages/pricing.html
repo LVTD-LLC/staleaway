@@ -6,23 +6,26 @@
 <link rel="canonical" href="{{ site_url }}{% url 'pricing' %}" />
 {% endblock meta %}
 {% block content %}
-<div class="sa-shell sa-tool-page">
-  <header class="sa-tool-heading">
-    <p class="sa-eyebrow">Pricing</p>
-    <h1>One plan. ${{ price }} a month.</h1>
-    <p>Every account gets every feature. Start with a {{ trial_days }}-day free trial, no card needed. Subscribe when the trial ends to keep your reminders coming.</p>
-  </header>
-  <section class="sa-tool-card">
-    <h2>Staleaway Pro</h2>
-    <p><strong>${{ price }}</strong> per month, per account. Cancel any time from your billing page.</p>
-    <ul class="sa-inventory-list-stats">
-      <li>Unlimited sitemaps and pages</li>
-      <li>Daily, weekly or monthly review emails</li>
-      <li>Your choice of pages per email, send time and timezone</li>
-      <li>Extra recipients for every reminder</li>
-    </ul>
-    <div class="sa-tool-actions"><a class="sa-button sa-button-large" href="{% if user.is_authenticated %}{% url 'billing' %}{% else %}{% url 'waitlist' %}{% endif %}">{% if user.is_authenticated %}Open billing{% else %}Join the waitlist{% endif %} ↗</a></div>
-    <p class="sa-tool-note">Staleaway is invite-only for now. Accounts created before paid plans launched keep Pro at no charge.</p>
-  </section>
-</div>
+<section class="sa-section">
+  <div class="sa-shell">
+    <div class="sa-section-head">
+      <p class="sa-eyebrow">Pricing</p>
+      <h1 style="font-size:clamp(38px,5.6vw,64px);margin:12px 0 16px">One plan. ${{ price }} a month.</h1>
+      <p>Every account gets every feature. Start with a {{ trial_days }}-day free trial, no card needed. Subscribe when the trial ends to keep your reminders coming.</p>
+    </div>
+    {% include 'components/plan_card.html' %}
+  </div>
+</section>
+<section class="sa-section sa-section-alt">
+  <div class="sa-shell">
+    <div class="sa-section-head"><h2>Billing questions</h2></div>
+    <div class="sa-faq">
+      <details open><summary>What happens when the trial ends?</summary><div><p>Review emails pause until you subscribe. Your sitemaps, pages and settings are kept.</p></div></details>
+      <details><summary>Do I lose trial days if I subscribe early?</summary><div><p>No. If you subscribe with more than two days of trial left, the first charge waits until the trial ends.</p></div></details>
+      <details><summary>How do I cancel?</summary><div><p>From your billing page, which opens Stripe's customer portal. You keep access until the end of the month you paid for.</p></div></details>
+      <details><summary>I had an account before paid plans. Do I pay?</summary><div><p>No. Accounts created before paid plans launched keep Pro at no charge.</p></div></details>
+      <details><summary>Why is it invite-only?</summary><div><p>Rasul, who builds Staleaway, is onboarding people one at a time and replies to every request himself. <a href="{% url 'waitlist' %}">Ask for an invitation</a>.</p></div></details>
+    </div>
+  </div>
+</section>
 {% endblock %}

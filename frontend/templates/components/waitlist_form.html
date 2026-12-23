@@ -1,0 +1,14 @@
+{# One-field request form. Posts to the waitlist view, which re-renders the full page on errors. #}
+<form class="sa-hero-form" method="post" action="{% url 'waitlist' %}">
+  {% csrf_token %}
+  <input type="hidden" name="source" value="{{ source|default:'landing' }}" />
+  <div class="sa-inline-form">
+    <label class="sr-only" for="{{ field_id|default:'waitlist-email-hero' }}">Email address</label>
+    <input id="{{ field_id|default:'waitlist-email-hero' }}" name="email" type="email" autocomplete="email" placeholder="you@yourwebsite.com" required />
+    <button class="sa-button sa-button-large" type="submit">Join the waitlist</button>
+  </div>
+  <div class="sa-honeypot" aria-hidden="true"><label>Company<input name="company" type="text" tabindex="-1" autocomplete="off" /></label></div>
+  {% if waitlist_turnstile_site_key %}
+  <div class="cf-turnstile" data-sitekey="{{ waitlist_turnstile_site_key }}" data-action="waitlist" data-size="flexible" data-appearance="interaction-only"></div>
+  {% endif %}
+</form>

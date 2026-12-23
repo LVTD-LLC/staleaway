@@ -3,26 +3,26 @@
 
 {% block meta %}
     <title>Technology Behind Website Review Reminders | Staleaway</title>
-    <meta name="description" content="Explore the technology behind Staleaway’s free website review reminders: Django, PostgreSQL, background jobs, and the tools used to run and maintain the app." />
+    <meta name="description" content="Explore the technology behind Staleaway’s website review reminders: Django, PostgreSQL, background jobs, and the tools used to run and maintain the app." />
     <meta name="keywords" content="Staleaway, Technology Stack, Web Development" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="{{ site_url }}/uses" />
     <meta property="og:type" content="article" />
     <meta property="og:title" content="Technology Behind Website Review Reminders | Staleaway" />
     <meta property="og:url" content="{{ site_url }}/uses" />
-    <meta property="og:description" content="Explore the technology behind Staleaway’s free website review reminders: Django, PostgreSQL, background jobs, and the tools used to run and maintain the app." />
-    <meta property="og:image" content="{{ site_url }}{% static 'vendors/images/logo.png' %}" />
+    <meta property="og:description" content="Explore the technology behind Staleaway’s website review reminders: Django, PostgreSQL, background jobs, and the tools used to run and maintain the app." />
+    <meta property="og:image" content="{{ site_url }}{% static 'vendors/images/og.png' %}" />
     <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:creator" content="@rasulkireev" />
     <meta name="twitter:site" content="@rasulkireev" />
     <meta name="twitter:title" content="Technology Behind Website Review Reminders | Staleaway" />
-    <meta name="twitter:description" content="Explore the technology behind Staleaway’s free website review reminders: Django, PostgreSQL, background jobs, and the tools used to run and maintain the app." />
-    <meta name="twitter:image" content="https://osig.app/g?site=x&style=logo&font=markerfelt&title=Staleaway&subtitle=Tech we use&image_url={{ site_url }}{% static 'vendors/images/logo.png' %}" />
+    <meta name="twitter:description" content="Explore the technology behind Staleaway’s website review reminders: Django, PostgreSQL, background jobs, and the tools used to run and maintain the app." />
+    <meta name="twitter:image" content="{{ site_url }}{% static 'vendors/images/og.png' %}" />
 {% endblock meta %}
 
 {% block content %}
-    <div class="container px-4 py-8 mx-auto prose">
+    <div class="sa-blog"><div class="sa-tool-copy" style="margin-top:0">
         <h1>Tech I Use</h1>
         <p>
           I run
@@ -43,6 +43,6 @@
             <li><strong><a href="https://whitenoise.evans.io/" target="_blank" rel="noopener noreferrer">WhiteNoise</a>:</strong> For efficient serving of static files.</li>
             <li><strong><a href="https://logfire.pydantic.dev/" target="_blank" rel="noopener noreferrer">Logfire</a>:</strong> For all my logging needs.</li>
         </ul>
-        <p>If you have any questions about our technology choices or are interested in learning more, feel free to contact us at <a href="mailto:rasul@lvtd.dev">rasul@lvtd.dev</a>.</p>
-    </div>
+        <p>If you have any questions about our technology choices or are interested in learning more, feel free to contact us at <a href="mailto:rasul@staleaway.com">rasul@staleaway.com</a>.</p>
+    </div></div>
 {% endblock content %}

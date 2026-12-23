@@ -1,84 +1,210 @@
 {% extends 'base_landing.html' %}
 {% load static %}
+{% block head_extra %}{% if waitlist_turnstile_site_key and not user.is_authenticated %}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>{% endif %}{% endblock %}
 {% block content %}
-<section class="sa-opening">
-  <div class="sa-hero">
-    <p class="sa-eyebrow">A fresh pair of eyes. On repeat.</p>
-    <h1>Good websites<br>don’t go stale.</h1>
-    <p class="sa-hero-copy">You put care into your website. Keep it that way.<br class="sa-wide-only"> Staleaway emails content review reminders, a few pages at a time.</p>
-    {% if user.is_authenticated %}<a class="sa-button sa-button-large" href="{% url 'home' %}">Open your sitemaps <span aria-hidden="true">↗</span></a>{% else %}<a class="sa-button sa-button-large" href="{% url 'waitlist' %}">Join the waitlist <span aria-hidden="true">↗</span></a>{% endif %}
-    <p class="sa-quiet-link">Invite-only for now. 7-day free trial, then $5.99 a month.</p>
-    <a class="sa-quiet-link" href="#how-it-works">A simple habit for a healthier website</a>
+<section class="sa-hero">
+  <div class="sa-shell">
+    <p class="sa-eyebrow">Page review reminders for website owners</p>
+    <h1>Somewhere on your site, a page is <span class="sa-mark">out of date.</span></h1>
+    <p class="sa-hero-copy">Staleaway emails content review reminders, a few pages at a time. It reads your sitemap, you pick the schedule, and the whole site gets reread instead of forgotten.</p>
+    {% if user.is_authenticated %}
+      <a class="sa-button sa-button-large" href="{% url 'home' %}">Open your sitemaps</a>
+    {% else %}
+      {% include 'components/waitlist_form.html' with source='landing-hero' field_id='waitlist-email-hero' %}
+      <p class="sa-hero-terms">Invite-only for now. 7-day free trial, then $5.99 a month. <a class="sa-link" href="{% url 'waitlist' %}">Tell us about your site</a></p>
+    {% endif %}
   </div>
-  <div class="sa-sweep" aria-hidden="true"><svg viewBox="0 0 1440 350" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sweep" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe85a"/><stop offset=".48" stop-color="#ff992e"/><stop offset="1" stop-color="#ff4389"/></linearGradient></defs><path d="M-150 320C-80-110 210-100 342 70S575 270 825 110C480 450 240 195 120 185S40 380-150 320" fill="url(#sweep)"/><path d="m1050 90 16 45 47 5-38 29 10 47-35-29-40 25 14-45-34-32 46 1Z" fill="#ffca51"/><path d="m1260 240 10 25 27 3-22 17 6 27-21-17-23 14 8-26-20-19 27 1Z" fill="#ff7a7f"/></svg></div>
-  <div class="sa-features sa-shell">
-    <article class="sa-feature"><p class="sa-eyebrow">Connect</p><h2>Your sitemap.<br>All your pages.</h2><span class="sa-feature-icon" aria-hidden="true">▤</span><p>Add a sitemap URL. Bring your website’s pages together in one place.</p></article>
-    <article class="sa-feature"><p class="sa-eyebrow">Make a habit</p><h2>A rhythm that<br>works for you.</h2><span class="sa-feature-icon sa-icon-warm" aria-hidden="true">◷</span><p>Choose a daily, weekly, or monthly cadence. Set your own pace.</p></article>
-    <article class="sa-feature"><p class="sa-eyebrow">Stay in the loop</p><h2>A gentle nudge.<br>Right in your inbox.</h2><span class="sa-feature-icon" aria-hidden="true">✉</span><p>Get a handful of pages to check, delivered to your preferred email.</p></article>
-    <article class="sa-feature"><p class="sa-eyebrow">Keep it fresh</p><h2>Small reviews.<br>Lasting care.</h2><span class="sa-feature-icon sa-icon-warm" aria-hidden="true">✳</span><p>Follow a review link, check the page, and keep your content useful.</p></article>
+  <div class="sa-demo" role="img" aria-label="Illustration: a pricing page with an old price, an old year and a former employee's name highlighted as out of date">
+    <div class="sa-browser">
+      <div class="sa-browser-bar"><span class="sa-browser-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="sa-browser-url">example.com/pricing</span></div>
+      <div class="sa-browser-body">
+        <h3>Simple pricing for growing teams</h3>
+        <p>Plans start at <span class="sa-mark">$29 a month</span>, billed yearly. Prices last updated for <span class="sa-mark">2023</span>.</p>
+        <p>Questions before you buy? Email <span class="sa-mark">Maria, our onboarding lead</span>, and she will set up a call.</p>
+        <p>Every plan includes the <span class="sa-mark">new</span> reporting dashboard.</p>
+      </div>
+    </div>
+    <p class="sa-pin sa-pin-a" aria-hidden="true">Price went up in March.</p>
+    <p class="sa-pin sa-pin-b" aria-hidden="true">Maria left last year.</p>
   </div>
-  <div id="how-it-works" class="sa-how sa-shell">
-    <p class="sa-eyebrow">Less remembering. More reviewing.</p><h2>Set it up. Let the reminders come.</h2><p>No new workflow to learn. Just your sitemap, your schedule, and your inbox.</p>
-    <ol class="sa-steps"><li><span>01</span> Add your sitemap</li><li><span>02</span> Choose your cadence</li><li><span>03</span> Review a few pages</li></ol>
-    {% if sitemap_guide %}<p><a class="sa-quiet-link" href="{{ sitemap_guide.get_absolute_url }}">Need the URL? Find your website’s sitemap ↗</a></p>{% endif %}
-    <div class="sa-mail-preview" role="img" aria-label="Example Staleaway review email with links to an about page and a getting-started guide">
-      <div class="sa-mail-bar"><span class="sa-mail-dots" aria-hidden="true">● ● ●</span><span>Your inbox, with a little purpose</span></div>
-      <div class="sa-mail-content"><p class="sa-preview-label">STALEAWAY · EXAMPLE REVIEW EMAIL</p><h3>A little refresh goes a long way.</h3><p>Here are a couple of pages to give another look.</p><div class="sa-mail-row"><span><b>About us</b><small>example.com/about</small></span><span aria-hidden="true">↗</span></div><div class="sa-mail-row"><span><b>Getting started</b><small>example.com/getting-started</small></span><span aria-hidden="true">↗</span></div><p class="sa-mail-note">Your website. A little better, one page at a time.</p></div>
+</section>
+
+<section class="sa-section">
+  <div class="sa-shell sa-narrow sa-prose">
+    <h2>Nobody rereads their own website.</h2>
+    <p>You wrote the pricing page two years ago. The price has changed twice since. The page still shows the first one.</p>
+    <p>Pages go out of date quietly. A bio for someone who left. Opening hours from before the move. A screenshot of the old dashboard. Nothing breaks, so nothing tells you.</p>
+    <p>Your visitors find these before you do, because they read the page and you have no reason to. Staleaway gives you the reason: a few of your own pages, in your inbox, on a schedule.</p>
+  </div>
+</section>
+
+<section class="sa-section sa-section-alt" aria-labelledby="stale-heading">
+  <div class="sa-shell">
+    <div class="sa-section-head">
+      <p class="sa-eyebrow">What a review catches</p>
+      <h2 id="stale-heading">The facts that change while the page stays the same</h2>
+    </div>
+    <ul class="sa-stale-list">
+      <li><strong>Prices and plans</strong><span>The number on the page versus the number on the invoice.</span></li>
+      <li><strong>People and contact details</strong><span>Team bios, job titles, phone numbers and the inbox nobody checks.</span></li>
+      <li><strong>Screenshots and steps</strong><span>Instructions for a menu that moved two releases ago.</span></li>
+      <li><strong>Dates, hours and deadlines</strong><span>Last year's event, holiday hours in spring, an offer that ended.</span></li>
+      <li><strong>Links</strong><span>Pages you renamed, partners who closed, documents you replaced.</span></li>
+      <li><strong>Claims with a shelf life</strong><span>"New", "latest" and "the only" on a page from three years ago.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="how-it-works" class="sa-section" aria-labelledby="how-heading">
+  <div class="sa-shell">
+    <div class="sa-section-head">
+      <p class="sa-eyebrow">How it works</p>
+      <h2 id="how-heading">Set it up once. The reminders keep coming.</h2>
+    </div>
+    <ol class="sa-steps">
+      <li class="sa-step">
+        <h3>Add your sitemap</h3>
+        <p>Paste the address of your XML sitemap. Staleaway imports the pages it lists and re-reads it later to pick up new ones.</p>
+        <p class="sa-vignette">https://example.com/sitemap.xml</p>
+        <p class="sa-help" style="margin-top:12px">Not sure where it is? <a href="{% url 'sitemap_finder' %}">Find your sitemap</a>{% if sitemap_guide %} or <a href="{{ sitemap_guide.get_absolute_url }}">read the guide</a>{% endif %}.</p>
+      </li>
+      <li class="sa-step">
+        <h3>Pick a pace</h3>
+        <p>Daily, weekly or monthly. Choose how many pages come in each email, what time it arrives and who else receives it.</p>
+        <p class="sa-chips" aria-hidden="true"><span>Daily</span><span class="is-on">Weekly</span><span>Monthly</span></p>
+      </li>
+      <li class="sa-step">
+        <h3>Review what arrives</h3>
+        <p>Open a page from the email, check it, and fix what is wrong in your own CMS. Staleaway marks it reviewed and sends different pages next time.</p>
+        <p class="sa-chips" aria-hidden="true"><span class="is-on">3 pages</span><span>Mondays, 9:00</span></p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="sa-section sa-section-alt" aria-labelledby="email-heading">
+  <div class="sa-shell sa-split">
+    <div class="sa-prose">
+      <p class="sa-eyebrow">The reminder</p>
+      <h2 id="email-heading">The whole product is one short email.</h2>
+      <p>There is no dashboard to remember to check. The email is the reminder and the to-do list: each page's title, its address and a review link.</p>
+      <p>Pages are picked at random from the ones you have not reviewed yet, so the forgotten corners of your site come up alongside the homepage.</p>
+    </div>
+    <div>
+      <p class="sa-preview-label">Example review email</p>
+      <div class="sa-mail" role="img" aria-label="Example Staleaway review email listing three pages to review">
+        <div class="sa-mail-head"><strong>Time to review 3 pages</strong>Rasul from Staleaway · Monday, 9:00</div>
+        <div class="sa-mail-body">
+          <div class="sa-mail-row"><span><b>Pricing</b><small>example.com/pricing</small></span><span aria-hidden="true">Review</span></div>
+          <div class="sa-mail-row"><span><b>Meet the team</b><small>example.com/about/team</small></span><span aria-hidden="true">Review</span></div>
+          <div class="sa-mail-row"><span><b>Getting started</b><small>example.com/docs/getting-started</small></span><span aria-hidden="true">Review</span></div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
-<section class="sa-editorial sa-shell"><p class="sa-eyebrow">For the website you care about</p><h2>Fresh content doesn’t<br>happen by accident.</h2><p>Old team bios. Outdated instructions. A link that leads nowhere.<br class="sa-wide-only"> The little things add up. A regular review helps you catch them.</p>
-  <div class="sa-benefits"><article class="sa-benefit sa-benefit-tall"><span class="sa-eyebrow">Keep your attention where it matters</span><h3>You don’t need another<br>spreadsheet to forget.</h3><p>Let your sitemap do the organizing. Staleaway brings pages back to your attention so you can focus on what needs a human touch.</p><div class="sa-page-art" aria-hidden="true"><span>YOUR WEBSITE</span><i></i><i></i><i></i><strong>✓ Looking good</strong></div></article><div class="sa-benefit-stack"><article class="sa-benefit sa-benefit-dark"><span class="sa-eyebrow">Your schedule, your call</span><h3>A few pages.<br>Not your whole afternoon.</h3><p>Choose how many pages appear in each review email, when it arrives, and who receives it.</p><span class="sa-big-star" aria-hidden="true">✳</span></article><article class="sa-benefit sa-benefit-yellow"><h3>Open source. Yours to explore.</h3><p>See how Staleaway works, or run it yourself.</p><a href="https://github.com/LVTD-LLC/staleaway">Explore the source code ↗</a></article></div></div>
+
+<section class="sa-section" aria-labelledby="limits-heading">
+  <div class="sa-shell">
+    <div class="sa-section-head">
+      <p class="sa-eyebrow">What it does and does not do</p>
+      <h2 id="limits-heading">You stay the editor.</h2>
+      <p>Staleaway decides which pages you look at next. What to change on them is your call.</p>
+    </div>
+    <div class="sa-split" style="align-items:start;max-width:920px;margin:0 auto">
+      <div class="sa-card">
+        <h3 style="margin-bottom:16px">Staleaway does</h3>
+        <ul class="sa-checks">
+          <li>Import every page your sitemap lists</li>
+          <li>Email you a few unreviewed pages on your schedule</li>
+          <li>Keep track of what you have reviewed</li>
+          <li>Skip pages you mark as never needing review</li>
+          <li>Send the same reminder to teammates</li>
+        </ul>
+      </div>
+      <div class="sa-card">
+        <h3 style="margin-bottom:16px">Staleaway does not</h3>
+        <ul class="sa-checks is-plain">
+          <li>Judge or rewrite your content</li>
+          <li>Edit your website or log in to your CMS</li>
+          <li>Need a plugin, a script tag or admin access</li>
+        </ul>
+      </div>
+    </div>
+  </div>
 </section>
-{% if content_review_guide %}
-<section class="sa-editorial sa-shell">
-  <p class="sa-eyebrow">Put the reminder to work</p>
-  <h2>Know what to check<br>when you open a page.</h2>
-  <p>Check facts, links, dates and the next step for your reader. Use a practical checklist and choose a review cadence your team can keep.</p>
-  <a class="sa-button" href="{{ content_review_guide.get_absolute_url }}">Read the website content review checklist ↗</a>
+
+<section class="sa-section sa-section-alt" aria-labelledby="pricing-heading">
+  <div class="sa-shell">
+    <div class="sa-section-head">
+      <p class="sa-eyebrow">Pricing</p>
+      <h2 id="pricing-heading">One plan. $5.99 a month.</h2>
+      <p>Every account gets every feature. The first 7 days are free and need no card.</p>
+    </div>
+    {% include 'components/plan_card.html' %}
+    <div class="sa-note sa-narrow" style="max-width:560px;margin-top:44px">
+      <p><strong>Why a waitlist?</strong> Rasul, who builds Staleaway, is onboarding people one at a time and replies to every request himself. Leave your email and the invitation comes from him.</p>
+    </div>
+  </div>
 </section>
-{% endif %}
-{% if outdated_content_guide %}
-<section class="sa-editorial sa-shell">
-  <p class="sa-eyebrow">Decide where to start</p>
-  <h2>Not sure which pages<br>are out of date?</h2>
-  <p>Sort a page list by sitemap date, search for facts you know have changed and ask whoever answers visitors’ questions. Then decide whether to keep, update, redirect or remove each page.</p>
-  <a class="sa-button" href="{{ outdated_content_guide.get_absolute_url }}">Find outdated content on your website ↗</a>
+
+<section class="sa-section" aria-labelledby="faq-heading">
+  <div class="sa-shell">
+    <div class="sa-section-head"><h2 id="faq-heading">Questions people ask first</h2></div>
+    <div class="sa-faq">
+      <details><summary>Where do I find my sitemap?</summary><div><p>Most sites publish one at <code>/sitemap.xml</code>, and many list it in <code>/robots.txt</code>. The free <a href="{% url 'sitemap_finder' %}">sitemap finder</a> checks the usual places for you.</p></div></details>
+      <details><summary>How does Staleaway choose which pages to send?</summary><div><p>At random, from the pages in each sitemap that you have not reviewed yet, up to the number you set per email. You can mark pages that never need a review so they stop appearing.</p></div></details>
+      <details><summary>Does Staleaway change anything on my website?</summary><div><p>No. It reads your public sitemap and each page's title for the email. It has no access to your CMS and you install nothing.</p></div></details>
+      <details><summary>What happens when the trial ends?</summary><div><p>Review emails pause until you subscribe. Your sitemaps, pages and settings are kept, and they pick up where they left off.</p></div></details>
+      <details><summary>Can I cancel?</summary><div><p>Any time, from your billing page. You keep access until the end of the month you paid for.</p></div></details>
+      <details><summary>Is the code open?</summary><div><p>Yes. Staleaway's source is on <a href="https://github.com/LVTD-LLC/staleaway">GitHub</a>.</p></div></details>
+    </div>
+  </div>
 </section>
-{% endif %}
-{% if review_monitoring_guide %}
-<section class="sa-editorial sa-shell">
-  <p class="sa-eyebrow">Choose the right signal</p>
-  <h2>A page can stay the same.<br>The facts can still change.</h2>
-  <p>Compare human content review with website change monitoring. See when a reminder, a change alert or both can help you keep pages useful.</p>
-  <a class="sa-button" href="{{ review_monitoring_guide.get_absolute_url }}">Compare content review and change monitoring ↗</a>
+
+<section class="sa-section sa-section-alt" aria-labelledby="tools-heading">
+  <div class="sa-shell">
+    <div class="sa-section-head">
+      <p class="sa-eyebrow">Free, no account needed</p>
+      <h2 id="tools-heading">Tools for the review itself</h2>
+    </div>
+    <div class="sa-linkgrid">
+      <a class="sa-linkcard" href="{% url 'sitemap_finder' %}"><strong>Sitemap finder</strong><span>Enter a domain and see where its XML sitemap lives.</span></a>
+      <a class="sa-linkcard" href="{% url 'content_inventory' %}"><strong>Content inventory</strong><span>Build a content inventory from a public sitemap, oldest pages first, with a CSV.</span></a>
+      <a class="sa-linkcard" href="{% url 'last_updated_checker' %}"><strong>Last updated checker</strong><span>See every date a page gives for itself and whether they agree.</span></a>
+      <a class="sa-linkcard" href="{% url 'content_review_planner' %}"><strong>Review workload planner</strong><span>Try the content review workload planner to see how many sessions your list needs.</span></a>
+      <a class="sa-linkcard" href="{% url 'content_inventory_compare' %}"><strong>Inventory comparison</strong><span>Compare your intended inventory, selected sitemap and imported page URLs.</span></a>
+      <a class="sa-linkcard" href="{% url 'tools' %}"><strong>All free tools</strong><span>Everything above on one page.</span></a>
+    </div>
+    {% if content_review_guide or outdated_content_guide or review_monitoring_guide %}
+    <div class="sa-linkgrid" style="margin-top:14px">
+      {% if content_review_guide %}<a class="sa-linkcard" href="{{ content_review_guide.get_absolute_url }}"><strong>Read the website content review checklist</strong><span>What to check when you open a page: facts, links, dates and the next step.</span></a>{% endif %}
+      {% if outdated_content_guide %}<a class="sa-linkcard" href="{{ outdated_content_guide.get_absolute_url }}"><strong>Find outdated content on your website</strong><span>Where to start when you do not know which pages are stale.</span></a>{% endif %}
+      {% if review_monitoring_guide %}<a class="sa-linkcard" href="{{ review_monitoring_guide.get_absolute_url }}"><strong>Compare content review and change monitoring</strong><span>A page can stay the same while the facts change.</span></a>{% endif %}
+    </div>
+    {% endif %}
+  </div>
 </section>
-{% endif %}
-<section class="sa-editorial sa-shell">
-  <p class="sa-eyebrow">Make space for the work</p>
-  <h2>How much review time<br>does your website need?</h2>
-  <p>Estimate a whole-page batch and the sessions your review list needs. Use your own assumptions; the planner does not scan your website.</p>
-  <a class="sa-button" href="{% url 'content_review_planner' %}">Try the content review workload planner ↗</a>
-  <p>No page list yet? <a href="{% url 'content_inventory' %}">Build a content inventory from a public sitemap</a>. The free tool lists page URLs oldest sitemap date first and exports a CSV.</p>
-  <p>Need to reconcile review scope first? <a href="{% url 'content_inventory_compare' %}">Compare your intended inventory, selected sitemap and imported page URLs</a> in the browser before planning a batch.</p>
+
+<section class="sa-section" aria-labelledby="audience-heading">
+  <div class="sa-shell">
+    <div class="sa-section-head"><h2 id="audience-heading">Where a review habit fits</h2></div>
+    <div class="sa-linkgrid">
+      <a class="sa-linkcard" href="{% url 'for_wordpress' %}"><strong>WordPress editors</strong><span>Explore WordPress content review reminders that need no plugin.</span></a>
+      <a class="sa-linkcard" href="{% url 'for_documentation' %}"><strong>Documentation maintainers</strong><span>Explore documentation review reminders for the instructions people still depend on.</span></a>
+      <a class="sa-linkcard" href="{% url 'for_nonprofits' %}"><strong>Small nonprofit teams</strong><span>Explore nonprofit website content reviews for program and volunteer pages.</span></a>
+    </div>
+  </div>
 </section>
-<section class="sa-editorial sa-shell">
-  <p class="sa-eyebrow">For a small nonprofit team</p>
-  <h2>Keep your public pages<br>ready for the people who need them.</h2>
-  <p>Build a manageable review habit for program details, volunteer information and other public website content.</p>
-  <a class="sa-button" href="{% url 'for_nonprofits' %}">Explore nonprofit website content reviews ↗</a>
+
+<section class="sa-final">
+  <h2>Start with the page you have been meaning to fix.</h2>
+  <p>Ask for an invitation. Your first review email can go out the day you add a sitemap.</p>
+  {% if user.is_authenticated %}
+    <a class="sa-button sa-button-large" href="{% url 'home' %}">Open your sitemaps</a>
+  {% else %}
+    {% include 'components/waitlist_form.html' with source='landing-footer' field_id='waitlist-email-footer' %}
+    <p class="sa-hero-terms">7-day free trial, no card. Then $5.99 a month.</p>
+  {% endif %}
 </section>
-<section class="sa-editorial sa-shell">
-  <p class="sa-eyebrow">For public documentation maintainers</p>
-  <h2>Revisit the instructions<br>people still depend on.</h2>
-  <p>Keep your documentation where it is. Use routine reminders alongside version checks, release work and your own evidence record.</p>
-  <a class="sa-button" href="{% url 'for_documentation' %}">Explore documentation review reminders ↗</a>
-</section>
-<section class="sa-editorial sa-shell">
-  <p class="sa-eyebrow">For WordPress editors</p>
-  <h2>Revisit your public posts.<br>Keep editing in WordPress.</h2>
-  <p>Use a selected public sitemap for a routine email nudge. Compare that lightweight habit with in-CMS owners, review dates and notes before adding another workflow.</p>
-  <a class="sa-button" href="{% url 'for_wordpress' %}">Explore WordPress content review reminders ↗</a>
-</section>
-<section class="sa-final"><span aria-hidden="true">✳</span><h2>Give your website<br>a little ongoing love.</h2><a class="sa-button sa-button-large" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'waitlist' %}{% endif %}">Join the waitlist ↗</a></section>
 {% endblock %}

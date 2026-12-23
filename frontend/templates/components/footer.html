@@ -1,0 +1,22 @@
+{% load static %}
+<footer class="sa-footer">
+  <div class="sa-footer-inner">
+    <div>
+      <a class="sa-wordmark" href="{% url 'landing_page' %}"><img src="{% static 'vendors/images/logo.svg' %}" width="28" height="28" alt="" />Staleaway</a>
+      <p>Scheduled page review reminders for the websites you look after.</p>
+    </div>
+    <nav aria-label="Footer navigation">
+      <a href="{% url 'pricing' %}">Pricing</a>
+      <a href="{% url 'tools' %}">Free tools</a>
+      <a href="{% url 'sitemap_finder' %}">Sitemap finder</a>
+      <a href="{% url 'blog_posts' %}">Blog</a>
+      <a href="{% url 'for_wordpress' %}">For WordPress</a>
+      <a href="{% url 'for_documentation' %}">For documentation</a>
+      <a href="{% url 'for_nonprofits' %}">For nonprofits</a>
+      <a href="{% url 'uses' %}">Technology</a>
+      <a href="mailto:rasul@staleaway.com">Contact</a>
+      <a href="https://github.com/LVTD-LLC/staleaway">Source code</a>
+    </nav>
+    <small>© {% now 'Y' %} <a href="https://lvtd.dev">LVTD, LLC</a></small>
+  </div>
+</footer>

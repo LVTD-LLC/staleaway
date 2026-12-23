@@ -749,7 +749,8 @@ def notify_waitlist_signup(entry_id: int) -> str:
                     "body": f"{body}\n{admin_url}",
                     "type": "info",
                 },
-                timeout=10,
+                # The first call after Apprise has been idle can take over ten seconds.
+                timeout=30,
             )
             response.raise_for_status()
             delivered.append("apprise")
