@@ -67,7 +67,8 @@ Do not run host `pytest` directly for normal validation. The project rules expec
 - Signup is invite-only through `core/adapters.py` and `core/waitlist.py`. Do not add another way to create accounts.
 - Stripe calls go through `core/billing.py`. Webhook handling must stay idempotent; Stripe retries deliveries.
 - `Profile.state` and its transitions are lifecycle analytics, not entitlements.
-- API endpoints use Django Ninja schemas in `core/api/schemas.py` and auth in `core/api/auth.py`.
+- Browser helpers under `/api/` use Django Ninja with session auth (`core/api/views.py`). The public API is `/api/v1/` (`core/api/v1.py`) and MCP is `/mcp/` (`core/mcp.py`); both authenticate with hashed bearer tokens (`ApiToken`) and never with cookies.
+- Every service function takes the acting `Profile` and must filter by it. Add a cross-account test for any new action.
 - Log with `get_staleaway_logger(__name__)` and structured key/value context. Avoid sensitive payloads.
 
 ## Frontend Rules
@@ -84,7 +85,8 @@ Do not run host `pytest` directly for normal validation. The project rules expec
 
 - PR #8 is the approved functional baseline. Read `docs/pr8-restoration.md`.
 - Keep the sitemap → email reminder → review-link workflow simple.
-- Do not reintroduce agent APIs, agency billing, client grouping or queue redesign without a new request.
+- The REST API and MCP server (December 2026) expose exactly the actions in `core/services.py`. Add an action there, never in only one of them.
+- Do not reintroduce agency billing, client grouping or queue redesign without a new request.
 - Preserve dormant model fields and migration history; no destructive rollback.
 
 ## Security And Privacy

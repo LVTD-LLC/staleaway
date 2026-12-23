@@ -1,3 +1,11 @@
+# 2026-12-23 — REST API and MCP server
+
+- Every account action is now available to scripts and AI agents: 18 actions covering sitemaps, pages, review status, schedules, recipients, account settings, billing status and links, and feedback.
+- MCP server at `/mcp/` (Streamable HTTP) and REST API at `/api/v1/`, with an OpenAPI document at `/api/v1/openapi.json`. Both run the same code, so they cannot drift apart.
+- Tokens are created and revoked in Settings → API and MCP. They are shown once and stored only as a hash.
+- After a trial ends, product actions return a clear "subscription required" error while account and billing actions keep working.
+- Public guide at /docs/api with setup snippets, linked from the landing page, pricing card and footer. See docs/api-and-mcp.md for how it is built.
+
 # 2026-12-23 — Redesign and new media kit
 
 - New visual system across the landing page, pricing, waitlist, sign-in, account creation, password pages, dashboard, sitemap pages, settings, billing, blog, guides and free tools: warm paper background, ink headlines in self-hosted Bricolage Grotesque, one green action colour and a yellow highlighter for anything that needs a look. `DESIGN.md` records the TastefulKit references and rules.

@@ -7,6 +7,7 @@
     <li>Daily, weekly or monthly review emails</li>
     <li>Your choice of pages per email, send time and timezone</li>
     <li>Extra recipients on every reminder</li>
+    <li>API and MCP server for your AI agent</li>
     <li>Cancel any time from your billing page</li>
   </ul>
   {% if user.is_authenticated %}<a class="sa-button sa-button-large" href="{% url 'billing' %}">Open billing</a>{% else %}<a class="sa-button sa-button-large" href="{% url 'waitlist' %}">Join the waitlist</a>{% endif %}

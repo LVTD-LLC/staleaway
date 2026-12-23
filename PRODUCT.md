@@ -16,3 +16,8 @@ Accounts that existed at launch are founding accounts with permanent Pro.
 The October 2026 restoration removes later agent APIs, agency tiers and client grouping.
 Database metadata from those versions is preserved but not exposed as active product behavior.
 See docs/pr8-restoration.md for the exact baseline and compatibility exceptions.
+
+API and MCP (December 2026): every account action is available at `/api/v1/` and through the
+MCP server at `/mcp/`, authenticated with tokens created in Settings. Agents can list pages
+that need review, mark them reviewed after a real check, and manage sitemaps, schedules and
+recipients. Billing actions return Stripe links for a person to open. See docs/api-and-mcp.md.

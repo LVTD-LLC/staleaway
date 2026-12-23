@@ -1,6 +1,7 @@
-from django.urls import path
+from django.urls import include, path
 
-from core import views
+from core import mcp, views
+from core.api.v1 import urlpatterns as api_v1_urlpatterns
 from core.api.views import api
 
 urlpatterns = [
@@ -19,6 +20,13 @@ urlpatterns = [
         name="send_waitlist_invite",
     ),
     path("pricing", views.PricingView.as_view(), name="pricing"),
+    path("docs/api", views.ApiDocsView.as_view(), name="api_docs"),
+    path("settings/tokens/", views.create_api_token, name="create_api_token"),
+    path(
+        "settings/tokens/<int:token_id>/revoke/",
+        views.revoke_api_token,
+        name="revoke_api_token",
+    ),
     path("billing", views.BillingView.as_view(), name="billing"),
     path("billing/checkout/", views.billing_checkout, name="billing_checkout"),
     path("billing/portal/", views.billing_portal, name="billing_portal"),
@@ -46,6 +54,9 @@ urlpatterns = [
     path("blog", views.BlogView.as_view(), name="blog_posts"),
     path("blog/<slug:slug>", views.BlogPostView.as_view(), name="blog_post"),
     # app
+    path("api/v1/", include((api_v1_urlpatterns, "api_v1"))),
+    path("mcp", mcp.endpoint),
+    path("mcp/", mcp.endpoint, name="mcp"),
     path("api/", api.urls),
     # utils
     path("resend-confirmation/", views.resend_confirmation_email, name="resend_confirmation"),
