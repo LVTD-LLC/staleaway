@@ -51,17 +51,29 @@ HEADER_AT_REQUEST = timedelta(minutes=10)
 SHARED_DATE_MIN_PAGES = 10
 SHARED_DATE_RATIO = 0.9
 DISAGREE_DAYS = 7
+# Earlier dates are placeholders such as 1970-01-01, not edits.
+EARLIEST_DAY = date(1995, 1, 1)
 HEADER_SOURCE = "Last-Modified response header"
 PAGE_ACCEPT = "text/html, application/xhtml+xml, */*;q=0.1"
 REDIRECT_STATUSES = {301, 302, 303, 307, 308}
 
 # Tag patterns stop at the next angle bracket, which keeps them linear.
-SCRIPT_OPEN_RE = re.compile(r"<script\b([^<>]*)>", re.IGNORECASE)
+COMMENT_OR_SCRIPT_RE = re.compile(r"<!--|<script\b([^<>]*)>", re.IGNORECASE)
 SCRIPT_CLOSE_RE = re.compile(r"</script", re.IGNORECASE)
 STYLE_OPEN_RE = re.compile(r"<style\b[^<>]*>", re.IGNORECASE)
 STYLE_CLOSE_RE = re.compile(r"</style", re.IGNORECASE)
 DATE_TAG_RE = re.compile(r"<(meta|time)\b([^<>]*)>", re.IGNORECASE)
 ANY_TAG_RE = re.compile(r"<[^<>]*>")
+INLINE_TAG_RE = re.compile(
+    r"</?(?:a|abbr|b|bdi|cite|code|em|font|i|mark|small|span|strong|time|u|wbr)(?:\s[^<>]*)?>", re.IGNORECASE
+)
+# Python refuses to read very long digit runs, and no real entity has one.
+LONG_ENTITY_RE = re.compile(r"&#[xX]?[0-9a-fA-F]{9,};?")
+# The page names its own charset, and some Python codecs are slow or raise. Allow web charsets only.
+CHARSET_RE = re.compile(
+    r"^(?:utf-?8|us-ascii|iso-8859-\d{1,2}|windows-(?:125\d|874)|koi8-[ru]|shift_jis|euc-(?:jp|kr)|gb2312|gbk|gb18030|big5)$",
+    re.IGNORECASE,
+)
 ATTRIBUTE_RE = re.compile(r"""([a-zA-Z][a-zA-Z:_-]{0,40})\s?=\s?(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))""")
 TYPE_RE = re.compile(r"^[A-Za-z]{1,40}$")
 
@@ -78,10 +90,11 @@ MONTH_PATTERN = (
 MONTH_FIRST_RE = re.compile(rf"^({MONTH_PATTERN}) (\d{{1,2}})(?:st|nd|rd|th)?,? (\d{{4}})", re.IGNORECASE)
 DAY_FIRST_RE = re.compile(rf"^(\d{{1,2}})(?:st|nd|rd|th)? ({MONTH_PATTERN}),? (\d{{4}})", re.IGNORECASE)
 VISIBLE_RE = re.compile(
-    rf"\b(?:updated|modified|edited|changed)(?: on)? ?:? ?"
+    rf"(?:^|[·|•–—] ?)(?:(?:this|the) )?(?:(?:web ?)?(?:page|article|post|content|guide|document) )?(?:was |is )?"
+    rf"(?:last )?(?:updated|modified|edited)(?: on)? ?:? ?"
     rf"(\d{{4}}-\d{{2}}-\d{{2}}|{MONTH_PATTERN} \d{{1,2}}(?:st|nd|rd|th)?,? \d{{4}}"
     rf"|\d{{1,2}}(?:st|nd|rd|th)? {MONTH_PATTERN},? \d{{4}})",
-    re.IGNORECASE,
+    re.IGNORECASE | re.MULTILINE,
 )
 
 META_UPDATED = {
@@ -213,40 +226,40 @@ def _drop_blocks(text: str, open_re, close_re) -> str:
     return "".join(kept)
 
 
-def _drop_comments(text: str) -> str:
-    kept, position = [], 0
-    while (start := text.find("<!--", position)) != -1:
-        kept.append(text[position:start])
-        end = text.find("-->", start + 4)
-        if end == -1:
-            return "".join(kept)
-        position = end + 3
-    kept.append(text[position:])
-    return "".join(kept)
-
-
 def _attributes(raw: str) -> dict[str, str]:
     found: dict[str, str] = {}
     for name, double, single, bare in ATTRIBUTE_RE.findall(" ".join(raw[:MAX_TAG_LENGTH].split())):
-        found.setdefault(name.lower(), html.unescape(double or single or bare).strip())
+        found.setdefault(name.lower(), _unescape(double or single or bare).strip())
     return found
 
 
-def _json_ld_blocks(text: str) -> list:
-    blocks, position = [], 0
-    while (opening := SCRIPT_OPEN_RE.search(text, position)) and len(blocks) < MAX_JSON_LD_BLOCKS:
+def _unescape(value: str) -> str:
+    return html.unescape(LONG_ENTITY_RE.sub(" ", value))
+
+
+def _split_scripts(text: str) -> tuple[list, str]:
+    """Return (parsed JSON-LD blocks, markup without scripts and comments) in one pass."""
+    blocks, kept, position = [], [], 0
+    while opening := COMMENT_OR_SCRIPT_RE.search(text, position):
+        kept.append(text[position : opening.start()])
+        if opening[0] == "<!--":
+            end = text.find("-->", opening.end())
+            if end == -1:
+                return blocks, "".join(kept)
+            position = end + 3
+            continue
         closing = SCRIPT_CLOSE_RE.search(text, opening.end())
         if not closing:
-            break
+            return blocks, "".join(kept)
         position = closing.end()
         raw = text[opening.end() : closing.start()]
-        if "ld+json" not in opening[1].lower() or len(raw) > MAX_JSON_LD_LENGTH:
-            continue
-        try:
-            blocks.append(json.loads(raw, strict=False))
-        except (ValueError, RecursionError):
-            continue
-    return blocks
+        if "ld+json" in opening[1].lower() and len(raw) <= MAX_JSON_LD_LENGTH and len(blocks) < MAX_JSON_LD_BLOCKS:
+            try:
+                blocks.append(json.loads(raw, strict=False))
+            except (ValueError, RecursionError):
+                continue
+    kept.append(text[position:])
+    return blocks, "".join(kept)
 
 
 def _json_ld_nodes(blocks: list) -> list[dict]:
@@ -274,9 +287,26 @@ def _json_ld_type(node: dict) -> str:
     return kind if isinstance(kind, str) and TYPE_RE.match(kind) else ""
 
 
-def page_signals(text: str) -> list[DateSignal]:
+def _is_this_page(node: dict, page_url: str) -> bool:
+    """True when structured data names the checked page as its address."""
+    if not page_url:
+        return False
+    main = node.get("mainEntityOfPage")
+    names = [node.get("url"), node.get("@id"), main, main.get("@id") if isinstance(main, dict) else None]
+    return any(isinstance(name, str) and _page_key(name) == _page_key(page_url) for name in names)
+
+
+def _own_rows(rows: list[tuple[str, bool, DateSignal]]) -> list[DateSignal]:
+    """Drop same-type items with different dates unless they name this page; they are usually a list."""
+    days: dict[str, set] = {}
+    for kind, _, row in rows:
+        days.setdefault(kind, set()).add(row.day)
+    return [row for kind, is_page, row in rows if is_page or len(days[kind]) == 1]
+
+
+def page_signals(text: str, page_url: str = "") -> list[DateSignal]:
     """Dates stated in the page's own markup, most direct first."""
-    text = _drop_comments(text)
+    blocks, text = _split_scripts(text)
     updated: list[DateSignal] = []
     published: list[DateSignal] = []
 
@@ -286,17 +316,23 @@ def page_signals(text: str) -> list[DateSignal]:
         day = parse_date(value)
         if day is None:
             return
-        rows.append(DateSignal(source=source, kind=kind, stated=" ".join(value.split())[:60], day=day))
+        stated = " ".join(value.split())[:60].encode("utf-8", "replace").decode()
+        rows.append(DateSignal(source=source, kind=kind, stated=stated, day=day))
 
-    for node in _json_ld_nodes(_json_ld_blocks(text)):
+    nodes: dict[str, list] = {"dateModified": [], "datePublished": []}
+    for node in _json_ld_nodes(blocks):
         kind = _json_ld_type(node)
         if kind in {"Comment", "Review", "WebSite"}:
             continue
         suffix = f" ({kind})" if kind else ""
-        add(updated, "updated", f"Structured data dateModified{suffix}", node.get("dateModified"))
-        add(published, "published", f"Structured data datePublished{suffix}", node.get("datePublished"))
+        for name, collected in nodes.items():
+            rows: list[DateSignal] = []
+            add(rows, "updated" if name == "dateModified" else "published", f"Structured data {name}{suffix}", node.get(name))
+            collected.extend((kind, _is_this_page(node, page_url), row) for row in rows)
+    updated.extend(_own_rows(nodes["dateModified"]))
+    published.extend(_own_rows(nodes["datePublished"]))
 
-    text = _drop_blocks(_drop_blocks(text, SCRIPT_OPEN_RE, SCRIPT_CLOSE_RE), STYLE_OPEN_RE, STYLE_CLOSE_RE)
+    text = _drop_blocks(text, STYLE_OPEN_RE, STYLE_CLOSE_RE)
     microdata: dict[str, list[DateSignal]] = {"datemodified": [], "datepublished": []}
     for match in islice(DATE_TAG_RE.finditer(text), MAX_DATE_TAGS):
         tag, raw = match.groups()
@@ -314,9 +350,11 @@ def page_signals(text: str) -> list[DateSignal]:
             label = "dateModified" if kind == "updated" else "datePublished"
             add(microdata[prop], kind, f"Microdata {label}", value)
 
-    visible = html.unescape(ANY_TAG_RE.sub(" ", text))
+    # Keep block boundaries, so "Updated" must open a line rather than sit inside a sentence.
+    visible = _unescape(ANY_TAG_RE.sub("\x00", INLINE_TAG_RE.sub(" ", text)))
+    lines = "\n".join(" ".join(line.split()) for line in visible.split("\x00"))
     phrases: list[DateSignal] = []
-    for match in VISIBLE_RE.finditer(" ".join(visible.split())):
+    for match in VISIBLE_RE.finditer(lines):
         add(phrases, "updated", "Visible text on the page", match[1])
 
     # Several different dates of one kind usually mean a list of other pages or comments.
@@ -340,20 +378,25 @@ def _limit(rows: list[DateSignal]) -> list[DateSignal]:
     return kept
 
 
-def _decode(body: bytes, headers: dict[str, str]) -> str:
+def _decode(body: bytes, headers: dict[str, str]) -> tuple[str | None, bool]:
+    """Return (text, truncated); text is None when the body cannot be read."""
+    truncated = len(body) >= PAGE_MAX_BYTES
     encoding = headers.get("Content-Encoding", "").strip().lower()
     if encoding in {"gzip", "x-gzip"}:
+        unpacker = zlib.decompressobj(31)
         try:
-            body = zlib.decompressobj(31).decompress(body, PAGE_MAX_BYTES)
+            body = unpacker.decompress(body, PAGE_MAX_BYTES)
         except zlib.error:
-            return ""
+            return None, truncated
+        truncated = truncated or bool(unpacker.unconsumed_tail)
     elif encoding not in {"", "identity"}:
-        return ""
-    match = re.search(r"charset=\"?([\w-]{1,40})", headers.get("Content-Type", ""), re.IGNORECASE)
+        return None, truncated
+    match = re.search(r"charset=[\"']?([\w-]{1,40})", headers.get("Content-Type", ""), re.IGNORECASE)
+    charset = match[1] if match and CHARSET_RE.match(match[1]) else "utf-8"
     try:
-        return body.decode(match[1] if match else "utf-8", errors="replace")
-    except LookupError:
-        return body.decode("utf-8", errors="replace")
+        return body.decode(charset, errors="replace"), truncated
+    except (LookupError, UnicodeError):
+        return body.decode("utf-8", errors="replace"), truncated
 
 
 def _bare_host(host: str) -> str:
@@ -373,7 +416,7 @@ def _redirect_target(url: str, location: str) -> tuple[str, str] | None:
     try:
         parts = urlsplit(urljoin(url, location))
         host = (parts.hostname or "").rstrip(".").lower()
-        if parts.scheme not in {"http", "https"} or parts.port or parts.username or parts.password:
+        if parts.scheme not in {"http", "https"} or parts.port not in {None, 443} or parts.username or parts.password:
             return None
         if _bare_host(host) != _bare_host(urlsplit(url).hostname or "") or len(location) > MAX_INPUT_LENGTH:
             return None
@@ -404,6 +447,7 @@ def check_page_dates(
     visited: set[str] = set()
     headers: dict[str, str] = {}
     body = b""
+    status = 0
     while True:
         visited.add(result.url)
         try:
@@ -412,6 +456,7 @@ def check_page_dates(
                 accept=PAGE_ACCEPT,
             )
         except Exception:  # noqa: BLE001 - every network failure is reported the same way
+            headers, status = {}, 0
             result.page_outcome, result.page_detail = "error", "no complete response"
             break
         if status in REDIRECT_STATUSES:
@@ -438,14 +483,19 @@ def check_page_dates(
 
     found: list[DateSignal] = []
     if result.page_outcome == "read":
-        result.page_truncated = len(body) >= PAGE_MAX_BYTES
-        found = page_signals(_decode(body, headers))
+        text, result.page_truncated = _decode(body, headers)
+        try:
+            found = page_signals(text, result.url) if text is not None else []
+        except Exception:  # noqa: BLE001 - odd markup must not break the tool
+            text = None
+        if text is None:
+            result.page_outcome, result.page_detail = "error", "the response could not be decoded"
     updated = [item for item in found if item.kind == "updated"]
     published = [item for item in found if item.kind == "published"]
     stated = _sitemap_signal(result, addresses[result.host], fetcher, clock, deadline)
     if stated:
         updated.append(stated)
-    if result.page_outcome in {"read", "not_html"}:
+    if headers.get("Last-Modified") and status == 200:
         header = _header_signal(headers.get("Last-Modified", ""), now)
         if header:
             updated.append(header)
@@ -454,6 +504,8 @@ def check_page_dates(
         # Allow one day for sites ahead of UTC.
         if item.day and item.day > result.today + timedelta(days=1):
             item.caution = "This date is in the future, so it is not used."
+        elif item.day and item.day < EARLIEST_DAY:
+            item.caution = "This looks like a placeholder, not a real date."
     return result
 
 

@@ -1,3 +1,4 @@
+import gzip
 import re
 import time
 from datetime import date, datetime, timedelta, timezone
@@ -158,6 +159,66 @@ def test_hostile_markup_stays_fast(text):
     assert time.monotonic() - started < 3
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "<p>The law changed on 6 April 2024.</p>",
+        "<p>Our privacy policy was updated on May 1, 2023.</p>",
+        "<p>Rates were last updated on May 1, 2023 by the bank.</p>",
+    ],
+)
+def test_dates_inside_sentences_are_not_page_dates(text):
+    assert page_signals(text) == []
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "<p>This page was last modified on <time>Oct 21, 2026</time> by contributors</p>",
+        "<p>By Ann · Published May 1, 2026 · Updated October 21, 2026</p>",
+        "<li> This page was last edited on 21 October 2026, at 00:32</li>",
+    ],
+)
+def test_visible_update_lines_are_read(text):
+    assert [item.day for item in page_signals(text)] == [date(2026, 10, 21)]
+
+
+def test_structured_data_lists_count_only_when_they_name_the_page():
+    cards = "".join(
+        f'<script type="application/ld+json">{{"@type":"BlogPosting","url":"https://example.com/{day}",'
+        f'"dateModified":"2026-01-0{day}"}}</script>'
+        for day in range(1, 5)
+    )
+    assert page_signals(cards, "https://example.com/") == []
+    assert [item.day for item in page_signals(cards, "https://www.example.com/3/")] == [date(2026, 1, 3)]
+
+
+def test_odd_encodings_and_entities_do_not_break_or_stall():
+    body = '<meta name="last-modified" content="2026-01-01">'
+    for charset in ("punycode", "idna", "undefined", "unicode_escape", "nonsense"):
+        started = time.monotonic()
+        result = run("example.com", {("example.com", "/"): page(body + "ba" * 400_000, Content_Type=f"text/html; charset={charset}")})
+        assert result.best.day == date(2026, 1, 1) and time.monotonic() - started < 3
+    long_entity = run("example.com", {("example.com", "/"): page(body + "<p>&#" + "9" * 5000 + ";</p>")})
+    assert long_entity.best.day == date(2026, 1, 1)
+    brotli = run("example.com", {("example.com", "/"): page(body, Content_Encoding="br")})
+    assert brotli.page_outcome == "error" and page_dates_outcome(brotli) == "incomplete"
+    packed = run("example.com", {("example.com", "/"): page(gzip.compress(body.encode()), Content_Encoding="gzip")})
+    assert packed.best.day == date(2026, 1, 1) and not packed.page_truncated
+    bomb = run("example.com", {("example.com", "/"): page(gzip.compress(b" " * 5_000_000), Content_Encoding="gzip")})
+    assert bomb.page_truncated
+
+
+def test_placeholder_dates_are_doubtful():
+    result = run("example.com", {("example.com", "/"): page(Last_Modified="Thu, 01 Jan 1970 00:00:00 GMT")})
+    assert result.best is None and "placeholder" in result.signals[0].caution
+
+
+def test_comment_opener_inside_json_ld_keeps_the_date():
+    text = '<script type="application/ld+json">{"@type":"Article","articleBody":"<!-- x","dateModified":"2026-01-01"}</script>'
+    assert [item.day for item in page_signals(text)] == [date(2026, 1, 1)]
+
+
 def test_sitemap_date_shared_by_most_pages_is_doubtful():
     rows = [(f"https://example.com/p{number}", "2026-12-20") for number in range(19)]
     files = {("example.com", "/sitemap.xml"): (200, "", urlset(*rows, ("https://example.com/other", "2026-01-01")))}
@@ -258,6 +319,7 @@ def test_post_escapes_site_values_and_keeps_the_address_private(client, settings
     settings.POSTHOG_API_KEY = "synthetic-project-key"
     settings.SITE_URL = "http://testserver"
     body = """<meta property="article:modified_time" content="2026-01-01&lt;img src=x&gt;">"""
+    body += '<script type="application/ld+json">{"dateModified":"2026-01-01\\ud800"}</script>'
     pages = {("example.com", "/secret-path"): page(body)}
     monkeypatch.setattr("core.views.check_page_dates", lambda raw: run(raw, pages))
     before = (Page.objects.count(), Sitemap.objects.count())
