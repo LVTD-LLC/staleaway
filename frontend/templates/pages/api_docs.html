@@ -15,15 +15,15 @@
   </header>
 
   <section class="sa-tool-card">
-    <h2>1. Create a token</h2>
-    <p>Sign in, open <a href="{% url 'settings' %}#api">Settings → API and MCP</a> and create a token. It starts with <code>sa_</code>, is shown once, and has full access to your account. Revoke it there at any time.</p>
-  </section>
-
-  <section class="sa-tool-card">
-    <h2>2. Connect an agent over MCP</h2>
-    <p>The server speaks MCP's Streamable HTTP transport at:</p>
+    <h2>Connect an agent over MCP</h2>
+    <p>Add this URL as an MCP server in your AI app:</p>
     <p><code>{{ mcp_url }}</code></p>
-    <p>Send your token as a bearer token. In a client that takes a JSON configuration:</p>
+    <p>The app opens a Staleaway page where you sign in and choose <strong>Allow access</strong>. That is the whole setup: there is no token to copy. You can disconnect an app at any time in <a href="{% url 'settings' %}#api">Settings → API and MCP</a>.</p>
+    <p>With Claude Code:</p>
+<pre class="sa-code">claude mcp add --transport http staleaway {{ mcp_url }}</pre>
+    <p class="sa-tool-note">Sign-in uses OAuth 2.1 with PKCE and dynamic client registration, as the MCP specification describes. The server is stateless and answers each request with JSON; it does not open an event stream, so a GET request returns 405.</p>
+    <h3>Apps without OAuth support</h3>
+    <p>Create a personal token in <a href="{% url 'settings' %}#api">Settings → API and MCP</a> and send it as a bearer token. Tokens start with <code>sa_</code>, are shown once and do not expire until you revoke them.</p>
 <pre class="sa-code">{
   "mcpServers": {
     "staleaway": {
@@ -33,15 +33,11 @@
     }
   }
 }</pre>
-    <p>With Claude Code:</p>
-<pre class="sa-code">claude mcp add --transport http staleaway {{ mcp_url }} \
-  --header "Authorization: Bearer sa_your_token"</pre>
-    <p class="sa-tool-note">The server is stateless and answers each request with JSON. It does not open an event stream, so a GET request returns 405.</p>
   </section>
 
   <section class="sa-tool-card">
-    <h2>3. Or call the REST API</h2>
-    <p>Base URL: <code>{{ api_base }}</code>. Send and receive JSON.</p>
+    <h2>Or call the REST API</h2>
+    <p>Base URL: <code>{{ api_base }}</code>. Send and receive JSON, with a personal token from Settings.</p>
 <pre class="sa-code">curl {{ api_base }}/sitemaps \
   -H "Authorization: Bearer sa_your_token"
 

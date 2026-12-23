@@ -14,7 +14,11 @@ from core.choices import (
     SitemapImportStatus,
     WaitlistStatus,
 )
-from core.model_utils import generate_invite_token, generate_random_key
+from core.model_utils import (
+    generate_invite_token,
+    generate_oauth_client_id,
+    generate_random_key,
+)
 from staleaway.utils import get_staleaway_logger
 
 logger = get_staleaway_logger(__name__)
@@ -35,6 +39,8 @@ class Profile(BaseModel):
         blank=True,
         help_text="End of the free trial that starts when an invitation is accepted",
     )
+    trial_ending_notice_sent_at = models.DateTimeField(null=True, blank=True)
+    trial_ended_notice_sent_at = models.DateTimeField(null=True, blank=True)
     subscription_status = models.CharField(
         max_length=32,
         blank=True,
@@ -387,6 +393,11 @@ class ApiToken(BaseModel):
     prefix = models.CharField(max_length=12, help_text="First characters, shown to identify it")
     last_used_at = models.DateTimeField(null=True, blank=True)
     revoked_at = models.DateTimeField(null=True, blank=True)
+    # Set for short-lived access tokens issued through OAuth; personal tokens do not expire.
+    expires_at = models.DateTimeField(null=True, blank=True)
+    oauth_grant = models.ForeignKey(
+        "OAuthGrant", null=True, blank=True, on_delete=models.CASCADE, related_name="access_tokens"
+    )
 
     class Meta:
         ordering = ["-created_at"]
@@ -395,7 +406,7 @@ class ApiToken(BaseModel):
         return f"{self.name} ({self.prefix}...)"
 
     @classmethod
-    def issue(cls, profile, name: str):
+    def issue(cls, profile, name: str, *, expires_at=None, oauth_grant=None):
         """Create a token and return (record, plaintext). The plaintext is never stored."""
         from core.model_utils import generate_api_token, hash_api_token
 
@@ -405,6 +416,8 @@ class ApiToken(BaseModel):
             name=name.strip()[:80] or "API token",
             token_hash=hash_api_token(plaintext),
             prefix=plaintext[:10],
+            expires_at=expires_at,
+            oauth_grant=oauth_grant,
         )
         return record, plaintext
 
@@ -422,7 +435,59 @@ class ApiToken(BaseModel):
         if not record or not record.profile.user.is_active:
             return None
         now = timezone.now()
+        if record.expires_at and record.expires_at <= now:
+            return None
         # One write a minute is enough to show whether a token is in use.
         if not record.last_used_at or (now - record.last_used_at).total_seconds() > 60:
             cls.objects.filter(pk=record.pk).update(last_used_at=now)
         return record
+
+
+class OAuthClient(BaseModel):
+    """An application registered through OAuth dynamic client registration (public client)."""
+
+    client_id = models.CharField(max_length=64, unique=True, default=generate_oauth_client_id)
+    name = models.CharField(max_length=120)
+    redirect_uris = models.JSONField(default=list)
+
+    def __str__(self):
+        return f"{self.name} ({self.client_id})"
+
+
+class OAuthGrant(BaseModel):
+    """One person's approval of one application. Holds the current refresh token hash."""
+
+    client = models.ForeignKey(OAuthClient, on_delete=models.CASCADE, related_name="grants")
+    profile = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name="oauth_grants")
+    refresh_token_hash = models.CharField(max_length=64, unique=True)
+    # Kept for one rotation so a replayed refresh token is recognised and the grant revoked.
+    previous_refresh_token_hash = models.CharField(max_length=64, blank=True, default="")
+    resource = models.CharField(max_length=255, blank=True, default="")
+    expires_at = models.DateTimeField()
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.client.name} for {self.profile}"
+
+    def revoke(self):
+        now = timezone.now()
+        self.revoked_at = now
+        self.save(update_fields=["revoked_at", "updated_at"])
+        self.access_tokens.filter(revoked_at__isnull=True).update(revoked_at=now)
+
+
+class OAuthCode(BaseModel):
+    """Single-use authorization code bound to a client, redirect URI and PKCE challenge."""
+
+    code_hash = models.CharField(max_length=64, unique=True)
+    client = models.ForeignKey(OAuthClient, on_delete=models.CASCADE, related_name="codes")
+    profile = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name="oauth_codes")
+    redirect_uri = models.CharField(max_length=500)
+    code_challenge = models.CharField(max_length=128)
+    resource = models.CharField(max_length=255, blank=True, default="")
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, blank=True)
+    grant = models.ForeignKey(OAuthGrant, null=True, blank=True, on_delete=models.SET_NULL)

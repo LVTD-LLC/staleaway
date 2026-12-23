@@ -1,7 +1,7 @@
 import json
 import xml.etree.ElementTree as ET
 import zoneinfo
-from datetime import time
+from datetime import time, timedelta
 from urllib.parse import urlparse
 from uuid import UUID
 
@@ -485,6 +485,7 @@ def send_page_email_to_profile(profile_id: int) -> str:
         "sitemaps_with_pages": sitemaps_with_pages,
         "total_sitemaps": len(sitemaps_with_pages),
         "total_pages": total_pages_collected,
+        "site_url": settings.SITE_URL.rstrip("/"),
     }
 
     html_content = render_to_string("emails/page_review.html", context)
@@ -758,3 +759,104 @@ def notify_waitlist_signup(entry_id: int) -> str:
             logger.error("Waitlist Apprise notification failed", error_type=type(exc).__name__)
 
     return f"Waitlist notification delivered via: {', '.join(delivered) or 'nothing'}"
+
+
+TRIAL_ENDING_WINDOW = timedelta(hours=48)
+TRIAL_ENDED_WINDOW = timedelta(days=3)
+
+
+def _trial_notice(profile, ended: bool) -> tuple[str, str]:
+    from core.models import Page
+
+    name = profile.user.first_name.strip()
+    greeting = f"Hi {name}," if name else "Hi,"
+    billing_url = settings.SITE_URL.rstrip("/") + "/billing"
+    price = settings.PRO_PRICE_DISPLAY
+    tracked = Page.objects.filter(profile=profile, needs_review=True).count()
+    reviewed = Page.objects.filter(profile=profile, needs_review=True, reviewed=True).count()
+    if tracked:
+        progress = (
+            f"So far Staleaway is tracking {tracked} page{'s' if tracked != 1 else ''} for you "
+            f"and you have reviewed {reviewed}.\n\n"
+        )
+    else:
+        progress = (
+            "You have not added a sitemap yet. If setup got in the way, reply and tell me "
+            "where. I read every reply.\n\n"
+        )
+    if ended:
+        subject = "Your Staleaway trial has ended"
+        body = (
+            f"{greeting}\n\n"
+            "Your free trial ended, so review emails are paused. Nothing was deleted: your "
+            "sitemaps, pages and settings are saved.\n\n"
+            f"{progress}"
+            f"To pick up where you left off, subscribe for ${price} a month:\n{billing_url}\n\n"
+            "If Staleaway was not useful, I would like to know why. Reply to this email.\n\n"
+            "Rasul\n"
+        )
+    else:
+        when = profile.trial_ends_at.strftime("%A, %B %-d")
+        subject = "Your Staleaway trial ends in 2 days"
+        body = (
+            f"{greeting}\n\n"
+            f"Your free trial ends on {when}. After that, review emails pause until you "
+            "subscribe. Your sitemaps and settings stay saved either way.\n\n"
+            f"{progress}"
+            f"Staleaway is ${price} a month and you can cancel any time:\n{billing_url}\n\n"
+            "Questions, or something not working? Reply to this email. It comes straight to me.\n\n"
+            "Rasul\n"
+        )
+    return subject, body
+
+
+def send_trial_notices() -> str:
+    """Email people once shortly before their trial ends and once after it has ended."""
+    from django.core.mail import EmailMessage
+
+    from core.models import Profile
+
+    now = timezone.now()
+    unpaid = Profile.objects.filter(is_grandfathered=False, user__is_active=True).exclude(
+        subscription_status__in=Profile.PAID_STATUSES
+    )
+    batches = [
+        (
+            False,
+            "trial_ending_notice_sent_at",
+            unpaid.filter(trial_ends_at__gt=now, trial_ends_at__lte=now + TRIAL_ENDING_WINDOW),
+        ),
+        (
+            True,
+            "trial_ended_notice_sent_at",
+            unpaid.filter(trial_ends_at__lte=now, trial_ends_at__gt=now - TRIAL_ENDED_WINDOW),
+        ),
+    ]
+    sent = {False: 0, True: 0}
+    for ended, field, queryset in batches:
+        for profile in queryset.filter(**{f"{field}__isnull": True}).select_related("user"):
+            # Claim the row first so overlapping workers cannot both send.
+            claimed = Profile.objects.filter(pk=profile.pk, **{f"{field}__isnull": True}).update(
+                **{field: now}
+            )
+            if not claimed or not profile.user.email:
+                continue
+            subject, body = _trial_notice(profile, ended)
+            message = EmailMessage(
+                subject=subject,
+                body=body,
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                to=[profile.user.email],
+                reply_to=[settings.WAITLIST_NOTIFY_EMAIL],
+            )
+            try:
+                delivered = message.send() == 1
+            except Exception as exc:
+                delivered = False
+                logger.error("Trial notice failed", error_type=type(exc).__name__)
+            if delivered:
+                sent[ended] += 1
+            else:
+                # Release the claim so the next run retries.
+                Profile.objects.filter(pk=profile.pk).update(**{field: None})
+    return f"Trial notices sent: {sent[False]} ending, {sent[True]} ended"

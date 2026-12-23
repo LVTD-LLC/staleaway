@@ -143,7 +143,11 @@ def endpoint(request):
         response = JsonResponse(
             _error(None, INVALID_REQUEST, "Send a valid API token as a Bearer token."), status=401
         )
-        response["WWW-Authenticate"] = 'Bearer realm="Staleaway MCP"'
+        # Points OAuth-capable clients at the metadata they need to start sign-in.
+        metadata = settings.SITE_URL.rstrip("/") + "/.well-known/oauth-protected-resource"
+        response["WWW-Authenticate"] = (
+            f'Bearer realm="Staleaway MCP", resource_metadata="{metadata}"'
+        )
         return response
     if len(request.body) > MAX_BODY_BYTES:
         return JsonResponse(_error(None, INVALID_REQUEST, "Message too large."), status=413)

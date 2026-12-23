@@ -1,6 +1,6 @@
 from django.urls import include, path
 
-from core import mcp, views
+from core import mcp, oauth, views
 from core.api.v1 import urlpatterns as api_v1_urlpatterns
 from core.api.views import api
 
@@ -55,6 +55,20 @@ urlpatterns = [
     path("blog/<slug:slug>", views.BlogPostView.as_view(), name="blog_post"),
     # app
     path("api/v1/", include((api_v1_urlpatterns, "api_v1"))),
+    path(".well-known/oauth-protected-resource", oauth.protected_resource_metadata),
+    path(".well-known/oauth-protected-resource/mcp", oauth.protected_resource_metadata),
+    path(".well-known/oauth-protected-resource/mcp/", oauth.protected_resource_metadata),
+    path(".well-known/oauth-authorization-server", oauth.authorization_server_metadata),
+    path(".well-known/oauth-authorization-server/mcp", oauth.authorization_server_metadata),
+    path("oauth/register", oauth.register, name="oauth_register"),
+    path("oauth/authorize", oauth.authorize, name="oauth_authorize"),
+    path("oauth/token", oauth.token, name="oauth_token"),
+    path("oauth/revoke", oauth.revoke, name="oauth_revoke"),
+    path(
+        "settings/apps/<int:grant_id>/disconnect/",
+        views.disconnect_oauth_app,
+        name="disconnect_oauth_app",
+    ),
     path("mcp", mcp.endpoint),
     path("mcp/", mcp.endpoint, name="mcp"),
     path("api/", api.urls),

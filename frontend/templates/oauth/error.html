@@ -1,0 +1,9 @@
+{% extends 'base_landing.html' %}
+{% block meta %}<title>Connection problem - Staleaway</title><meta name="robots" content="noindex" />{% endblock meta %}
+{% block content %}
+<div class="sa-auth">
+  <h1>This app could not be connected</h1>
+  <p>{{ message }}</p>
+  <p class="sa-help">Nothing was shared. Start the connection again from the app, or email <a href="mailto:rasul@staleaway.com">rasul@staleaway.com</a> if it keeps happening.</p>
+</div>
+{% endblock %}

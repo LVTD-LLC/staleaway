@@ -132,6 +132,26 @@
         <p class="sa-help" style="margin-top:10px">MCP server URL: <code>{{ mcp_url }}</code></p>
       </div>
       {% endif %}
+      <h3 style="font-size:18px;margin:6px 0 8px">Connected apps</h3>
+      {% if oauth_grants %}
+      <div class="sa-table-wrap" style="margin-bottom:22px">
+        <table class="sa-table">
+          <thead><tr><th scope="col">App</th><th scope="col">Connected</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody>
+            {% for grant in oauth_grants %}
+            <tr>
+              <td>{{ grant.client.name }}</td>
+              <td class="sa-muted">{{ grant.created_at|date:"M j, Y" }}</td>
+              <td style="text-align:right"><form method="post" action="{% url 'disconnect_oauth_app' grant.pk %}">{% csrf_token %}<button type="submit" class="sa-button-secondary sa-button-small sa-button-danger">Disconnect</button></form></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="sa-help" style="margin-bottom:22px">No apps connected. Add <code>{{ mcp_url }}</code> as an MCP server in your AI app and it will ask you to sign in and approve.</p>
+      {% endif %}
+      <h3 style="font-size:18px;margin:6px 0 8px">Personal tokens</h3>
       <form method="post" action="{% url 'create_api_token' %}" class="sa-field" style="margin-bottom:16px">
         {% csrf_token %}
         <label for="api-token-name">New token name</label>
