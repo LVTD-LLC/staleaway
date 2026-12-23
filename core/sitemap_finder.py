@@ -176,9 +176,27 @@ def _abort_connection(conn, held: dict | None = None) -> None:
             pass
 
 
+DEFAULT_ACCEPT = "text/plain, application/xml, text/xml;q=0.9, */*;q=0.1"
+RETURNED_HEADERS = ("Location", "Last-Modified", "Content-Type", "Content-Encoding")
+
+
 def fetch(
     host: str, address: str, path: str, max_bytes: int, deadline: float, clock=time.monotonic
 ) -> tuple[int, str, bytes]:
+    """GET one path from a pinned public address; return (status, location, body)."""
+    status, headers, body = fetch_with_headers(host, address, path, max_bytes, deadline, clock=clock)
+    return status, headers["Location"], body
+
+
+def fetch_with_headers(
+    host: str,
+    address: str,
+    path: str,
+    max_bytes: int,
+    deadline: float,
+    clock=time.monotonic,
+    accept: str = DEFAULT_ACCEPT,
+) -> tuple[int, dict[str, str], bytes]:
     """GET one path from a pinned public address; never follow redirects.
 
     A watchdog shuts the socket down at the monotonic ``deadline`` and body reads
@@ -211,7 +229,7 @@ def fetch(
             headers={
                 "Host": host,
                 "User-Agent": USER_AGENT,
-                "Accept": "text/plain, application/xml, text/xml;q=0.9, */*;q=0.1",
+                "Accept": accept,
                 "Accept-Encoding": "identity",
             },
             preload_content=False,
@@ -231,7 +249,8 @@ def fetch(
             if clock() >= deadline or (declared_length.isdigit() and size < int(declared_length)):
                 # A body cut off by the deadline or watchdog is not a definite answer.
                 raise TimeoutError("response ended before it was complete")
-        return response.status, response.headers.get("Location", ""), b"".join(chunks)
+        headers = {name: str(response.headers.get(name) or "") for name in RETURNED_HEADERS}
+        return response.status, headers, b"".join(chunks)
     finally:
         watchdog.cancel()
         if response is not None:

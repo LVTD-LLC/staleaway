@@ -1,3 +1,10 @@
+# 2026-12-23 — Free website last updated checker
+
+- New tool at /tools/last-updated-checker: enter a public page address to see every date the site gives for it (structured data, meta tags, visible English "Updated" text, sitemap `lastmod` and the `Last-Modified` header), with the most direct usable date first.
+- It marks dates as doubtful when at least 90% of a sitemap's dated pages share one day, when the server header was written within ten minutes of the check, or when the date is in the future, and says so when the site's dates disagree by more than a week.
+- It shares the sitemap finder's public-address checks, rate limits, single lookup slot, kill switch and Sentry scrubbing. The address is not saved, logged or sent to analytics; only a fixed outcome class is measured.
+- Linked from /tools, the sitemap finder and the content inventory tool; their updated dates and sitemap `lastmod` move to 2026-12-23.
+
 # 2026-12-22 — Guide: can you trust sitemap lastmod dates?
 
 - New guide at /blog/sitemap-lastmod: what `lastmod` means, valid date formats, an original check of 342 public website sitemaps, a five-minute test for your own sitemap (one spreadsheet formula or one command), why the dates go wrong on common platforms, and how Google and Bing say they use them.

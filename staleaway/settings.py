@@ -472,7 +472,7 @@ if ENVIRONMENT == "prod":
     LOGGING["loggers"]["staleaway"]["handlers"].append("json_console")
 
 # Public tool requests whose input (a third-party domain) must not reach Sentry.
-SENTRY_PRIVATE_PATHS = ("/tools/sitemap-finder", "/tools/content-inventory")
+SENTRY_PRIVATE_PATHS = ("/tools/sitemap-finder", "/tools/content-inventory", "/tools/last-updated-checker")
 
 
 def _sentry_is_private(event) -> bool:

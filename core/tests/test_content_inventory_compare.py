@@ -64,7 +64,7 @@ def test_inventory_discovery_and_precise_sitemap_dates(client):
     }
     assert sum(url.endswith(path) for url in entries) == 1
     for suffix in [path, "/tools", "/"]:
-        expected = {path: "2026-12-20", "/tools": "2026-12-13"}.get(suffix, "2026-12-21")
+        expected = {path: "2026-12-20", "/tools": "2026-12-23"}.get(suffix, "2026-12-21")
         assert next(value for url, value in entries.items() if url.endswith(suffix)) == expected
     assert next(value for url, value in entries.items() if url.endswith("/tools/content-review-planner")) == "2026-11-05"
 

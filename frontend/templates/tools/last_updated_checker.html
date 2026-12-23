@@ -1,0 +1,116 @@
+{% extends 'base_landing.html' %}
+{% load static %}
+{% block meta %}
+<title>Website Last Updated Checker: When Was a Page Updated? | Staleaway</title>
+<meta name="description" content="Free checker: enter a web page address to see when it was last updated. Compares structured data, meta tags, visible text, sitemap and server dates side by side." />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="{{ site_url }}{% url 'last_updated_checker' %}" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Website Last Updated Checker: When Was a Page Updated? | Staleaway" />
+<meta property="og:description" content="See every date a web page gives for its last update, and which ones to doubt." />
+<meta property="og:url" content="{{ site_url }}{% url 'last_updated_checker' %}" />
+<meta property="og:image" content="{{ site_url }}{% static 'vendors/images/logo.png' %}" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Website Last Updated Checker: When Was a Page Updated? | Staleaway" />
+<meta name="twitter:description" content="See every date a web page gives for its last update, and which ones to doubt." />
+<meta name="twitter:image" content="{{ site_url }}{% static 'vendors/images/logo.png' %}" />
+{% endblock %}
+{% block content %}
+<div class="sa-tool-page sa-shell">
+  <nav class="sa-tool-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'landing_page' %}">Home</a> / <a href="{% url 'tools' %}">Free tools</a> / <span aria-current="page">Last updated checker</span></nav>
+  <header class="sa-tool-heading"><p class="sa-eyebrow">Free page date tool</p><h1>Website last updated checker</h1>
+    <p>Enter a page address to see when it was last updated. The checker reads the dates the page and its site publish: structured data, meta tags, visible “Last updated” text, the sitemap and the server's <code>Last-Modified</code> header. It shows them side by side and marks the ones that look like a rebuild or a fresh page load instead of an edit.</p>
+    <p class="sa-tool-note">Updated <time datetime="2026-12-23">December 23, 2026</time> · Free, no account needed · All Staleaway features are free.</p>
+  </header>
+  <section class="sa-planner" aria-labelledby="dates-heading">
+    <h2 id="dates-heading">Check a page</h2>
+    <form method="post" action="{% url 'last_updated_checker' %}">
+      {% csrf_token %}
+      <div class="sa-planner-field">
+        <label for="dates-page">Page address</label>
+        <input type="text" id="dates-page" name="page" value="{{ submitted|default:'' }}" placeholder="https://example.com/about" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="2100" required aria-describedby="dates-page-hint{% if dates_error %} dates-page-error{% endif %}" />
+        <p id="dates-page-hint" class="sa-tool-note">One public HTTPS page. A home page address only tells you about the home page. The address is not saved.</p>
+        {% if dates_error %}<p id="dates-page-error" class="sa-tool-field-error" role="alert">{{ dates_error }}</p>{% endif %}
+      </div>
+      <div class="sa-tool-actions"><button type="submit" class="sa-button">Check last updated date</button></div>
+    </form>
+    {% if dates_result %}
+    <section class="sa-planner-result" aria-labelledby="dates-result-heading">
+      <h3 id="dates-result-heading" tabindex="-1">{% if dates_result.best %}Last updated {{ dates_result.best.day|date:"F j, Y" }}, according to the site{% elif dates_result.page_outcome == 'missing' %}This page was not found{% elif dates_result.page_outcome == 'redirect' %}This address leads somewhere else{% elif dates_result.page_outcome == 'error' %}The page could not be read{% else %}No reliable update date found{% endif %}</h3>
+      <p class="sa-tool-note break-all">Checked: {{ dates_result.url }}{% if dates_result.redirected_from %} (redirected from {{ dates_result.redirected_from }}){% endif %}</p>
+      {% if dates_result.best %}
+      <p class="sa-tool-notice">{% if dates_result.days_ago == 0 %}That is today{% else %}That is {{ dates_result.days_ago }} day{{ dates_result.days_ago|pluralize }} ago{% endif %}. Source: {{ dates_result.best.source }}.{% if dates_result.disagreeing %} The site's other dates differ by more than a week, so compare them below before you rely on this one.{% endif %}{% if dates_result.header_only %} Only the server header gives a date here. Caches and site updates can reset it, so treat it as a weak clue.{% endif %}</p>
+      {% elif dates_result.page_outcome == 'missing' %}
+      <p class="sa-tool-notice">The server answered 404 or 410 for this address. Check the spelling, or look for an older copy in the Internet Archive below.</p>
+      {% elif dates_result.page_outcome == 'redirect' %}
+      <p class="sa-tool-notice">The page redirects{% if dates_result.page_detail %} to <code class="break-all">{{ dates_result.page_detail }}</code>{% endif %}. The checker does not follow redirects to another domain, redirect loops or more than three redirects. Enter the destination address to check it.</p>
+      {% elif dates_result.page_outcome == 'error' %}
+      <p class="sa-tool-notice">The page did not give a usable answer ({{ dates_result.page_detail }}). The site may block automated requests, so this says nothing about how old the page is.</p>
+      {% else %}
+      <p class="sa-tool-notice">The site publishes no date we would rely on for this page. That does not mean the page is old or new.{% if dates_result.published %} It does say when the page was first published: {{ dates_result.published.day|date:"F j, Y" }}.{% endif %}</p>
+      {% endif %}
+      {% if dates_result.signals %}
+      <div class="overflow-x-auto mt-4">
+        <table class="sa-doc-table">
+          <caption class="sa-tool-note text-left">Dates found, most direct first.</caption>
+          <thead><tr><th scope="col">Source</th><th scope="col">What it says</th><th scope="col">Date as written</th></tr></thead>
+          <tbody>
+            {% for signal in dates_result.signals %}<tr><td>{{ signal.source }}</td><td>{% if signal.kind == 'updated' %}Updated{% else %}Published{% endif %} {{ signal.day|date:"F j, Y" }}{% if signal.caution %}<br><strong>Doubtful:</strong> {{ signal.caution }}{% endif %}</td><td><code class="break-all">{{ signal.stated }}</code></td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+      {% if dates_result.page_outcome == 'error' and dates_result.best %}<p class="sa-tool-note">The page itself could not be read ({{ dates_result.page_detail }}), so the date comes from the sitemap or the server header.</p>{% endif %}
+      {% if dates_result.page_outcome == 'not_html' %}<p class="sa-tool-note">This address returns a file instead of a web page, so only the sitemap and the server header were checked.</p>{% endif %}
+      {% if dates_result.page_truncated %}<p class="sa-tool-note">Only part of the page was read, because it is larger than 1 MB or was cut short. A date near the end may be missing.</p>{% endif %}
+      {% if dates_result.sitemap_outcome == 'listed_undated' %}<p class="sa-tool-note">The sitemap lists this page without a usable date.</p>
+      {% elif dates_result.sitemap_outcome == 'not_listed' %}<p class="sa-tool-note">The sitemap at <code class="break-all">{{ dates_result.sitemap_url }}</code> does not list this page.</p>
+      {% elif dates_result.sitemap_outcome == 'not_listed_partial' %}<p class="sa-tool-note">This page was not in the part of the sitemap we read. The checker stops at 2,000 pages, 10 child sitemaps or the time limit.</p>
+      {% elif dates_result.sitemap_outcome == 'unreadable' %}<p class="sa-tool-note">No readable sitemap was found at <code class="break-all">{{ dates_result.sitemap_url }}</code>. The <a href="{% url 'sitemap_finder' %}">sitemap finder</a> can look in more places.</p>{% endif %}
+      <p>Need to see what changed? <a href="{{ dates_result.archive_url }}" rel="nofollow noopener noreferrer" target="_blank">Look for saved copies in the Internet Archive</a> and compare two of them.</p>
+      <div class="sa-tool-example mt-6">
+        <h4 class="font-bold">Is this your website?</h4>
+        <p>A date tells you when a page changed, not whether it is still right. Staleaway emails you a few pages from your sitemap on a daily, weekly or monthly schedule so you can check them. Every feature is free.</p>
+        <a class="sa-button" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'account_signup' %}{% endif %}">Set up free review reminders ↗</a>
+      </div>
+    </section>
+    {% endif %}
+  </section>
+  <div class="sa-tool-copy">
+    <h2 id="how-to-tell">How to tell when a web page was last updated</h2>
+    <p>No single place records it. A website can publish a date in up to five places, or none, and each one is written by the site itself. The checker shows them in this order, starting with the ones that describe the page most directly.</p>
+    <ol>
+      <li><strong>Structured data.</strong> Many articles carry a <code>dateModified</code> value for search engines. The checker reads JSON-LD first and microdata after the meta tags, and skips items that name another page. Google <a href="https://developers.google.com/search/docs/appearance/publication-dates">recommends giving a visible date and structured data</a> so it can estimate when a page was published or updated.</li>
+      <li><strong>Meta tags.</strong> Blogs and news sites often add <code>article:modified_time</code>, one of the <a href="https://ogp.me/#type_article">Open Graph article properties</a>.</li>
+      <li><strong>Visible text.</strong> A line such as “Last updated: March 3, 2026” is what readers see. The checker looks for English labels like this at the start of a line or in a byline, with a month name or a date like 2026-03-03. It skips 03/04/2026 because that can mean March or April.</li>
+      <li><strong>The sitemap.</strong> A sitemap can give each page a <code>lastmod</code> date, which the <a href="https://www.sitemaps.org/protocol.html#lastmoddef">Sitemaps protocol</a> defines as the date the page was last modified.</li>
+      <li><strong>The server header.</strong> The <code>Last-Modified</code> response header says <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Last-Modified">when the server believes the file last changed</a>. Many sites build pages on request, so the header is missing or shows the current time.</li>
+    </ol>
+    <h2 id="doubtful">Why a date can be wrong</h2>
+    <ul>
+      <li><strong>A rebuild touched every page.</strong> If at least 90% of a sitemap's dated pages share one day, the checker marks that date as doubtful.{% if lastmod_guide %} In <a href="{{ lastmod_guide.get_absolute_url }}">our check of 342 public sitemaps</a>, 15% of the sites with enough dates to judge did this.{% endif %}</li>
+      <li><strong>The page was built when you asked for it.</strong> A server header from the last ten minutes describes the visit, so the checker does not use it.</li>
+      <li><strong>The edit was tiny.</strong> Fixing a typo can move the date as much as rewriting the page.</li>
+      <li><strong>The date was changed by hand.</strong> A site can show a new date without changing the content. Saved copies in the <a href="https://web.archive.org/">Internet Archive</a> are the only independent check here.</li>
+    </ul>
+    <h2 id="by-hand">How to check it yourself</h2>
+    <ol>
+      <li>Look near the title and at the bottom of the page for “Updated” or “Last reviewed”.</li>
+      <li>View the page source and search for <code>dateModified</code> and <code>modified_time</code>.</li>
+      <li>Open the site's sitemap and search for the page address. The <a href="{% url 'sitemap_finder' %}">sitemap finder</a> locates the file.</li>
+      <li>In your browser's developer tools, open the Network tab, reload the page and select the first request to see its <code>Last-Modified</code> header.</li>
+    </ol>
+    <p>You may have seen advice to type <code>document.lastModified</code> into the address bar or console. It reads the same header, and <a href="https://html.spec.whatwg.org/multipage/dom.html#dom-document-lastmodified">returns the current time when there is none</a>, so a date of “just now” usually means the site gave no date.</p>
+    <h2 id="whole-site">Check a whole website</h2>
+    <p>This tool looks at one page. To see the stated dates for every page in a sitemap, oldest first, use the free <a href="{% url 'content_inventory' %}">content inventory tool</a>.{% if outdated_content_guide %} An old page can be right and a new one wrong, so <a href="{{ outdated_content_guide.get_absolute_url }}">how to find outdated content on your website</a> covers what to search for beyond dates.{% endif %}{% if content_review_guide %} When you open a page to review it, the <a href="{{ content_review_guide.get_absolute_url }}">website content review checklist</a> lists what to check.{% endif %}</p>
+    <h2 id="limits">Limits and privacy</h2>
+    <p>The checker reads public HTTPS pages only. It refuses IP addresses, ports, login details and domains that resolve to private networks. It follows up to three redirects on the same domain, reads up to 1 MB of the page and does not run JavaScript, so a date added by a script will not appear. It reads the first uncompressed sitemap that <code>robots.txt</code> lists on the same domain, or <code>/sitemap.xml</code>. Lookups are rate limited and share limits with the <a href="{% url 'sitemap_finder' %}">sitemap finder</a>.</p>
+    <p>The address and its dates are used for this response only. Staleaway does not save them, add them to the page address or send them to analytics or error reporting. Anonymous analytics records only whether a lookup found a date, found none, was incomplete or could not start. The website you check will see requests from Staleaway's server identifying itself as <code>StaleawaySitemapFinder</code>. The Internet Archive receives the address only if you open its link.</p>
+  </div>
+</div>
+{% if public_analytics and dates_outcome %}{{ dates_outcome|json_script:"public-tool-outcome" }}{% endif %}
+{% endblock %}
+{% block schema %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Website Last Updated Checker","description":"Check when a public web page was last updated by comparing its structured data, meta tags, visible text, sitemap and server header dates.","url":"{{ site_url|escapejs }}{% url 'last_updated_checker' %}","applicationCategory":"UtilitiesApplication","operatingSystem":"Any web browser","isAccessibleForFree":true,"dateModified":"2026-12-23","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Staleaway","url":"{{ site_url|escapejs }}/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"{{ site_url|escapejs }}/"},{"@type":"ListItem","position":2,"name":"Free tools","item":"{{ site_url|escapejs }}{% url 'tools' %}"},{"@type":"ListItem","position":3,"name":"Last updated checker","item":"{{ site_url|escapejs }}{% url 'last_updated_checker' %}"}]}</script>
+{% endblock %}

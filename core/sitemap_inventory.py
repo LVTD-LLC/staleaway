@@ -216,10 +216,13 @@ def _same_host_path(url: str, host: str) -> str:
     return path
 
 
-def build_inventory(raw_input: str, *, resolver=None, fetcher=None, clock=time.monotonic, today=None) -> InventoryResult:
+def build_inventory(
+    raw_input: str, *, resolver=None, fetcher=None, clock=time.monotonic, today=None, deadline=None, stop_when=None
+) -> InventoryResult:
     fetcher = fetcher or fetch
     sitemap_url, host, path = normalize_sitemap_url(raw_input)
-    deadline = clock() + TOTAL_BUDGET_SECONDS
+    if deadline is None:
+        deadline = clock() + TOTAL_BUDGET_SECONDS
     if resolver is None:
 
         def resolver(name):
@@ -302,7 +305,8 @@ def build_inventory(raw_input: str, *, resolver=None, fetcher=None, clock=time.m
                 add_pages(child, child_items)
                 if child_truncated:
                     result.entries_truncated = True
-            if result.entries_truncated:
+            found = stop_when is not None and any(stop_when(item.url) for item in result.entries[-child.page_count :])
+            if result.entries_truncated or (found and child.page_count):
                 result.children_not_opened += len(children[:MAX_CHILDREN]) - (position + 1)
                 break
     return result

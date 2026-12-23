@@ -103,6 +103,10 @@ const TOOL_OUTCOMES = {
     tool: "sitemap_finder",
     outcomes: ["found", "not_found", "incomplete", "input_error", "unavailable"],
   },
+  "/tools/last-updated-checker": {
+    tool: "last_updated_checker",
+    outcomes: ["found", "not_found", "incomplete", "input_error", "unavailable"],
+  },
   "/tools/content-inventory": {
     tool: "content_inventory",
     outcomes: ["found", "partial", "not_found", "incomplete", "input_error", "unavailable"],
