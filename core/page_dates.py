@@ -89,9 +89,12 @@ MONTH_PATTERN = (
 )
 MONTH_FIRST_RE = re.compile(rf"^({MONTH_PATTERN}) (\d{{1,2}})(?:st|nd|rd|th)?,? (\d{{4}})", re.IGNORECASE)
 DAY_FIRST_RE = re.compile(rf"^(\d{{1,2}})(?:st|nd|rd|th)? ({MONTH_PATTERN}),? (\d{{4}})", re.IGNORECASE)
+# The phrase must open a line, follow a separator or end a byline, never sit inside a sentence.
+LABEL_PATTERN = r"(?:last )?(?:updated|modified|edited)(?: on)? ?:?"
+VISIBLE_LABEL_RE = re.compile(rf"^(?:(?:page|article|post|content) )?{LABEL_PATTERN}$", re.IGNORECASE)
 VISIBLE_RE = re.compile(
-    rf"(?:^|[·|•–—] ?)(?:(?:this|the) )?(?:(?:web ?)?(?:page|article|post|content|guide|document) )?(?:was |is )?"
-    rf"(?:last )?(?:updated|modified|edited)(?: on)? ?:? ?"
+    rf"(?:^|[·|•(] ?|^(?:by|published|posted|written)\b[^\n]{{0,120}}?[.,–—] ?)(?:(?:this|the) )?(?:(?:web ?)?(?:page|article|post|content|guide|document) )?(?:was |is )?"
+    rf"{LABEL_PATTERN} ?"
     rf"(\d{{4}}-\d{{2}}-\d{{2}}|{MONTH_PATTERN} \d{{1,2}}(?:st|nd|rd|th)?,? \d{{4}}"
     rf"|\d{{1,2}}(?:st|nd|rd|th)? {MONTH_PATTERN},? \d{{4}})",
     re.IGNORECASE | re.MULTILINE,
@@ -287,21 +290,37 @@ def _json_ld_type(node: dict) -> str:
     return kind if isinstance(kind, str) and TYPE_RE.match(kind) else ""
 
 
-def _is_this_page(node: dict, page_url: str) -> bool:
-    """True when structured data names the checked page as its address."""
-    if not page_url:
-        return False
+def _names_page(node: dict, page_url: str) -> bool | None:
+    """True when the item names the checked page, False when it names another, None when silent."""
     main = node.get("mainEntityOfPage")
-    names = [node.get("url"), node.get("@id"), main, main.get("@id") if isinstance(main, dict) else None]
-    return any(isinstance(name, str) and _page_key(name) == _page_key(page_url) for name in names)
+    main = main.get("@id") if isinstance(main, dict) else main
+    stated = [name for name in (node.get("url"), main) if isinstance(name, str) and name.strip()]
+    if not page_url:
+        return None
+    # Compare without the query, which tracking parameters often change.
+    wanted = _page_key(page_url)[:2]
+    if any(_joined_key(page_url, name) == wanted for name in stated):
+        return True
+    if stated:
+        return False
+    identifier = node.get("@id")
+    return True if isinstance(identifier, str) and _joined_key(page_url, identifier) == wanted else None
 
 
-def _own_rows(rows: list[tuple[str, bool, DateSignal]]) -> list[DateSignal]:
-    """Drop same-type items with different dates unless they name this page; they are usually a list."""
+def _joined_key(page_url: str, name: str) -> tuple[str, str]:
+    try:
+        return _page_key(urljoin(page_url, name.strip()))[:2]
+    except ValueError:
+        return "", name
+
+
+def _own_rows(rows: list[tuple[str, bool | None, DateSignal]]) -> list[DateSignal]:
+    """Keep items about this page; unnamed items of one type with different dates are usually a list."""
     days: dict[str, set] = {}
-    for kind, _, row in rows:
-        days.setdefault(kind, set()).add(row.day)
-    return [row for kind, is_page, row in rows if is_page or len(days[kind]) == 1]
+    for kind, names_page, row in rows:
+        if names_page is None and row.day >= EARLIEST_DAY:
+            days.setdefault(kind, set()).add(row.day)
+    return [row for kind, names, row in rows if names or (names is None and len(days.get(kind, ())) <= 1)]
 
 
 def page_signals(text: str, page_url: str = "") -> list[DateSignal]:
@@ -328,7 +347,7 @@ def page_signals(text: str, page_url: str = "") -> list[DateSignal]:
         for name, collected in nodes.items():
             rows: list[DateSignal] = []
             add(rows, "updated" if name == "dateModified" else "published", f"Structured data {name}{suffix}", node.get(name))
-            collected.extend((kind, _is_this_page(node, page_url), row) for row in rows)
+            collected.extend((kind, _names_page(node, page_url), row) for row in rows)
     updated.extend(_own_rows(nodes["dateModified"]))
     published.extend(_own_rows(nodes["datePublished"]))
 
@@ -352,7 +371,9 @@ def page_signals(text: str, page_url: str = "") -> list[DateSignal]:
 
     # Keep block boundaries, so "Updated" must open a line rather than sit inside a sentence.
     visible = _unescape(ANY_TAG_RE.sub("\x00", INLINE_TAG_RE.sub(" ", text)))
-    lines = "\n".join(" ".join(line.split()) for line in visible.split("\x00"))
+    rows = [row for line in visible.split("\x00") if (row := " ".join(line.split()))]
+    # A label and its date often sit in neighbouring cells or on either side of a line break.
+    lines = "".join(row + (" " if VISIBLE_LABEL_RE.match(row) else "\n") for row in rows)
     phrases: list[DateSignal] = []
     for match in VISIBLE_RE.finditer(lines):
         add(phrases, "updated", "Visible text on the page", match[1])
@@ -388,7 +409,7 @@ def _decode(body: bytes, headers: dict[str, str]) -> tuple[str | None, bool]:
             body = unpacker.decompress(body, PAGE_MAX_BYTES)
         except zlib.error:
             return None, truncated
-        truncated = truncated or bool(unpacker.unconsumed_tail)
+        truncated = truncated or not unpacker.eof
     elif encoding not in {"", "identity"}:
         return None, truncated
     match = re.search(r"charset=[\"']?([\w-]{1,40})", headers.get("Content-Type", ""), re.IGNORECASE)
@@ -416,7 +437,9 @@ def _redirect_target(url: str, location: str) -> tuple[str, str] | None:
     try:
         parts = urlsplit(urljoin(url, location))
         host = (parts.hostname or "").rstrip(".").lower()
-        if parts.scheme not in {"http", "https"} or parts.port not in {None, 443} or parts.username or parts.password:
+        if parts.port not in {None, 443 if parts.scheme == "https" else 80}:
+            return None
+        if parts.scheme not in {"http", "https"} or parts.username or parts.password:
             return None
         if _bare_host(host) != _bare_host(urlsplit(url).hostname or "") or len(location) > MAX_INPUT_LENGTH:
             return None

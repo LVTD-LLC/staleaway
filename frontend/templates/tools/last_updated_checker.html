@@ -62,7 +62,7 @@
       {% endif %}
       {% if dates_result.page_outcome == 'error' and dates_result.best %}<p class="sa-tool-note">The page itself could not be read ({{ dates_result.page_detail }}), so the date comes from the sitemap or the server header.</p>{% endif %}
       {% if dates_result.page_outcome == 'not_html' %}<p class="sa-tool-note">This address returns a file instead of a web page, so only the sitemap and the server header were checked.</p>{% endif %}
-      {% if dates_result.page_truncated %}<p class="sa-tool-note">The page is larger than 1 MB. Only the first part was read, so a date near the end may be missing.</p>{% endif %}
+      {% if dates_result.page_truncated %}<p class="sa-tool-note">Only part of the page was read, because it is larger than 1 MB or was cut short. A date near the end may be missing.</p>{% endif %}
       {% if dates_result.sitemap_outcome == 'listed_undated' %}<p class="sa-tool-note">The sitemap lists this page without a usable date.</p>
       {% elif dates_result.sitemap_outcome == 'not_listed' %}<p class="sa-tool-note">The sitemap at <code class="break-all">{{ dates_result.sitemap_url }}</code> does not list this page.</p>
       {% elif dates_result.sitemap_outcome == 'not_listed_partial' %}<p class="sa-tool-note">This page was not in the part of the sitemap we read. The checker stops at 2,000 pages, 10 child sitemaps or the time limit.</p>
@@ -80,9 +80,9 @@
     <h2 id="how-to-tell">How to tell when a web page was last updated</h2>
     <p>No single place records it. A website can publish a date in up to five places, or none, and each one is written by the site itself. The checker shows them in this order, starting with the ones that describe the page most directly.</p>
     <ol>
-      <li><strong>Structured data.</strong> Many articles carry a <code>dateModified</code> value for search engines. The checker reads JSON-LD first and microdata after the meta tags, and skips lists of other articles. Google <a href="https://developers.google.com/search/docs/appearance/publication-dates">recommends giving a visible date and structured data</a> so it can estimate when a page was published or updated.</li>
+      <li><strong>Structured data.</strong> Many articles carry a <code>dateModified</code> value for search engines. The checker reads JSON-LD first and microdata after the meta tags, and skips items that name another page. Google <a href="https://developers.google.com/search/docs/appearance/publication-dates">recommends giving a visible date and structured data</a> so it can estimate when a page was published or updated.</li>
       <li><strong>Meta tags.</strong> Blogs and news sites often add <code>article:modified_time</code>, one of the <a href="https://ogp.me/#type_article">Open Graph article properties</a>.</li>
-      <li><strong>Visible text.</strong> A line such as “Last updated: March 3, 2026” is what readers see. The checker looks for an English line that starts this way, with a month name or a date like 2026-03-03. It skips 03/04/2026 because that can mean March or April.</li>
+      <li><strong>Visible text.</strong> A line such as “Last updated: March 3, 2026” is what readers see. The checker looks for English labels like this at the start of a line or in a byline, with a month name or a date like 2026-03-03. It skips 03/04/2026 because that can mean March or April.</li>
       <li><strong>The sitemap.</strong> A sitemap can give each page a <code>lastmod</code> date, which the <a href="https://www.sitemaps.org/protocol.html#lastmoddef">Sitemaps protocol</a> defines as the date the page was last modified.</li>
       <li><strong>The server header.</strong> The <code>Last-Modified</code> response header says <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Last-Modified">when the server believes the file last changed</a>. Many sites build pages on request, so the header is missing or shows the current time.</li>
     </ol>

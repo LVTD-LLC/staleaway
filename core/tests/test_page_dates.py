@@ -165,6 +165,8 @@ def test_hostile_markup_stays_fast(text):
         "<p>The law changed on 6 April 2024.</p>",
         "<p>Our privacy policy was updated on May 1, 2023.</p>",
         "<p>Rates were last updated on May 1, 2023 by the bank.</p>",
+        "<p>The wage rules – updated 6 April 2024 – apply to all staff.</p>",
+        "<p>See our privacy policy, last updated May 1, 2023.</p>",
     ],
 )
 def test_dates_inside_sentences_are_not_page_dates(text):
@@ -177,6 +179,12 @@ def test_dates_inside_sentences_are_not_page_dates(text):
         "<p>This page was last modified on <time>Oct 21, 2026</time> by contributors</p>",
         "<p>By Ann · Published May 1, 2026 · Updated October 21, 2026</p>",
         "<li> This page was last edited on 21 October 2026, at 00:32</li>",
+        "<dl><dt>Last updated</dt> <dd>21 October 2026</dd></dl>",
+        "<tr><th>Last modified</th><td>2026-10-21</td></tr>",
+        "<p>Last updated:<br>21 October 2026</p>",
+        "<p>Opening hours (Updated 21 October 2026)</p>",
+        "<p>By Jane Doe. Last updated: 21 October 2026</p>",
+        "<p>Published 1 Jan 2024, last updated 21 October 2026</p>",
     ],
 )
 def test_visible_update_lines_are_read(text):
@@ -190,7 +198,9 @@ def test_structured_data_lists_count_only_when_they_name_the_page():
         for day in range(1, 5)
     )
     assert page_signals(cards, "https://example.com/") == []
-    assert [item.day for item in page_signals(cards, "https://www.example.com/3/")] == [date(2026, 1, 3)]
+    assert [item.day for item in page_signals(cards, "https://www.example.com/3/?utm_source=x")] == [date(2026, 1, 3)]
+    unnamed = '<script type="application/ld+json">[{"@type":"Article","dateModified":"2026-01-02"},{"@type":"Article","dateModified":"0001-01-01"}]</script>'
+    assert date(2026, 1, 2) in [item.day for item in page_signals(unnamed, "https://example.com/")]
 
 
 def test_odd_encodings_and_entities_do_not_break_or_stall():
