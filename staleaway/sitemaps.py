@@ -22,6 +22,8 @@ class StaticViewSitemap(sitemaps.Sitemap):
         """
         return [
             "landing_page",
+            "pricing",
+            "waitlist",
             "uses",
             "blog_posts",
             "tools",
@@ -36,8 +38,8 @@ class StaticViewSitemap(sitemaps.Sitemap):
         ]
 
     def lastmod(self, item):
-        if item == "landing_page":
-            return date(2026, 12, 21)
+        if item in {"landing_page", "pricing", "waitlist"}:
+            return date(2026, 12, 23)
         if item == "for_wordpress":
             return date(2026, 12, 22)
         if item == "for_documentation":

@@ -139,7 +139,7 @@ function installPublicSignupClicks(win = window, doc = document) {
   if (!context || listeningDocuments.has(doc)) return false;
   const signupPath = context.config.signup_path;
   // The destination is server-owned, never an arbitrary data attribute or URL.
-  if (signupPath !== "/accounts/signup/") return false;
+  if (signupPath !== "/waitlist") return false;
   doc.addEventListener("click", event => {
     if (!event.isTrusted || event.defaultPrevented || event.button !== 0) return;
     try {

@@ -11,15 +11,19 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.core.cache import cache
-from django.shortcuts import redirect
+from django.http import HttpResponse, HttpResponseBadRequest
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
-from django.views.generic import DetailView, ListView, TemplateView, UpdateView
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
+from django.views.generic import DetailView, FormView, ListView, TemplateView, UpdateView
 from django_q.tasks import async_task
 
+from core import billing, waitlist
 from core.blog_publishing import is_repository_post
-from core.choices import BlogPostStatus
-from core.forms import ProfileUpdateForm, SitemapForm, SitemapSettingsForm
-from core.models import BlogPost, Feedback, Page, Profile, Sitemap
+from core.choices import BlogPostStatus, WaitlistStatus
+from core.forms import ProfileUpdateForm, SitemapForm, SitemapSettingsForm, WaitlistForm
+from core.models import BlogPost, Feedback, Page, Profile, Sitemap, WaitlistEntry
 from core.page_dates import check_page_dates, page_dates_outcome
 from core.sitemap_finder import FinderInputError, FinderResult, find_sitemaps
 from core.sitemap_inventory import build_inventory, inventory_outcome
@@ -367,7 +371,19 @@ class ContentInventoryCompareView(TemplateView):
         return context
 
 
-class HomeView(LoginRequiredMixin, SuccessMessageMixin, TemplateView):
+class AccessRequiredMixin(LoginRequiredMixin):
+    """Signed-in accounts need a trial, a subscription or founding status to use the app."""
+
+    login_url = "account_login"
+
+    def dispatch(self, request, *args, **kwargs):
+        user = request.user
+        if user.is_authenticated and not (user.is_superuser or user.profile.has_access):
+            return redirect("billing")
+        return super().dispatch(request, *args, **kwargs)
+
+
+class HomeView(AccessRequiredMixin, SuccessMessageMixin, TemplateView):
     login_url = "account_login"
     template_name = "pages/home.html"
     success_message = "Sitemap saved. Import runs in the background; open its entry to check which pages appeared."
@@ -400,7 +416,7 @@ class HomeView(LoginRequiredMixin, SuccessMessageMixin, TemplateView):
             return self.render_to_response(context)
 
 
-class SitemapDetailView(LoginRequiredMixin, DetailView):
+class SitemapDetailView(AccessRequiredMixin, DetailView):
     login_url = "account_login"
     model = Sitemap
     template_name = "pages/sitemap_detail.html"
@@ -416,9 +432,158 @@ class SitemapDetailView(LoginRequiredMixin, DetailView):
 
 
 class AccountSignupView(SignupView):
-    # Compatibility class. Measurement belongs to allauth's user_signed_up
-    # signal, including the standard URL and social signups, not this view.
+    """Account creation for invited people. Everyone else is sent to the waitlist."""
+
     template_name = "account/signup.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            return redirect("home")
+        self.invitation = waitlist.entry_for_request(request)
+        if not self.invitation:
+            return redirect("waitlist")
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_initial(self):
+        initial = super().get_initial()
+        initial.setdefault("email", self.invitation.email)
+        return initial
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["invitation"] = self.invitation
+        context["trial_days"] = settings.TRIAL_DAYS
+        return context
+
+
+class WaitlistView(FormView):
+    template_name = "pages/waitlist.html"
+    form_class = WaitlistForm
+
+    def get(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            return redirect("home")
+        return super().get(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["joined"] = self.request.GET.get("joined") == "1"
+        context["price"] = settings.PRO_PRICE_DISPLAY
+        context["trial_days"] = settings.TRIAL_DAYS
+        return context
+
+    def form_valid(self, form):
+        data = form.cleaned_data
+        if not data.get("company"):
+            entry, created = waitlist.join(
+                email=data["email"],
+                name=data.get("name", ""),
+                website=data.get("website", ""),
+                note=data.get("note", ""),
+                source=self.request.POST.get("source", "")[:64],
+            )
+            if created:
+                async_task(
+                    "core.tasks.notify_waitlist_signup", entry.pk, group="Waitlist Notification"
+                )
+                logger.info("Waitlist request recorded", entry_id=entry.pk)
+        # Same confirmation whether the address is new, repeated or already has an account.
+        return redirect(reverse("waitlist") + "?joined=1")
+
+
+def accept_invite(request, token):
+    entry = WaitlistEntry.objects.filter(invite_token=token).first()
+    if request.user.is_authenticated:
+        return redirect("home")
+    if entry and entry.status == WaitlistStatus.ACCEPTED:
+        messages.info(request, "This invitation was already used. Sign in to continue.")
+        return redirect("account_login")
+    if not entry or entry.status != WaitlistStatus.INVITED:
+        messages.error(request, "That invitation link is not valid. Ask for access below.")
+        return redirect("waitlist")
+    request.session[waitlist.SESSION_KEY] = entry.invite_token
+    return redirect("account_signup")
+
+
+@require_POST
+@staff_member_required
+def send_waitlist_invite(request, entry_id):
+    if not request.user.is_superuser:
+        return redirect("home")
+    entry = get_object_or_404(WaitlistEntry, pk=entry_id)
+    if waitlist.send_invite(entry):
+        messages.success(request, f"Invitation sent to {entry.email}.")
+    else:
+        messages.error(request, f"Could not invite {entry.email}.")
+    return redirect("admin_panel")
+
+
+BILLING_HELP = "Email rasul@staleaway.com and we will sort it out."
+
+
+class PricingView(TemplateView):
+    template_name = "pages/pricing.html"
+    extra_context = {"price": settings.PRO_PRICE_DISPLAY, "trial_days": settings.TRIAL_DAYS}
+
+
+class BillingView(LoginRequiredMixin, TemplateView):
+    login_url = "account_login"
+    template_name = "pages/billing.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        profile = self.request.user.profile
+        context.update(
+            profile=profile,
+            access_level=profile.access_level,
+            price=settings.PRO_PRICE_DISPLAY,
+            trial_days=settings.TRIAL_DAYS,
+            billing_enabled=billing.billing_enabled(),
+            checkout_state=self.request.GET.get("checkout", ""),
+        )
+        return context
+
+
+@require_POST
+@login_required
+def billing_checkout(request):
+    profile = request.user.profile
+    if profile.is_grandfathered or profile.has_active_subscription:
+        return redirect("billing")
+    try:
+        return redirect(billing.create_checkout_url(profile))
+    except Exception as exc:
+        logger.error(
+            "Checkout could not start", error_type=type(exc).__name__, profile_id=profile.pk
+        )
+        messages.error(request, f"Checkout is unavailable right now. {BILLING_HELP}")
+        return redirect("billing")
+
+
+@require_POST
+@login_required
+def billing_portal(request):
+    profile = request.user.profile
+    try:
+        return redirect(billing.create_portal_url(profile))
+    except Exception as exc:
+        logger.error(
+            "Billing portal could not open", error_type=type(exc).__name__, profile_id=profile.pk
+        )
+        messages.error(request, f"Billing settings are unavailable right now. {BILLING_HELP}")
+        return redirect("billing")
+
+
+@csrf_exempt
+@require_POST
+def stripe_webhook(request):
+    try:
+        event = billing.construct_event(request.body, request.headers.get("Stripe-Signature", ""))
+    except billing.BillingNotConfigured:
+        return HttpResponse(status=503)
+    except Exception:
+        return HttpResponseBadRequest("Invalid signature")
+    return HttpResponse(billing.handle_event(event))
 
 
 class UserSettingsView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
@@ -617,6 +782,12 @@ class AdminPanelView(UserPassesTestMixin, TemplateView):
                 "recent_feedback": recent_feedback,
                 "recent_sitemaps": recent_sitemaps,
                 "top_users_by_pages": top_users_by_pages,
+                "waitlist_entries": WaitlistEntry.objects.exclude(
+                    status=WaitlistStatus.ACCEPTED
+                )[:50],
+                "waitlist_pending": WaitlistEntry.objects.filter(
+                    status=WaitlistStatus.PENDING
+                ).count(),
             }
         )
 

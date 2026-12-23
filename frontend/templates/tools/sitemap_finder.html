@@ -20,7 +20,7 @@
   <nav class="sa-tool-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'landing_page' %}">Home</a> / <a href="{% url 'tools' %}">Free tools</a> / <span aria-current="page">Sitemap finder</span></nav>
   <header class="sa-tool-heading"><p class="sa-eyebrow">Free sitemap tool</p><h1>Sitemap finder</h1>
     <p>Enter a public domain to find its XML sitemap. The finder reads the site's <code>robots.txt</code> for <code>Sitemap:</code> lines, then checks three common addresses: <code>/sitemap.xml</code>, <code>/sitemap_index.xml</code> and <code>/wp-sitemap.xml</code>. It makes at most five small requests and does not crawl pages.</p>
-    <p class="sa-tool-note">Updated <time datetime="2026-12-23">December 23, 2026</time> · Free, no account needed · All Staleaway features are free.</p>
+    <p class="sa-tool-note">Updated <time datetime="2026-12-23">December 23, 2026</time> · Free, no account needed</p>
   </header>
   <section class="sa-planner" aria-labelledby="finder-heading">
     <h2 id="finder-heading">Find a website's sitemap</h2>
@@ -73,8 +73,8 @@
       <p>A sitemap index lists other sitemap files; open the child that covers the pages you care about. A sitemap shows what a site publishes for crawlers. It does not prove that every page is listed, live or indexed.</p>
       <div class="sa-tool-example mt-6">
         <h4 class="font-bold">Revisit the pages in this sitemap</h4>
-        <p>Manage this website? Staleaway emails you a few pages from your sitemap on a daily, weekly or monthly cadence so you can check them for outdated information. Every feature is free.</p>
-        <a class="sa-button" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'account_signup' %}{% endif %}">Set up free review reminders ↗</a>
+        <p>Manage this website? Staleaway emails you a few pages from your sitemap on a daily, weekly or monthly cadence so you can check them for outdated information.</p>
+        <a class="sa-button" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'waitlist' %}{% endif %}">Join the waitlist ↗</a>
       </div>
     </section>
     {% endif %}

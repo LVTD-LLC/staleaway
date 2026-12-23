@@ -1,6 +1,50 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 
-from core.models import BlogPost, EmailPreference, EmailSent, Page, Sitemap
+from core import waitlist
+from core.models import (
+    BlogPost,
+    EmailPreference,
+    EmailSent,
+    Page,
+    Profile,
+    Sitemap,
+    WaitlistEntry,
+)
+
+
+@admin.register(WaitlistEntry)
+class WaitlistEntryAdmin(admin.ModelAdmin):
+    list_display = ("email", "name", "website", "status", "created_at", "invited_at", "accepted_at")
+    list_filter = ("status", "created_at")
+    search_fields = ("email", "name", "website", "note")
+    readonly_fields = ("invite_token", "invited_at", "accepted_at", "user", "created_at")
+    actions = ["send_invitations"]
+
+    @admin.action(description="Send invitation email")
+    def send_invitations(self, request, queryset):
+        sent = sum(1 for entry in queryset if waitlist.send_invite(entry))
+        skipped = queryset.count() - sent
+        self.message_user(request, f"Sent {sent} invitation(s).", messages.SUCCESS)
+        if skipped:
+            self.message_user(
+                request, f"Skipped {skipped} (already joined or delivery failed).", messages.WARNING
+            )
+
+
+@admin.register(Profile)
+class ProfileAdmin(admin.ModelAdmin):
+    list_display = (
+        "user",
+        "is_grandfathered",
+        "subscription_status",
+        "trial_ends_at",
+        "subscription_current_period_end",
+        "created_at",
+    )
+    list_filter = ("is_grandfathered", "subscription_status")
+    search_fields = ("user__email", "user__username", "stripe_customer_id")
+    raw_id_fields = ("user",)
+    readonly_fields = ("key", "stripe_customer_id", "stripe_subscription_id")
 
 
 @admin.register(BlogPost)

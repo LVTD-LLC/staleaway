@@ -10,11 +10,12 @@ def pytest_configure(config):
 
 @pytest.fixture(autouse=True)
 def disable_background_tasks(monkeypatch):
-    from core import models, signals, tasks
+    from core import models, signals, tasks, views
 
     monkeypatch.setattr(models, "async_task", lambda *args, **kwargs: None)
     monkeypatch.setattr(signals, "async_task", lambda *args, **kwargs: None)
     monkeypatch.setattr(tasks, "async_task", lambda *args, **kwargs: None)
+    monkeypatch.setattr(views, "async_task", lambda *args, **kwargs: None)
 
 
 @pytest.fixture
@@ -56,3 +57,20 @@ def sync_state_transitions(monkeypatch):
         return track_state_change(**filtered_kwargs)
 
     monkeypatch.setattr(models, "async_task", _sync)
+
+
+@pytest.fixture
+def invitation(db):
+    from core.choices import WaitlistStatus
+    from core.models import WaitlistEntry
+
+    return WaitlistEntry.objects.create(
+        email="invited@example.org", name="Ada Reader", status=WaitlistStatus.INVITED
+    )
+
+
+@pytest.fixture
+def invited_client(client, invitation):
+    """A visitor who opened their invitation link and may create an account."""
+    assert client.get(invitation.get_invite_url()).status_code == 302
+    return client

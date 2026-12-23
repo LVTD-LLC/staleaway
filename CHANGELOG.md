@@ -1,3 +1,13 @@
+# 2026-12-23 — Invite-only access, 7-day trial and Staleaway Pro
+
+- Signup is closed. Visitors ask for access at /waitlist; each request is emailed to rasul@staleaway.com with Reply-To set to the applicant and, when configured, posted through Apprise.
+- Invitations are sent from the admin panel or Django admin. The link in the email is the only way to create an account, including with GitHub, and works once.
+- New accounts get a 7-day free trial with no card. After it, Staleaway Pro is $5.99 a month through Stripe Checkout, with the Stripe customer portal for cards, invoices and cancellation. Subscribing early does not shorten the trial.
+- Every account that existed before this release is a founding account and keeps Pro at no charge, permanently.
+- When a trial ends without a subscription, the dashboard redirects to /billing and review emails pause. Sitemaps, settings and saved review links are kept.
+- New pages: /pricing, /waitlist, /billing. Public pages now say "Join the waitlist" and no longer describe the product as free. The free tools stay free.
+- Adds the `stripe` package. See docs/access-and-billing.md for the rules and required environment variables.
+
 # 2026-12-23 — Free website last updated checker
 
 - New tool at /tools/last-updated-checker: enter a public page address to see every date the site gives for it (structured data, meta tags, visible English "Updated" text, sitemap `lastmod` and the `Last-Modified` header), with the most direct usable date first.

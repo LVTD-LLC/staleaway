@@ -8,7 +8,7 @@ from core.models import Page, Sitemap
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("name", ["landing_page", "account_login", "account_signup"])
+@pytest.mark.parametrize("name", ["landing_page", "account_login", "waitlist", "pricing"])
 def test_public_pages_use_staleaway(client, name):
     response = client.get(reverse(name))
     assert response.status_code == 200

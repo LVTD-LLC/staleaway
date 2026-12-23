@@ -1,17 +1,20 @@
 from django.contrib.auth.models import User
 from django.db import models
 from django.urls import reverse
+from django.utils import timezone
 from django_q.tasks import async_task
 
 from core.base_models import BaseModel
 from core.choices import (
+    AccessLevel,
     BlogPostStatus,
     ProfileStates,
     ReviewCadence,
     ReviewOutcome,
     SitemapImportStatus,
+    WaitlistStatus,
 )
-from core.model_utils import generate_random_key
+from core.model_utils import generate_invite_token, generate_random_key
 from staleaway.utils import get_staleaway_logger
 
 logger = get_staleaway_logger(__name__)
@@ -22,7 +25,25 @@ class Profile(BaseModel):
     key = models.CharField(max_length=30, unique=True, default=generate_random_key)
     experimental_flag = models.BooleanField(default=False)
 
-    # Historical metadata only: retained to preserve existing records, never used for access.
+    # Accounts created before paid plans keep Pro for free. Never cleared by billing code.
+    is_grandfathered = models.BooleanField(
+        default=False,
+        help_text="Founding account: full access without a subscription",
+    )
+    trial_ends_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="End of the free trial that starts when an invitation is accepted",
+    )
+    subscription_status = models.CharField(
+        max_length=32,
+        blank=True,
+        default="",
+        help_text="Latest Stripe subscription status, e.g. active, trialing, past_due, canceled",
+    )
+    subscription_current_period_end = models.DateTimeField(null=True, blank=True)
+    subscription_cancel_at_period_end = models.BooleanField(default=False)
+
     stripe_subscription_id = models.CharField(
         max_length=255,
         blank=True,
@@ -59,6 +80,38 @@ class Profile(BaseModel):
         default="UTC",
         help_text="User's timezone (e.g., 'America/New_York', 'Europe/London')",
     )
+
+    # Stripe keeps `past_due` while it retries a failed renewal; access continues meanwhile.
+    PAID_STATUSES = frozenset({"active", "trialing", "past_due"})
+
+    @property
+    def has_active_subscription(self) -> bool:
+        return self.subscription_status in self.PAID_STATUSES
+
+    @property
+    def trial_active(self) -> bool:
+        return bool(self.trial_ends_at and self.trial_ends_at > timezone.now())
+
+    @property
+    def trial_days_left(self) -> int:
+        if not self.trial_active:
+            return 0
+        seconds = (self.trial_ends_at - timezone.now()).total_seconds()
+        return max(1, -(-int(seconds) // 86400))
+
+    @property
+    def access_level(self) -> str:
+        if self.is_grandfathered:
+            return AccessLevel.GRANDFATHERED
+        if self.has_active_subscription:
+            return AccessLevel.SUBSCRIBED
+        if self.trial_active:
+            return AccessLevel.TRIAL
+        return AccessLevel.EXPIRED
+
+    @property
+    def has_access(self) -> bool:
+        return self.access_level != AccessLevel.EXPIRED
 
     def track_state_change(self, to_state, metadata=None, source=None):
         async_task(
@@ -290,3 +343,36 @@ class EmailPreference(BaseModel):
 
     def __str__(self):
         return f"{self.email_address} ({'enabled' if self.enabled else 'disabled'})"
+
+
+class WaitlistEntry(BaseModel):
+    """A request for access. Rasul reviews each one and sends the invitation himself."""
+
+    email = models.EmailField(unique=True)
+    name = models.CharField(max_length=120, blank=True, default="")
+    website = models.CharField(max_length=255, blank=True, default="")
+    note = models.TextField(
+        blank=True, default="", help_text="What the person wants to keep current"
+    )
+    status = models.CharField(
+        max_length=16, choices=WaitlistStatus.choices, default=WaitlistStatus.PENDING
+    )
+    invite_token = models.CharField(max_length=64, unique=True, default=generate_invite_token)
+    invited_at = models.DateTimeField(null=True, blank=True)
+    accepted_at = models.DateTimeField(null=True, blank=True)
+    user = models.OneToOneField(
+        User, null=True, blank=True, on_delete=models.SET_NULL, related_name="waitlist_entry"
+    )
+    source = models.CharField(
+        max_length=64, blank=True, default="", help_text="Page or channel the request came from"
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name_plural = "waitlist entries"
+
+    def __str__(self):
+        return f"{self.email} ({self.status})"
+
+    def get_invite_url(self):
+        return reverse("accept_invite", kwargs={"token": self.invite_token})

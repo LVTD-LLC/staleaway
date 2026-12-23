@@ -1,3 +1,4 @@
+from datetime import timedelta
 from urllib.parse import urlsplit
 
 from allauth.account.signals import email_confirmed, user_signed_up
@@ -6,9 +7,11 @@ from django.core.exceptions import DisallowedHost
 from django.contrib.auth.models import User
 from django.db.models.signals import post_save
 from django.dispatch import receiver
+from django.utils import timezone
 from django_q.tasks import async_task
 
 from staleaway.utils import get_staleaway_logger
+from core import waitlist
 from core.models import EmailPreference, Profile, ProfileStates, Sitemap
 from core.tasks import add_email_to_buttondown, queue_activation_event
 
@@ -18,7 +21,11 @@ logger = get_staleaway_logger(__name__)
 @receiver(post_save, sender=User)
 def create_user_profile(sender, instance, created, **kwargs):
     if created:
-        profile = Profile.objects.create(user=instance, experimental_flag=True)
+        profile = Profile.objects.create(
+            user=instance,
+            experimental_flag=True,
+            trial_ends_at=timezone.now() + timedelta(days=settings.TRIAL_DAYS),
+        )
         profile.track_state_change(
             to_state=ProfileStates.SIGNED_UP,
             source="create_user_profile signal",
@@ -55,6 +62,20 @@ def measure_successful_signup(sender, request, user, **kwargs):
     elif host and host in settings.LEGACY_HOSTS:
         host_class = "legacy"
     queue_activation_event(user.profile.pk, "user_signed_up", signup_host_class=host_class)
+
+
+@receiver(user_signed_up)
+def accept_invitation(sender, request, user, **kwargs):
+    entry = waitlist.entry_for_request(request)
+    if not entry:
+        return
+    waitlist.mark_accepted(entry, user)
+    request.session.pop(waitlist.SESSION_KEY, None)
+    # The invitation link was delivered to this inbox, so the address is already proven.
+    if user.email and user.email.lower() == entry.email.lower():
+        from allauth.account.models import EmailAddress
+
+        EmailAddress.objects.filter(user=user, email__iexact=user.email).update(verified=True)
 
 
 @receiver(user_signed_up)

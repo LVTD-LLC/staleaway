@@ -31,6 +31,8 @@ def posthog_api_key(request):
         name = match.url_name
         if name in {
             "landing_page",
+            "waitlist",
+            "pricing",
             "blog_posts",
             "uses",
             "tools",
@@ -54,7 +56,7 @@ def posthog_api_key(request):
             config = {
                 "api_key": settings.POSTHOG_API_KEY,
                 "url": settings.SITE_URL.rstrip("/") + path,
-                "signup_path": reverse("account_signup"),
+                "signup_path": reverse("waitlist"),
             }
     return {"public_analytics": config}
 

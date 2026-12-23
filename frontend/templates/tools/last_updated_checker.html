@@ -20,7 +20,7 @@
   <nav class="sa-tool-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'landing_page' %}">Home</a> / <a href="{% url 'tools' %}">Free tools</a> / <span aria-current="page">Last updated checker</span></nav>
   <header class="sa-tool-heading"><p class="sa-eyebrow">Free page date tool</p><h1>Website last updated checker</h1>
     <p>Enter a page address to see when it was last updated. The checker reads the dates the page and its site publish: structured data, meta tags, visible “Last updated” text, the sitemap and the server's <code>Last-Modified</code> header. It shows them side by side and marks the ones that look like a rebuild or a fresh page load instead of an edit.</p>
-    <p class="sa-tool-note">Updated <time datetime="2026-12-23">December 23, 2026</time> · Free, no account needed · All Staleaway features are free.</p>
+    <p class="sa-tool-note">Updated <time datetime="2026-12-23">December 23, 2026</time> · Free, no account needed</p>
   </header>
   <section class="sa-planner" aria-labelledby="dates-heading">
     <h2 id="dates-heading">Check a page</h2>
@@ -70,8 +70,8 @@
       <p>Need to see what changed? <a href="{{ dates_result.archive_url }}" rel="nofollow noopener noreferrer" target="_blank">Look for saved copies in the Internet Archive</a> and compare two of them.</p>
       <div class="sa-tool-example mt-6">
         <h4 class="font-bold">Is this your website?</h4>
-        <p>A date tells you when a page changed, not whether it is still right. Staleaway emails you a few pages from your sitemap on a daily, weekly or monthly schedule so you can check them. Every feature is free.</p>
-        <a class="sa-button" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'account_signup' %}{% endif %}">Set up free review reminders ↗</a>
+        <p>A date tells you when a page changed, not whether it is still right. Staleaway emails you a few pages from your sitemap on a daily, weekly or monthly schedule so you can check them.</p>
+        <a class="sa-button" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'waitlist' %}{% endif %}">Join the waitlist ↗</a>
       </div>
     </section>
     {% endif %}

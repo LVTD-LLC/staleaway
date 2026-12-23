@@ -12,8 +12,9 @@ pytestmark = pytest.mark.django_db
 @pytest.mark.parametrize("status", [None, BlogPostStatus.DRAFT, BlogPostStatus.PUBLISHED])
 @pytest.mark.parametrize("invalid_post", [False, True])
 def test_signup_help_is_published_only_and_keeps_auth_boundary(
-    client, settings, django_user_model, status, invalid_post
+    invited_client, settings, django_user_model, status, invalid_post
 ):
+    client = invited_client
     settings.POSTHOG_API_KEY = "synthetic-public-project-key"
     if status is not None:
         BlogPost.objects.create(
@@ -56,7 +57,8 @@ def test_signup_help_is_published_only_and_keeps_auth_boundary(
         assert '&lt;div class=' not in html
 
 
-def test_signup_fields_have_distinct_visible_names_and_creation_autocomplete(client):
+def test_signup_fields_have_distinct_visible_names_and_creation_autocomplete(invited_client):
+    client = invited_client
     html = client.get("/accounts/signup/").content.decode()
     assert len(re.findall(r"<h1\b", html)) == 1
     for field, label in [

@@ -9,12 +9,10 @@
           <h1 class="mt-6 text-3xl font-extrabold text-center text-gray-900">
               Create your account
           </h1>
-          <p class="mt-3 text-sm text-center text-gray-600">Start a small website review habit. All features are currently free; no credit card needed.</p>
+          <p class="mt-3 text-sm text-center text-gray-600">You are invited. Your {{ trial_days }}-day free trial starts when you create the account. No card needed.</p>
           <p class="mt-2 text-sm text-center text-gray-600">
-            Or
-            <a href="{% url 'account_login' %}" class="font-medium text-blue-600 hover:text-blue-500">
-                login if you have one already.
-            </a>
+            Already have an account?
+            <a href="{% url 'account_login' %}" class="font-medium text-blue-600 hover:text-blue-500">Sign in.</a>
         </p>
       </div>
       <form class="mt-8 space-y-6" id="signup_form" method="post" action="{% url 'account_signup' %}">

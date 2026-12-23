@@ -64,7 +64,7 @@ def test_inventory_discovery_and_precise_sitemap_dates(client):
     }
     assert sum(url.endswith(path) for url in entries) == 1
     for suffix in [path, "/tools", "/"]:
-        expected = {path: "2026-12-20", "/tools": "2026-12-23"}.get(suffix, "2026-12-21")
+        expected = {path: "2026-12-20", "/tools": "2026-12-23"}.get(suffix, "2026-12-23")
         assert next(value for url, value in entries.items() if url.endswith(suffix)) == expected
     assert next(value for url, value in entries.items() if url.endswith("/tools/content-review-planner")) == "2026-11-05"
 
@@ -80,7 +80,7 @@ def test_inventory_never_receives_or_persists_comparison_values(client, settings
     assert marker not in response.content.decode()
     assert analytics_config(response) == {
         "api_key": "synthetic-project-key", "url": "http://testserver" + path,
-        "signup_path": "/accounts/signup/",
+        "signup_path": "/waitlist",
     }
     assert marker not in json.dumps(analytics_config(response))
     assert client.post(path, {"inventory": marker}).status_code == 405

@@ -540,8 +540,12 @@ def schedule_review_emails() -> str:
     emails_scheduled = 0
     profiles_checked = 0
 
-    for profile in profiles_with_sitemaps:
+    for profile in profiles_with_sitemaps.select_related("user"):
         profiles_checked += 1
+
+        # Reminders pause when a trial ends without a subscription and resume on payment.
+        if not (profile.has_access or profile.user.is_superuser):
+            continue
 
         try:
             user_timezone = zoneinfo.ZoneInfo(profile.timezone)
@@ -697,3 +701,59 @@ def schedule_sitemap_reparse() -> str:
     )
 
     return f"Scheduled {tasks_scheduled} sitemap reparse tasks"
+
+
+def notify_waitlist_signup(entry_id: int) -> str:
+    """Tell Rasul about a new access request by email and, if configured, Apprise."""
+    import requests
+    from django.core.mail import EmailMessage
+
+    from core.models import WaitlistEntry
+
+    entry = WaitlistEntry.objects.filter(pk=entry_id).first()
+    if not entry:
+        return f"Waitlist entry {entry_id} not found."
+
+    lines = [f"Email: {entry.email}"]
+    if entry.name:
+        lines.append(f"Name: {entry.name}")
+    if entry.website:
+        lines.append(f"Website: {entry.website}")
+    if entry.note:
+        lines.append(f"Wants to keep current: {entry.note}")
+    if entry.source:
+        lines.append(f"Came from: {entry.source}")
+    admin_url = f"{settings.SITE_URL.rstrip('/')}/admin/core/waitlistentry/{entry.pk}/change/"
+    body = "\n".join(lines)
+
+    delivered = []
+    message = EmailMessage(
+        subject=f"Staleaway waitlist: {entry.email}",
+        body=f"{body}\n\nReply to this email to answer them directly.\nInvite: {admin_url}\n",
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        to=[settings.WAITLIST_NOTIFY_EMAIL],
+        reply_to=[entry.email],
+    )
+    try:
+        if message.send() == 1:
+            delivered.append("email")
+    except Exception as exc:
+        logger.error("Waitlist notification email failed", error_type=type(exc).__name__)
+
+    if settings.APPRISE_NOTIFY_URL:
+        try:
+            response = requests.post(
+                settings.APPRISE_NOTIFY_URL,
+                json={
+                    "title": "New Staleaway waitlist request",
+                    "body": f"{body}\n{admin_url}",
+                    "type": "info",
+                },
+                timeout=10,
+            )
+            response.raise_for_status()
+            delivered.append("apprise")
+        except requests.RequestException as exc:
+            logger.error("Waitlist Apprise notification failed", error_type=type(exc).__name__)
+
+    return f"Waitlist notification delivered via: {', '.join(delivered) or 'nothing'}"

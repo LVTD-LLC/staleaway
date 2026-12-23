@@ -3,7 +3,9 @@
 - `staleaway/`: Django settings, routing, canonical-host middleware, storage/logging helpers.
 - `core/models.py`: profiles, sitemaps, pages, email preferences, feedback and blog models.
 - `core/migrations/`: complete historical schema; retained unchanged during restoration.
-- `core/views.py`, `forms.py`: PR #8 dashboard, settings, page review.
+- `core/views.py`, `forms.py`: PR #8 dashboard, settings, page review; waitlist, invitation, pricing and billing views.
+- `core/waitlist.py`, `core/adapters.py`: invite-only signup (requests, invitation email, allauth gate).
+- `core/billing.py`: Stripe customer, Checkout, customer portal and webhook handling for the Pro plan.
 - `core/tasks.py`, `utils.py`: sitemap parsing, review email selection and scheduling.
 - `core/api/`: session-authenticated UI helpers and the original admin blog endpoint.
 - `content/blog/`: reviewed Markdown and digest-checked publication manifests; deployment contract in `docs/blog-publishing.md`.

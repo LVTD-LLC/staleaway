@@ -2,7 +2,7 @@
 {% load static %}
 {% block meta %}
 <title>Documentation Review Reminders | Staleaway</title>
-<meta name="description" content="Free documentation review reminders for public help pages. Keep your docs where they are; check product versions and record evidence in your own workflow." />
+<meta name="description" content="Documentation review reminders for public help pages. Keep your docs where they are; check product versions and record evidence in your own workflow." />
 <meta name="robots" content="index, follow" />
 <link rel="canonical" href="{{ site_url }}{% url 'for_documentation' %}" />
 <meta property="og:type" content="website" />
@@ -21,10 +21,10 @@
   <header class="sa-tool-heading">
     <p class="sa-eyebrow">Keep your docs. Make time to revisit them.</p>
     <h1>Documentation review reminders for public help pages</h1>
-    <p>Staleaway sends free email reminders to revisit a few website pages. Use it as a routine nudge for public documentation you already host: add an XML sitemap and choose a daily, weekly or monthly email cadence. Keep release checks, named reviewers and page-specific deadlines in your existing documentation workflow. Staleaway does not detect outdated instructions or verify that a review happened.</p>
+    <p>Staleaway sends scheduled email reminders to revisit a few website pages. Use it as a routine nudge for public documentation you already host: add an XML sitemap and choose a daily, weekly or monthly email cadence. Keep release checks, named reviewers and page-specific deadlines in your existing documentation workflow. Staleaway does not detect outdated instructions or verify that a review happened.</p>
     <p><a href="#docs-fit">Fit</a> · <a href="#docs-review-card">Version-and-evidence card</a> · <a href="#docs-start">Setup</a> · <a href="#docs-limits">Limits</a></p>
     <p>By Staleaway · Published <time datetime="2026-11-06">November 6, 2026</time> · Updated <time datetime="2026-12-18">December 18, 2026</time></p>
-    <a class="sa-button" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'account_signup' %}{% endif %}">Start free review reminders ↗</a>
+    <a class="sa-button" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'waitlist' %}{% endif %}">Join the waitlist ↗</a>
   </header>
   <article class="sa-tool-copy sa-docs-guide" aria-label="Public documentation reminder fit and setup">
     <section aria-labelledby="docs-fit">
@@ -113,13 +113,13 @@
     <section aria-labelledby="docs-basis">
       <h2 id="docs-basis">What this approach is based on</h2>
       <p>The documentation-specific checks above build on <a href="https://www.mediawiki.org/wiki/Documentation/Toolkit/Collection_audit/Assess">MediaWiki's public audit guidance</a> about freshness, audience and technology dependencies. The version-and-evidence card is Staleaway's proposed working method, not research about customer outcomes. Product boundaries were checked against the <a href="https://github.com/LVTD-LLC/staleaway/tree/7d936206c049871e7eca5c666a02c97fc349b332">Staleaway source</a> on November 6, 2026; no customer account, import or reminder delivery was tested for this page.</p>
-      <p>Want a routine prompt, with those limits understood? <a href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'account_signup' %}{% endif %}">Set up free review reminders</a>. All features are currently free. Keep editing and verifying your documentation in the system you already use.</p>
+      <p>Want a routine prompt, with those limits understood? <a href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'waitlist' %}{% endif %}">Join the waitlist</a>. New accounts start with a 7-day free trial. Keep editing and verifying your documentation in the system you already use.</p>
     </section>
   </article>
 </div>
 {% endblock %}
 {% block schema %}
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Documentation review reminders for public help pages","url":"{{ site_url|escapejs }}{% url 'for_documentation' %}","description":"Free documentation review reminders for public help pages. Keep your docs where they are; check product versions and record evidence in your own workflow.","datePublished":"2026-11-06","dateModified":"2026-12-18","author":{"@type":"Organization","name":"Staleaway","url":"{{ site_url|escapejs }}/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Documentation review reminders for public help pages","url":"{{ site_url|escapejs }}{% url 'for_documentation' %}","description":"Documentation review reminders for public help pages. Keep your docs where they are; check product versions and record evidence in your own workflow.","datePublished":"2026-11-06","dateModified":"2026-12-18","author":{"@type":"Organization","name":"Staleaway","url":"{{ site_url|escapejs }}/"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"{{ site_url|escapejs }}/"},{"@type":"ListItem","position":2,"name":"Public documentation","item":"{{ site_url|escapejs }}{% url 'for_documentation' %}"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Staleaway","url":"{{ site_url|escapejs }}/","applicationCategory":"ProductivityApplication","operatingSystem":"Web","description":"Scheduled email reminders for human website content reviews.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can Staleaway review private documentation?","acceptedAnswer":{"@type":"Answer","text":"This workflow is for public website pages. Do not provide private wiki links, credentials or signed preview URLs. Staleaway does not connect to a private documentation workspace or inherit its access controls."}},{"@type":"Question","name":"Will each guide be reviewed before our release?","acceptedAnswer":{"@type":"Answer","text":"No. A reminder cadence is not a deadline for a particular page. Keep the release checklist, affected-page list, responsible reviewers and required dates in your release or task system."}},{"@type":"Question","name":"Does opening the review link mean the instructions passed?","acceptedAnswer":{"@type":"Answer","text":"No. Opening the owning account's review link marks the page reviewed and redirects to it. That records a product action, not a reproduced task, verified version, published correction or completed human review. Keep this evidence in your existing review log, separate from Staleaway’s reviewed status."}},{"@type":"Question","name":"Can teammates independently approve a guide?","acceptedAnswer":{"@type":"Answer","text":"No. Staleaway has no team assignment or approval workflow. Review links belong to the owning account. Teammates can check facts and record their decisions in your existing system; receiving an email does not grant account access."}}]}</script>

@@ -83,7 +83,7 @@ def test_tools_are_discoverable_without_blog_fixtures(client):
                 "2026-11-05" if location.endswith(planner)
                 else "2026-12-23" if location.endswith("/tools")
                 else "2026-12-22" if location.endswith(wordpress)
-                else "2026-12-21" if location.endswith("/")
+                else "2026-12-23" if location.endswith("/")
                 else "2026-12-18" if location.endswith(documentation)
                 else "2026-11-02"
             )
@@ -102,7 +102,7 @@ def test_public_page_inputs_are_not_server_state_or_analytics(client, settings, 
     assert marker not in response.content.decode()
     assert analytics_config(response) == {
         "api_key": "synthetic-project-key", "url": "http://testserver" + path,
-        "signup_path": "/accounts/signup/",
+        "signup_path": "/waitlist",
     }
     assert marker not in json.dumps(analytics_config(response))
     assert client.post(path, {"pages": marker}).status_code == 405

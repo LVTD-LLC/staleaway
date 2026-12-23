@@ -19,7 +19,7 @@ Root instructions for AI coding agents working in this repo.
 - Keep changes scoped. Do not bundle unrelated cleanup, migrations, dependency upgrades, formatting sweeps, or renames.
 - Prefer existing Django, Tailwind, Stimulus, and project helper patterns over new abstractions.
 - Preserve user-owned changes in the worktree. Do not revert or overwrite unrelated edits.
-- Never print secrets from `.env`, Mailgun, PostHog, Buttondown, Sentry, Logfire, S3/MinIO, or GitHub.
+- Never print secrets from `.env`, Stripe, Apprise, Mailgun, PostHog, Buttondown, Sentry, Logfire, S3/MinIO, or GitHub.
 - If a behavior depends on an external API or library contract, verify against current docs/source when feasible instead of guessing.
 - Summaries should name changed files and the exact checks run.
 
@@ -45,7 +45,7 @@ Do not run host `pytest` directly for normal validation. The project rules expec
 - Add or update tests for behavior changes, bug fixes, queues, webhooks, API responses, and permission boundaries.
 - Existing tests live in `core/tests/` and use pytest with `pytest-django`.
 - Background task dispatch is monkeypatched in `core/tests/conftest.py`; account for that when testing signals or async workflows.
-- Mock network and provider calls. Do not hit real Mailgun, PostHog, Buttondown, Sentry, Logfire, sitemap URLs, or page URLs from unit tests.
+- Mock network and provider calls. Do not hit real Stripe, Apprise, Mailgun, PostHog, Buttondown, Sentry, Logfire, sitemap URLs, or page URLs from unit tests.
 - For docs-only changes, `git diff --check` is usually sufficient.
 
 ## Migrations
@@ -62,8 +62,11 @@ Do not run host `pytest` directly for normal validation. The project rules expec
 - Use soft archive behavior for sitemaps/pages where the current product does. Do not hard-delete user data unless explicitly required.
 - Queue recurring work with Django Q (`async_task`) and existing task modules. Prefer dotted task names where the surrounding code does.
 - Preserve PR #8 review-selection behavior and stored review state.
-- All features are free. No payment provider, paid entitlement checks, pricing page or checkout.
-- Historical billing columns and state choices are inert compatibility metadata; preserve existing data.
+- Access rules live in `Profile.access_level` / `Profile.has_access`. Gate app views with `AccessRequiredMixin`; do not check Stripe fields or `state` directly.
+- `Profile.is_grandfathered` marks founding accounts. Billing code must never clear it.
+- Signup is invite-only through `core/adapters.py` and `core/waitlist.py`. Do not add another way to create accounts.
+- Stripe calls go through `core/billing.py`. Webhook handling must stay idempotent; Stripe retries deliveries.
+- `Profile.state` and its transitions are lifecycle analytics, not entitlements.
 - API endpoints use Django Ninja schemas in `core/api/schemas.py` and auth in `core/api/auth.py`.
 - Log with `get_staleaway_logger(__name__)` and structured key/value context. Avoid sensitive payloads.
 
