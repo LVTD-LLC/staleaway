@@ -269,3 +269,27 @@ def test_mcp_transport_rules(client, rpc, token):
     assert client.post("/mcp/", '{"id": 1, "method": "ping"}', content_type="application/json", **auth).json()["error"]["code"] == mcp.INVALID_REQUEST
     assert client.post("/mcp", json.dumps({"jsonrpc": "2.0", "id": 1, "method": "ping"}), content_type="application/json", **auth).status_code == 200
     assert client.post("/mcp/", "x" * 70000, content_type="application/json", **auth).status_code == 413
+
+
+def test_agent_setup_prompt_is_offered_where_people_connect_agents(client, auth_client, profile, settings):
+    from allauth.account.models import EmailAddress
+
+    settings.SITE_URL = "https://staleaway.com"
+    EmailAddress.objects.create(user=profile.user, email=profile.user.email, verified=True, primary=True)
+    Sitemap.objects.create(profile=profile, sitemap_url="https://example.com/sitemap.xml")
+    for response in [
+        auth_client.get(reverse("home")),
+        auth_client.get(reverse("settings")),
+        auth_client.get(reverse("api_docs")),
+        auth_client.get(reverse("landing_page")),
+    ]:
+        html = response.content.decode()
+        assert html.count('data-controller="clipboard"') == 1
+        assert "Give your AI agent access" in html and 'data-action="clipboard#copy"' in html
+        prompt = html.split('data-clipboard-target="source">')[1].split("</pre>")[0]
+        assert prompt.startswith("Connect yourself to my Staleaway account.")
+        assert "https://staleaway.com/mcp/" in prompt and "https://staleaway.com/docs/api" in prompt
+        assert "{{" not in prompt and "sa_" not in prompt
+        # Every tool the prompt names must exist.
+        for name in ["get_account", "list_sitemaps", "set_page_reviewed"]:
+            assert name in prompt and name in services.TOOLS_BY_NAME

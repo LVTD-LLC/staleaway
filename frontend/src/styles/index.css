@@ -331,6 +331,20 @@ html { scroll-behavior: smooth; }
 .sa-kv dd { font-size: 16.5px; font-weight: 600; margin-top: 2px; }
 .sa-toasts { position: fixed; top: 84px; right: 16px; z-index: 60; display: grid; gap: 10px; max-width: min(380px, calc(100vw - 32px)); }
 
+/* Copyable agent setup prompt */
+.sa-agent { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px; padding: 30px; background: var(--sa-ink); color: #f3f0e6; border-radius: 20px; text-align: left; }
+.sa-agent .sa-eyebrow { color: var(--sa-stale); }
+.sa-agent h2 { font-size: 30px; margin: 8px 0 10px; color: #fff; }
+.sa-agent-intro > p:not(.sa-eyebrow) { color: #c9ced4; font-size: 16px; }
+.sa-agent-steps { display: grid; gap: 10px; margin-top: 20px; font-size: 15.5px; font-weight: 600; }
+.sa-agent-steps li { display: flex; align-items: center; gap: 10px; }
+.sa-agent-steps span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--sa-stale); color: var(--sa-ink); font-size: 13px; font-weight: 800; flex-shrink: 0; }
+.sa-agent-prompt { min-width: 0; background: var(--sa-paper); color: var(--sa-ink); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+.sa-agent-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--sa-line-strong); font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--sa-muted); }
+.sa-agent-prompt pre { margin: 0; padding: 14px 16px; max-height: 250px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.55; }
+.sa-agent-status { min-height: 0; padding: 0 16px; font-size: 14px; font-weight: 600; color: var(--sa-fresh-dark); }
+.sa-agent-status:not(:empty) { padding: 10px 16px; border-top: 1px solid var(--sa-line); background: var(--sa-fresh-soft); }
+
 /* Leftover utility colours from scripts that build markup at runtime. */
 .sa-site .bg-blue-600 { background-color: var(--sa-fresh); }
 .sa-site .hover\:bg-blue-700:hover { background-color: var(--sa-fresh-dark); }
@@ -405,6 +419,7 @@ html { scroll-behavior: smooth; }
   .sa-steps { grid-template-columns: 1fr; }
   .sa-split { grid-template-columns: 1fr; gap: 32px; }
   .sa-settings { grid-template-columns: 1fr; gap: 20px; }
+  .sa-agent { grid-template-columns: 1fr; padding: 24px; }
   .sa-settings-nav { position: static; display: flex; flex-wrap: wrap; gap: 6px; }
   .sa-settings-nav a { border: 1px solid var(--sa-line-strong); border-radius: 999px; padding: 6px 14px; background: var(--sa-surface); }
   .sa-inventory-inputs { grid-template-columns: 1fr; }
@@ -443,6 +458,8 @@ html { scroll-behavior: smooth; }
   .sa-planner, .sa-tool-card { padding: 22px 18px; border-radius: 16px; }
   .sa-tool-page { padding-top: 24px; }
   .sa-blog { padding: 28px 18px 60px; }
+  .sa-agent { padding: 20px 16px; border-radius: 16px; }
+  .sa-agent h2 { font-size: 26px; }
   .sa-modal-panel { padding: 22px; box-shadow: 5px 5px 0 var(--sa-ink); }
   .sa-post-list a { flex-direction: column; }
   .sa-table .sa-cell-url { min-width: 190px; }

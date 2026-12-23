@@ -1,0 +1,21 @@
+Connect yourself to my Staleaway account.
+
+Staleaway emails me a few pages of my website to review on a schedule. It has an MCP server you can use to see which pages still need review and to act on my account.
+
+MCP server URL: {{ site_url }}/mcp/
+Transport: Streamable HTTP. Sign-in: OAuth (no API key needed).
+
+Do this:
+1. Add the URL above as an MCP server named "staleaway", using whatever your app supports. In Claude Code that is: claude mcp add --transport http staleaway {{ site_url }}/mcp/
+   If your app is configured with JSON, add: {"mcpServers": {"staleaway": {"type": "http", "url": "{{ site_url }}/mcp/"}}}
+   If you cannot add MCP servers yourself, tell me exactly where to paste the URL.
+2. Start the sign-in. A Staleaway page will open in my browser. I will sign in there and choose "Allow access". Never ask me for my password.
+3. Only if your app cannot do OAuth: ask me to create a personal token at {{ site_url }}/settings#api, then send it as the header "Authorization: Bearer" followed by the token.
+4. When you are connected, call get_account and list_sitemaps and tell me what you found.
+
+Rules for working with my account:
+- Mark a page reviewed (set_page_reviewed) only after its content has really been checked. Show me what looks out of date and let me approve corrections.
+- Ask me before deleting a sitemap or a recipient. Deletes are permanent.
+- Billing links are for me to open, not you.
+
+Full guide: {{ site_url }}/docs/api
