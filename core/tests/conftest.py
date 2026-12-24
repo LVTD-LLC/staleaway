@@ -10,8 +10,9 @@ def pytest_configure(config):
 
 @pytest.fixture(autouse=True)
 def disable_background_tasks(monkeypatch):
-    from core import models, signals, tasks, views
+    from core import freshness, models, signals, tasks, views
 
+    monkeypatch.setattr(freshness, "async_task", lambda *args, **kwargs: None)
     monkeypatch.setattr(models, "async_task", lambda *args, **kwargs: None)
     monkeypatch.setattr(signals, "async_task", lambda *args, **kwargs: None)
     monkeypatch.setattr(tasks, "async_task", lambda *args, **kwargs: None)

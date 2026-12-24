@@ -19,9 +19,9 @@ from django.utils import timezone
 from ninja import Schema
 from pydantic import Field
 
-from core import billing
-from core.choices import ReviewCadence
-from core.models import EmailPreference, Feedback, Page, Profile, Sitemap
+from core import billing, features, freshness
+from core.choices import FindingStatus, ReviewCadence, ScanTrigger
+from core.models import EmailPreference, Feedback, Finding, Page, Profile, Sitemap
 
 MAX_PAGE_LIMIT = 200
 
@@ -354,6 +354,130 @@ def submit_feedback(profile: Profile, data: FeedbackIn) -> dict:
     return {"received": True}
 
 
+# --- stale content detection (staff preview) ----------------------------------------------
+
+
+class ListFindingsIn(Schema):
+    status: Literal["open", "approved", "dismissed", "fixed", "all"] = Field(
+        "open",
+        description="open: waiting for a decision. approved: agreed, not fixed yet.",
+    )
+    sitemap_id: int | None = None
+    limit: int = Field(50, ge=1, le=MAX_PAGE_LIMIT)
+    offset: int = Field(0, ge=0)
+
+
+class FindingIdIn(Schema):
+    finding_id: int
+
+
+class DecideFindingIn(Schema):
+    finding_id: int
+    decision: Literal["approve", "dismiss", "reopen"] = Field(
+        ...,
+        description="approve: the finding is right and should be fixed. dismiss: it is wrong "
+        "or not worth fixing; it will not be raised again. reopen: undo either.",
+    )
+    note: str = Field("", max_length=2000, description="Optional reason, kept with the finding")
+
+
+def _finding_out(finding: Finding) -> dict:
+    return {
+        "id": finding.pk,
+        "sitemap_id": finding.sitemap_id,
+        "page_id": finding.page_id,
+        "page_url": finding.page.url,
+        "kind": finding.kind,
+        "category": finding.category,
+        "severity": finding.severity,
+        "status": finding.status,
+        "title": finding.title,
+        "explanation": finding.explanation,
+        "original_text": finding.original_text,
+        "suggested_text": finding.suggested_text,
+        "evidence": finding.evidence,
+        "found_at": _iso(finding.created_at),
+        "decided_at": _iso(finding.decided_at),
+        "decision_note": finding.decision_note,
+        "fixed_at": _iso(finding.fixed_at),
+        "url": _site(f"/findings?show={finding.status}#finding-{finding.pk}"),
+    }
+
+
+def _scan_out(scan) -> dict:
+    return {
+        "id": scan.pk,
+        "sitemap_id": scan.sitemap_id,
+        "status": scan.status,
+        "trigger": scan.trigger,
+        "pages_total": len(scan.page_ids),
+        "pages_checked": scan.pages_checked,
+        "pages_failed": scan.pages_failed,
+        "findings_new": scan.findings_new,
+        "findings_fixed": scan.findings_fixed,
+        "message": scan.message,
+        "started_at": _iso(scan.started_at),
+        "finished_at": _iso(scan.finished_at),
+    }
+
+
+def _finding(profile: Profile, finding_id: int) -> Finding:
+    finding = Finding.objects.select_related("page").filter(profile=profile, pk=finding_id).first()
+    if not finding:
+        raise ServiceError("not_found", "No finding with that id on this account.", 404)
+    return finding
+
+
+def list_findings(profile: Profile, data: ListFindingsIn) -> dict:
+    findings = Finding.objects.filter(profile=profile).select_related("page")
+    if data.sitemap_id is not None:
+        findings = findings.filter(sitemap=_sitemap(profile, data.sitemap_id))
+    if data.status != "all":
+        findings = findings.filter(status=data.status)
+    findings = findings.order_by("-created_at", "-pk")
+    total = findings.count()
+    return {
+        "total": total,
+        "limit": data.limit,
+        "offset": data.offset,
+        "findings": [
+            _finding_out(finding) for finding in findings[data.offset : data.offset + data.limit]
+        ],
+    }
+
+
+def get_finding(profile: Profile, data: FindingIdIn) -> dict:
+    return _finding_out(_finding(profile, data.finding_id))
+
+
+def decide_finding(profile: Profile, data: DecideFindingIn) -> dict:
+    finding = _finding(profile, data.finding_id)
+    return _finding_out(freshness.decide(finding, data.decision, data.note))
+
+
+def mark_finding_fixed(profile: Profile, data: FindingIdIn) -> dict:
+    finding = _finding(profile, data.finding_id)
+    if finding.status == FindingStatus.DISMISSED:
+        raise ServiceError("dismissed", "This finding was dismissed. Reopen it first.", 409)
+    return _finding_out(freshness.mark_fixed(finding))
+
+
+def start_freshness_scan(profile: Profile, data: SitemapIdIn) -> dict:
+    sitemap = _sitemap(profile, data.sitemap_id)
+    try:
+        return _scan_out(freshness.start_scan(sitemap, ScanTrigger.API))
+    except freshness.ScanNotStarted as error:
+        status = 503 if error.code == "not_configured" else 409
+        raise ServiceError(error.code, error.message, status) from error
+
+
+def get_freshness_scan(profile: Profile, data: SitemapIdIn) -> dict:
+    scan = freshness.latest_scan(_sitemap(profile, data.sitemap_id))
+    if not scan:
+        raise ServiceError("not_found", "This sitemap has not been scanned yet.", 404)
+    return _scan_out(scan)
+
+
 # --- registry -----------------------------------------------------------------------------
 
 
@@ -370,6 +494,8 @@ class Tool:
     destructive: bool = False
     # Account and billing actions stay available after a trial ends.
     needs_access: bool = True
+    # Set for actions that only exist for accounts inside a feature's audience.
+    feature: str = ""
 
 
 TOOLS: tuple[Tool, ...] = (
@@ -550,13 +676,94 @@ TOOLS: tuple[Tool, ...] = (
         needs_access=False,
     ),
 )
-TOOLS_BY_NAME = {tool.name: tool for tool in TOOLS}
+
+# Not released to every account. These are routed like any other action but answer
+# "not found" outside the feature's audience, and are left out of the public OpenAPI
+# document, the public docs and other accounts' MCP tool lists. To release one, move it
+# into TOOLS and drop its ``feature``.
+PREVIEW_TOOLS: tuple[Tool, ...] = (
+    Tool(
+        "list_findings",
+        "List findings",
+        "Statements on the site that look out of date, each with the exact original text, the evidence and a suggested replacement. Defaults to findings waiting for a decision.",
+        ListFindingsIn,
+        list_findings,
+        "GET",
+        "/findings",
+        read_only=True,
+        feature=features.STALE_DETECTION,
+    ),
+    Tool(
+        "get_finding",
+        "Get finding",
+        "One finding with its original text, evidence, suggested replacement and status.",
+        FindingIdIn,
+        get_finding,
+        "GET",
+        "/findings/{finding_id}",
+        read_only=True,
+        feature=features.STALE_DETECTION,
+    ),
+    Tool(
+        "decide_finding",
+        "Approve or dismiss finding",
+        "Record the person's decision on a finding. Approve only when the person agreed or you verified the evidence yourself. Nothing on the website changes.",
+        DecideFindingIn,
+        decide_finding,
+        "POST",
+        "/findings/{finding_id}/decision",
+        feature=features.STALE_DETECTION,
+    ),
+    Tool(
+        "mark_finding_fixed",
+        "Mark finding fixed",
+        "Record that the correction is live on the website. Call it after the change is published, not when a pull request is opened.",
+        FindingIdIn,
+        mark_finding_fixed,
+        "POST",
+        "/findings/{finding_id}/fixed",
+        feature=features.STALE_DETECTION,
+    ),
+    Tool(
+        "start_freshness_scan",
+        "Scan sitemap for stale content",
+        "Start a background scan that reads the sitemap's pages and looks for contradictions and passed dates. Poll get_freshness_scan for progress.",
+        SitemapIdIn,
+        start_freshness_scan,
+        "POST",
+        "/sitemaps/{sitemap_id}/freshness-scan",
+        feature=features.STALE_DETECTION,
+    ),
+    Tool(
+        "get_freshness_scan",
+        "Get latest stale content scan",
+        "Status, page counts and number of new findings of the sitemap's most recent scan.",
+        SitemapIdIn,
+        get_freshness_scan,
+        "GET",
+        "/sitemaps/{sitemap_id}/freshness-scan",
+        read_only=True,
+        feature=features.STALE_DETECTION,
+    ),
+)
+ALL_TOOLS = TOOLS + PREVIEW_TOOLS
+TOOLS_BY_NAME = {tool.name: tool for tool in ALL_TOOLS}
+
+
+def tools_for(profile: Profile) -> tuple[Tool, ...]:
+    """The actions this account can see: the released ones plus its preview features."""
+    return TOOLS + tuple(
+        tool for tool in PREVIEW_TOOLS if features.enabled(tool.feature, profile)
+    )
 
 
 def run(tool: Tool, profile: Profile, arguments: dict) -> dict:
     """Validate arguments, enforce access and run one action for ``profile``."""
     from pydantic import ValidationError as PydanticValidationError
 
+    if tool.feature and not features.enabled(tool.feature, profile):
+        # Indistinguishable from a path that does not exist.
+        raise ServiceError("not_found", "Not found.", 404)
     if tool.needs_access and not (profile.has_access or profile.user.is_superuser):
         raise ServiceError(
             "payment_required",

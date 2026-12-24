@@ -1,3 +1,12 @@
+# 2026-12-24 — Stale content detection (staff preview)
+
+- New Findings page, visible to staff accounts only. Staleaway reads the pages of a sitemap and lists statements that look out of date: pages that contradict each other (two prices for the same plan, two support addresses, different trial lengths) and offers or events whose own date has passed.
+- Each finding shows the exact words on the page, the evidence from the other page, a suggested replacement, and Approve, Dismiss, Mark fixed and Reopen. Staleaway never changes a website. A dismissed finding is not raised again, and a later scan marks a finding fixed once the old wording is gone.
+- Scans run from the Findings page, through six new API and MCP actions, and once a week per sitemap. A weekly scan that finds something new emails the findings to the account's review recipients.
+- Nothing changes for other accounts: no navigation link, the pages and API paths answer "not found", the MCP tool list, the OpenAPI document and the public docs are unchanged, and their sitemaps are not scanned or sent to a model.
+- A quote is only kept when it is really on the page, passed dates are checked against today, and contradictions need two stored statements with different values on different pages.
+- Setup and release steps are in `docs/stale-detection.md`. Scans stay off until `STALE_DETECTION_API_KEY` is set.
+
 # 2026-12-24 — Public pages match invite-only access and pricing
 
 - The five guides and the review planner still said Staleaway was free and linked to the closed signup page. They now say it is paid after a 7-day free trial, link to /pricing, and send readers to /waitlist, where the public call-to-action click is measured.

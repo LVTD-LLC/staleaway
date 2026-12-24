@@ -10,3 +10,8 @@ Access is invite-only: visitors join a waitlist and Rasul invites each person hi
 There is one paid plan (Pro, $5.99 a month) after a 7-day free trial. Accounts created
 before paid plans launched are founding accounts and keep Pro at no charge.
 See docs/access-and-billing.md.
+
+Next step, requested December 2026 and in staff preview: detection instead of reminders
+alone. Staleaway finds statements that look out of date and proposes corrections; a person
+approves, and the person or their agent makes the change. Never publish unverified rewrites.
+See docs/stale-detection.md.

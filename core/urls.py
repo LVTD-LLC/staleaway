@@ -9,6 +9,13 @@ urlpatterns = [
     path("", views.LandingPageView.as_view(), name="landing_page"),
     path("home", views.HomeView.as_view(), name="home"),
     path("sitemap/<int:pk>", views.SitemapDetailView.as_view(), name="sitemap_detail"),
+    path("findings", views.FindingsView.as_view(), name="findings"),
+    path("findings/<int:finding_id>/decision/", views.decide_finding, name="decide_finding"),
+    path(
+        "sitemap/<int:pk>/freshness-scan/",
+        views.start_freshness_scan,
+        name="start_freshness_scan",
+    ),
     path("settings", views.UserSettingsView.as_view(), name="settings"),
     path("admin-panel", views.AdminPanelView.as_view(), name="admin_panel"),
     # access

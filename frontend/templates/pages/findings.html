@@ -1,0 +1,128 @@
+{% extends 'base_app.html' %}
+
+{% block meta %}<title>Findings - Staleaway</title>{% if scanning %}<meta http-equiv="refresh" content="10" />{% endif %}{% endblock meta %}
+
+{% block content %}
+<div class="sa-app-shell">
+  <div class="sa-page-head">
+    <div>
+      <h1>Findings{% if staff_preview %} <span class="sa-badge sa-badge-stale sa-badge-inline">Staff preview</span>{% endif %}</h1>
+      <p>{% if open_total %}<span class="sa-mark">{{ open_total }} possibly outdated fact{{ open_total|pluralize }}</span> on {{ open_pages }} page{{ open_pages|pluralize }}{% if selected_sitemap %} of this sitemap{% endif %}. Check the evidence, then approve or dismiss each one.{% else %}Staleaway reads your pages and points out statements that contradict each other or mention dates that have passed.{% endif %}</p>
+    </div>
+  </div>
+
+  {% if staff_preview %}<p class="sa-help sa-findings-preview">Only staff accounts can see this page, its emails and its API and MCP actions. Other accounts are not scanned.</p>{% endif %}
+  {% if not detection_configured %}<p class="sa-alert sa-alert-warn" role="status">Scans are off: no model is configured for this installation (<code>STALE_DETECTION_API_KEY</code>).</p>{% endif %}
+
+  {% if sitemaps %}
+  <ul role="list" class="sa-scan-list">
+    {% for sitemap in sitemaps %}
+    {% with scan=sitemap.latest_scan %}
+    <li class="sa-scan-row{% if selected_sitemap.pk == sitemap.pk %} is-selected{% endif %}">
+      <div class="sa-scan-main">
+        <p class="sa-scan-title"><a href="{% url 'findings' %}?sitemap={{ sitemap.pk }}">{{ sitemap.sitemap_url }}</a></p>
+        <p class="sa-scan-meta">
+          {% if not scan %}Not scanned yet.
+          {% elif sitemap.scan_active %}<span class="sa-badge sa-badge-stale">Scanning</span> {{ scan.page_cursor }} of {{ scan.page_ids|length }} pages read{% if scan.page_cursor >= scan.page_ids|length %}, comparing statements{% endif %}.
+          {% elif scan.in_progress %}<span class="sa-badge sa-badge-danger">Scan stopped</span> The last scan stopped responding. Start it again; pages already read are not read twice.
+          {% elif scan.status == 'failed' %}<span class="sa-badge sa-badge-danger">Scan failed</span> {{ scan.message }}
+          {% else %}Scanned {{ scan.finished_at|timesince }} ago: {{ scan.pages_checked }} page{{ scan.pages_checked|pluralize }} read, {{ scan.findings_new }} new finding{{ scan.findings_new|pluralize }}{% if scan.findings_fixed %}, {{ scan.findings_fixed }} fixed{% endif %}. {{ scan.message }}
+          {% endif %}
+          {% if sitemap.open_findings %}<a href="{% url 'findings' %}?sitemap={{ sitemap.pk }}">{{ sitemap.open_findings }} to review</a>{% endif %}
+        </p>
+      </div>
+      <form method="post" action="{% url 'start_freshness_scan' sitemap.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="show" value="{{ show }}" />
+        {% if selected_sitemap %}<input type="hidden" name="sitemap" value="{{ selected_sitemap.pk }}" />{% endif %}
+        <button type="submit" class="sa-button-secondary sa-button-small"{% if sitemap.scan_active or not detection_configured %} disabled{% endif %}>{% if scan %}Scan again{% else %}Scan now{% endif %}</button>
+      </form>
+    </li>
+    {% endwith %}
+    {% endfor %}
+  </ul>
+  <p class="sa-help" style="margin:10px 0 26px">A scan reads up to {{ max_pages|default:"150" }} pages. Each sitemap is also scanned once a week, and new findings are emailed to your review recipients.{% if selected_sitemap %} <a href="{% url 'findings' %}{% if show != 'open' %}?show={{ show }}{% endif %}">Show all sitemaps</a>{% endif %}</p>
+
+  <nav class="sa-tabs" aria-label="Findings by status">
+    {% for value, label, total in tabs %}
+    <a href="{% url 'findings' %}?show={{ value }}{% if selected_sitemap %}&amp;sitemap={{ selected_sitemap.pk }}{% endif %}"{% if value == show %} aria-current="page"{% endif %}>{{ label }} <span>{{ total }}</span></a>
+    {% endfor %}
+  </nav>
+
+  {% if findings %}
+  <ul role="list" class="sa-findings">
+    {% for finding in findings %}
+    <li class="sa-finding sa-finding-{{ finding.severity }}" id="finding-{{ finding.pk }}">
+      <div class="sa-finding-head">
+        <div>
+          <p class="sa-finding-tags">
+            <span class="sa-badge {% if finding.severity == 'high' %}sa-badge-danger{% elif finding.severity == 'medium' %}sa-badge-stale{% endif %}">{{ finding.get_severity_display }}</span>
+            <span class="sa-badge">{{ finding.get_kind_display }}</span>
+            {% if finding.status == 'fixed' %}<span class="sa-badge sa-badge-fresh">Fixed{% if finding.fixed_detected %} · seen on rescan{% endif %}</span>{% endif %}
+          </p>
+          <h2>{{ finding.title }}</h2>
+          <p class="sa-finding-page">On <a href="{{ finding.page.url }}" target="_blank" rel="noopener noreferrer">{{ finding.page.url }}</a></p>
+        </div>
+      </div>
+      <p class="sa-finding-why">{{ finding.explanation }}</p>
+      <div class="sa-finding-diff">
+        <div>
+          <p class="sa-finding-label">The page says</p>
+          <blockquote><span class="sa-mark">{{ finding.original_text }}</span></blockquote>
+        </div>
+        <div>
+          <p class="sa-finding-label">Suggested replacement</p>
+          {% if finding.suggested_text %}<blockquote class="sa-finding-new">{{ finding.suggested_text }}</blockquote>{% else %}<p class="sa-help">{% if finding.kind == 'expired' %}Remove it or update the date.{% else %}Update it to match the evidence below.{% endif %}</p>{% endif %}
+        </div>
+      </div>
+      {% if finding.evidence %}
+      <div class="sa-finding-evidence">
+        <p class="sa-finding-label">Evidence</p>
+        <ul role="list">
+          {% for item in finding.evidence %}
+          <li>{% if item.quote != finding.original_text %}“{{ item.quote }}” {% if item.note %}<span class="sa-muted">({{ item.note }})</span>{% endif %}{% else %}{{ item.note }}, according to the page itself.{% endif %}{% if item.url != finding.page.url %} <span class="sa-muted">on</span> <a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.url }}</a>{% endif %}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      <form method="post" action="{% url 'decide_finding' finding.pk %}" class="sa-finding-actions">
+        {% csrf_token %}
+        <input type="hidden" name="show" value="{{ show }}" />
+        {% if selected_sitemap %}<input type="hidden" name="sitemap" value="{{ selected_sitemap.pk }}" />{% endif %}
+        <span class="sa-muted">Found {{ finding.created_at|date:"M j, Y" }}{% if finding.decided_at %} · decided {{ finding.decided_at|date:"M j, Y" }}{% endif %}</span>
+        <span class="sa-finding-buttons">
+          {% if finding.status == 'open' %}
+          <button type="submit" name="decision" value="dismiss" class="sa-button-secondary sa-button-small">Dismiss</button>
+          <button type="submit" name="decision" value="approve" class="sa-button sa-button-small">Approve fix</button>
+          {% elif finding.status == 'approved' %}
+          <button type="submit" name="decision" value="reopen" class="sa-button-secondary sa-button-small">Move back</button>
+          <button type="submit" name="decision" value="fixed" class="sa-button sa-button-small">Mark fixed</button>
+          {% else %}
+          <button type="submit" name="decision" value="reopen" class="sa-button-secondary sa-button-small">Reopen</button>
+          {% endif %}
+        </span>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="sa-help" style="margin-top:16px">Staleaway never changes your website. Approving records that you agree; you or your agent make the correction, and the next scan marks the finding fixed once the old wording is gone.</p>
+  {% else %}
+  <div class="sa-empty">
+    {% if show == 'open' %}
+    <h2>Nothing to review</h2>
+    <p>{% if scanning %}A scan is running. This page refreshes on its own.{% else %}No open findings{% if selected_sitemap %} for this sitemap{% endif %}. Run a scan above, or wait for the weekly one.{% endif %}</p>
+    {% else %}
+    <h2>Nothing here yet</h2>
+    <p>Findings you {% if show == 'approved' %}approve{% elif show == 'dismissed' %}dismiss{% else %}fix{% endif %} are listed here.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% else %}
+  <div class="sa-empty">
+    <h2>Add a sitemap first</h2>
+    <p>Findings come from scanning the pages of a sitemap.</p>
+    <p style="margin-top:18px"><a href="{% url 'home' %}" class="sa-button">Go to sitemaps</a></p>
+  </div>
+  {% endif %}
+</div>
+{% endblock content %}

@@ -13,7 +13,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.core.cache import cache
 from django.db.models import Count, Q
-from django.http import HttpResponse, HttpResponseBadRequest
+from django.http import Http404, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.views.decorators.csrf import csrf_exempt
@@ -21,14 +21,16 @@ from django.views.decorators.http import require_POST
 from django.views.generic import DetailView, FormView, ListView, TemplateView, UpdateView
 from django_q.tasks import async_task
 
-from core import billing, waitlist
+from core import billing, freshness, freshness_llm, waitlist
 from core.blog_publishing import is_repository_post
-from core.choices import BlogPostStatus, WaitlistStatus
+from core.choices import BlogPostStatus, FindingStatus, WaitlistStatus
+from core.features import stale_detection_enabled
 from core.forms import ProfileUpdateForm, SitemapForm, SitemapSettingsForm, WaitlistForm
 from core.models import (
     ApiToken,
     BlogPost,
     Feedback,
+    Finding,
     OAuthGrant,
     Page,
     Profile,
@@ -470,6 +472,129 @@ class SitemapDetailView(AccessRequiredMixin, DetailView):
             "excluded": len(pages) - len(tracked),
         }
         return context
+
+
+FINDING_TABS = (
+    (FindingStatus.OPEN, "To review"),
+    (FindingStatus.APPROVED, "Approved"),
+    (FindingStatus.FIXED, "Fixed"),
+    (FindingStatus.DISMISSED, "Dismissed"),
+)
+FINDINGS_PAGE_LIMIT = 200
+
+
+def _require_stale_detection(request):
+    """Outside the feature's audience the pages do not exist."""
+    if not stale_detection_enabled(request.user.profile):
+        raise Http404
+
+
+class FindingsView(AccessRequiredMixin, TemplateView):
+    """Stale content findings with their evidence, for a person to approve or dismiss."""
+
+    template_name = "pages/findings.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            _require_stale_detection(request)
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        profile = self.request.user.profile
+        show = self.request.GET.get("show", FindingStatus.OPEN)
+        if show not in FindingStatus.values:
+            show = FindingStatus.OPEN
+        sitemaps = list(Sitemap.objects.filter(profile=profile).order_by("-created_at"))
+        selected = next(
+            (s for s in sitemaps if str(s.pk) == self.request.GET.get("sitemap", "")), None
+        )
+        findings = Finding.objects.filter(profile=profile)
+        if selected:
+            findings = findings.filter(sitemap=selected)
+        counts = dict(findings.values_list("status").annotate(total=Count("pk")))
+        severity_order = {"high": 0, "medium": 1, "low": 2}
+        shown = sorted(
+            findings.filter(status=show).select_related("page", "sitemap")[:FINDINGS_PAGE_LIMIT],
+            key=lambda finding: (severity_order.get(finding.severity, 1), -finding.pk),
+        )
+        open_by_sitemap = dict(
+            Finding.objects.filter(profile=profile, status=FindingStatus.OPEN)
+            .values_list("sitemap_id")
+            .annotate(total=Count("pk"))
+        )
+        for sitemap in sitemaps:
+            sitemap.latest_scan = freshness.latest_scan(sitemap)
+            sitemap.scan_active = freshness.is_active(sitemap.latest_scan)
+            sitemap.open_findings = open_by_sitemap.get(sitemap.pk, 0)
+        open_findings = findings.filter(status=FindingStatus.OPEN)
+        context.update(
+            show=show,
+            selected_sitemap=selected,
+            sitemaps=sitemaps,
+            findings=shown,
+            tabs=[(value, label, counts.get(value, 0)) for value, label in FINDING_TABS],
+            open_total=counts.get(FindingStatus.OPEN, 0),
+            open_pages=open_findings.values("page_id").distinct().count(),
+            scanning=any(s.scan_active for s in sitemaps),
+            detection_configured=freshness_llm.configured(),
+            max_pages=settings.STALE_DETECTION_MAX_PAGES,
+            staff_preview=settings.STALE_DETECTION_AUDIENCE != "all",
+        )
+        return context
+
+
+def _findings_return(request):
+    target = reverse("findings")
+    show = request.POST.get("show", "")
+    sitemap = request.POST.get("sitemap", "")
+    query = []
+    if show in FindingStatus.values and show != FindingStatus.OPEN:
+        query.append(f"show={show}")
+    if sitemap.isdigit():
+        query.append(f"sitemap={sitemap}")
+    return redirect(target + ("?" + "&".join(query) if query else ""))
+
+
+@require_POST
+@login_required
+def decide_finding(request, finding_id):
+    _require_stale_detection(request)
+    finding = get_object_or_404(Finding, pk=finding_id, profile=request.user.profile)
+    decision = request.POST.get("decision", "")
+    if decision == "fixed":
+        if finding.status != FindingStatus.DISMISSED:
+            freshness.mark_fixed(finding)
+            messages.success(request, "Marked as fixed.")
+    elif decision in {"approve", "dismiss", "reopen"}:
+        freshness.decide(finding, decision)
+        messages.success(
+            request,
+            {
+                "approve": "Approved. It stays in Approved until the page is corrected.",
+                "dismiss": "Dismissed. This finding will not be raised again.",
+                "reopen": "Moved back to To review.",
+            }[decision],
+        )
+    else:
+        return HttpResponseBadRequest("Unknown decision")
+    return _findings_return(request)
+
+
+@require_POST
+@login_required
+def start_freshness_scan(request, pk):
+    _require_stale_detection(request)
+    user = request.user
+    if not (user.is_superuser or user.profile.has_access):
+        return redirect("billing")
+    sitemap = get_object_or_404(Sitemap, pk=pk, profile=user.profile)
+    try:
+        freshness.start_scan(sitemap)
+        messages.success(request, "Scan started. This page updates as it runs.")
+    except freshness.ScanNotStarted as error:
+        messages.error(request, error.message)
+    return _findings_return(request)
 
 
 class AccountSignupView(SignupView):

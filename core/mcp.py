@@ -12,7 +12,7 @@ from django.conf import settings
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 
-from core import services
+from core import features, services
 from core.api.v1 import MAX_BODY_BYTES, bearer_profile
 from staleaway.utils import get_staleaway_logger
 
@@ -31,9 +31,18 @@ INSTRUCTIONS = (
 PARSE_ERROR, INVALID_REQUEST, METHOD_NOT_FOUND, INVALID_PARAMS = -32700, -32600, -32601, -32602
 
 
-def tool_definitions() -> list[dict]:
+PREVIEW_INSTRUCTIONS = (
+    " Stale content detection: list_findings returns statements that look out of date with "
+    "evidence and a suggested replacement. Check the evidence before acting. Approve or "
+    "dismiss with decide_finding only on the person's say-so, make corrections as a change "
+    "the person reviews (for example a pull request), and call mark_finding_fixed once the "
+    "correction is live."
+)
+
+
+def tool_definitions(profile=None) -> list[dict]:
     definitions = []
-    for tool in services.TOOLS:
+    for tool in services.tools_for(profile) if profile else services.TOOLS:
         schema = tool.input.model_json_schema()
         schema.pop("title", None)
         schema.setdefault("type", "object")
@@ -66,6 +75,8 @@ def _error(message_id, code: int, message: str) -> dict:
 
 def _call_tool(profile, params: dict) -> dict:
     tool = services.TOOLS_BY_NAME.get(params.get("name"))
+    if tool and tool.feature and not features.enabled(tool.feature, profile):
+        tool = None
     if not tool:
         raise LookupError(f"Unknown tool: {params.get('name')}")
     arguments = params.get("arguments") or {}
@@ -106,13 +117,18 @@ def handle(profile, message) -> dict | None:
                 "protocolVersion": version,
                 "capabilities": {"tools": {"listChanged": False}},
                 "serverInfo": SERVER_INFO,
-                "instructions": INSTRUCTIONS,
+                "instructions": INSTRUCTIONS
+                + (
+                    PREVIEW_INSTRUCTIONS
+                    if features.enabled(features.STALE_DETECTION, profile)
+                    else ""
+                ),
             },
         )
     if method == "ping":
         return _result(message_id, {})
     if method == "tools/list":
-        return _result(message_id, {"tools": tool_definitions()})
+        return _result(message_id, {"tools": tool_definitions(profile)})
     if method == "tools/call":
         try:
             return _result(message_id, _call_tool(profile, params))
