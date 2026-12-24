@@ -25,7 +25,7 @@ That matters if you plan to sort your pages by age and start with the oldest. Wh
   &lt;lastmod&gt;2026-11-03&lt;/lastmod&gt;
 &lt;/url&gt;</code></pre>
 
-The [Sitemaps protocol](https://www.sitemaps.org/protocol.html) says it must be the date the page was last modified, "not when the sitemap is generated". Google is stricter about what counts. It wants the date of the last [significant update](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap), such as a change to the main content, the structured data or the links. A new copyright year in the footer does not count.
+The [Sitemaps protocol](https://www.sitemaps.org/protocol.html) says it must be the date the page was last modified, "not when the sitemap is generated". Google is stricter about what counts. It wants the date of the last [significant update](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap), such as a change to the main content, the structured data or the links. A new [copyright year in the footer](/blog/website-copyright-year) does not count.
 
 ### Which lastmod date formats are valid?
 

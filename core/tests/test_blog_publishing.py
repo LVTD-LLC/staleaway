@@ -231,6 +231,7 @@ def test_repository_manifests_publish_and_render(client, settings):
         "content-review-vs-change-monitoring",
         "find-outdated-website-content",
         "sitemap-lastmod",
+        "website-copyright-year",
     }
     for desired, _previous_digest in publications:
         desired.save(force_insert=True)
@@ -314,7 +315,42 @@ def test_repository_manifests_publish_and_render(client, settings):
                 "/tools/last-updated-checker",
             ):
                 assert f'href="{href}"' in html
+        if post.slug == "website-copyright-year":
+            assert data["BlogPosting"]["headline"] == post.title
+            assert "HowTo" not in data
+            assert len(data["FAQPage"]["mainEntity"]) == 3
+            article = BeautifulSoup(html, "html.parser").select_one("article")
+            visible = article.get_text(" ", strip=True)
+            for question in data["FAQPage"]["mainEntity"]:
+                assert question["name"] in visible
+                assert question["acceptedAnswer"]["text"] in visible
+            assert len(article.select("table")) == 3
+            assert "```" not in visible
+            # Code samples must show their markup and never run in the reader's page.
+            assert article.find("script") is None
+            code = "\n".join(block.get_text() for block in article.select("pre > code"))
+            for sample in (
+                'getElementById("copyright-year").textContent = new Date().getFullYear();',
+                "add_shortcode( 'current_year', function () {",
+                "{{ 'now' | date: '%Y' }}",
+                "{{ time.Now.Year }}",
+            ):
+                assert sample in code
+            for link in article.select('a[href^="#"]'):
+                assert article.find(id=link["href"][1:]) is not None
+            for href in (
+                "/tools/last-updated-checker",
+                "/blog/sitemap-lastmod",
+                "/blog/find-outdated-website-content",
+                "/blog/website-content-review-checklist",
+                "/pricing",
+                "/waitlist",
+            ):
+                assert f'href="{href}"' in html
+        if post.slug == "sitemap-lastmod":
+            assert 'href="/blog/website-copyright-year"' in html
         if post.slug == "find-outdated-website-content":
+            assert 'href="/blog/website-copyright-year"' in html
             assert 'href="/blog/sitemap-lastmod"' in html
         if post.slug == "find-your-website-sitemap":
             assert "worksheet" in html.lower()

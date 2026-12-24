@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "slug": "website-copyright-year",
+  "title": "Website copyright year: should you update it?",
+  "description": "What the copyright year in a website footer means, which year to show, tested code to update it automatically, and what we found on 840 home pages.",
+  "tags": "website maintenance, copyright year, website footer",
+  "author": "Staleaway",
+  "content_sha256": "aeda4d26e1c93ca06f1ea1e405fad8d763da0588ec0bdfd7bcafc813189c235c",
+  "expected_previous_sha256": null
+}

@@ -1,3 +1,8 @@
+# 2026-12-24 — Guide: should you update your website's copyright year?
+
+- New guide at /blog/website-copyright-year: what the year in a copyright notice means, which year to show, code that updates it automatically (HTML, WordPress, Shopify, Hugo), what to check in January, and an original check of 840 public home pages.
+- The `lastmod` guide and the outdated-content guide link to it where they mention copyright-year edits.
+
 # 2026-12-24 — Stale content detection (staff preview)
 
 - New Findings page, visible to staff accounts only. Staleaway reads the pages of a sitemap and lists statements that look out of date: pages that contradict each other (two prices for the same plan, two support addresses, different trial lengths) and offers or events whose own date has passed.
