@@ -243,4 +243,38 @@
 }
 </script>
 {% endif %}
+{% if repository_authored and blog_post.slug == 'website-copyright-year' %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Do I need a copyright notice on my website?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not for protection in the US or the UK. In the US, notices have been optional for works published since March 1, 1989. A notice still tells people who owns the content and whom to ask for permission."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should the footer show the first year or the current year?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Show both if you keep publishing, for example 2019–2026. If the site has not changed since it was published, the first year alone is accurate."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does updating the copyright year help SEO?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "We found nothing in Google's documentation that says it does. Google's sitemap guidance says that an update to the copyright date is not a significant change to a page."
+      }
+    }
+  ]
+}
+</script>
+{% endif %}
 {% endblock schema %}

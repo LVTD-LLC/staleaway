@@ -67,3 +67,9 @@ The initial sitemap contains three URLs. The public footer repair links the blog
 - Boundaries: `/tools/content-inventory` owns stated dates for a whole sitemap; `/blog/sitemap-lastmod` owns what `lastmod` means and whether to trust it; `/blog/find-outdated-website-content` owns finding outdated content.
 - Outbound: `/tools/sitemap-finder`, `/tools/content-inventory`, `/waitlist` and, only while published, the lastmod, outdated-content and checklist guides.
 - Anchor variants: website last updated checker; check when a page was updated.
+
+## December 24, 2026 — website copyright year guide
+
+- `/blog/website-copyright-year`: sole owner of "website copyright year", "should you update the copyright year" and "update copyright year automatically" intent, with an original check of 840 home pages. Inbound: `/blog` (listing), `/blog/sitemap-lastmod` (what lastmod means) and `/blog/find-outdated-website-content` (last-modified date section).
+- Outbound: `/tools/last-updated-checker`, `/blog/sitemap-lastmod`, `/blog/find-outdated-website-content`, `/blog/website-content-review-checklist`, `/pricing`, `/waitlist`.
+- Anchor variants: copyright year in the footer; updating the copyright year; which copyright year to show on a website.
