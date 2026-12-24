@@ -6,10 +6,11 @@
 - Inbound from `/` and `/tools`; outbound to the published-only checklist/log and sitemap guide, both existing free tools and the real homepage setup workflow.
 - Anchor variants: documentation review reminders; public documentation review workflow. No relevant sibling audience or standalone feature route exists; do not fabricate either.
 
-- `/`: free website content review reminders; product/activation owner.
+- `/`: website content review reminders; product/activation owner.
 - `/blog`: publication hub; no published articles in the 2026-10-09 sitemap.
 - `/uses`: technology transparency and trust, not an acquisition keyword target.
-- `/accounts/signup/`: account creation destination, not an editorial landing page.
+- `/waitlist`: where every public call to action leads since 2026-12-23. `/accounts/signup/` only works with an invitation; do not link to it.
+- `/pricing`: the plan and trial. Linked from the five guides, the planner and the three audience pages since 2026-12-24.
 
 The initial sitemap contains three URLs. The public footer repair links the blog and technology page from the other public pages. Do not expose private app URLs in editorial content.
 
@@ -57,12 +58,12 @@ The initial sitemap contains three URLs. The public footer repair links the blog
 ## December 22, 2026 — sitemap lastmod guide
 
 - `/blog/sitemap-lastmod`: sole owner of "sitemap lastmod" meaning, format and reliability intent, with an original study of 342 public sitemaps. Inbound: `/blog` (listing), `/tools/content-inventory` (result note and CSV steps, only while published) and `/blog/find-outdated-website-content` (last-modified date section).
-- Outbound: `/tools/sitemap-finder`, `/tools/content-inventory`, `/blog/find-outdated-website-content`, `/blog/website-content-review-checklist`, `/accounts/signup/`.
+- Outbound: `/tools/sitemap-finder`, `/tools/content-inventory`, `/blog/find-outdated-website-content`, `/blog/website-content-review-checklist`, `/tools/last-updated-checker`, `/waitlist`, `/pricing`.
 - Anchor variants: can you trust sitemap lastmod dates; check whether lastmod dates can be trusted; how to tell if your sitemap's lastmod dates are reliable.
 
 ## December 23, 2026 — website last updated checker
 
-- `/tools/last-updated-checker`: sole owner of "when was a website / web page last updated" and "last updated checker" intent (one page at a time). Inbound: `/tools`, `/tools/sitemap-finder` (what to do with the sitemap, step 3) and `/tools/content-inventory` (what to do with the CSV).
+- `/tools/last-updated-checker`: sole owner of "when was a website / web page last updated" and "last updated checker" intent (one page at a time). Inbound: `/tools`, `/tools/sitemap-finder` (what to do with the sitemap, step 3), `/tools/content-inventory` (what to do with the CSV), `/blog/sitemap-lastmod` (step 3 of the five-minute check) and `/blog/find-outdated-website-content` (last-modified date section); guide links added 2026-12-24.
 - Boundaries: `/tools/content-inventory` owns stated dates for a whole sitemap; `/blog/sitemap-lastmod` owns what `lastmod` means and whether to trust it; `/blog/find-outdated-website-content` owns finding outdated content.
-- Outbound: `/tools/sitemap-finder`, `/tools/content-inventory`, `/accounts/signup/` and, only while published, the lastmod, outdated-content and checklist guides.
+- Outbound: `/tools/sitemap-finder`, `/tools/content-inventory`, `/waitlist` and, only while published, the lastmod, outdated-content and checklist guides.
 - Anchor variants: website last updated checker; check when a page was updated.

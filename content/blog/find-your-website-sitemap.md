@@ -183,7 +183,7 @@ After importing, use the [mismatch record](#reconcile-review-inventory) for expe
 
 <h2 id="verify-imported-pages">5. Import and verify listed pages</h2>
 
-To use the list for reminders, [create a free Staleaway account](/accounts/signup/) or sign in to your existing account. In the dashboard, enter the full XML address in **Sitemap URL** and choose **Add Sitemap**. Import runs in the background. Open the sitemap entry and check which intended pages appeared.
+To use the list for reminders, sign in to your Staleaway account. New accounts are by invitation, so [join the waitlist](/waitlist) if you do not have one. Staleaway is paid after a 7-day free trial ([see pricing](/pricing)). In the dashboard, enter the full XML address in **Sitemap URL** and choose **Add Sitemap**. Import runs in the background. Open the sitemap entry and check which intended pages appeared.
 
 **A successful add is not proof that every page was imported.** A fetch or XML error in one child can leave a partial list, and traversal limits can stop a broad index. There is no promised completion time. If the list stays empty or differs from the input, recheck the public XML and the selected child with your site maintainer; do not keep adding duplicate entries to test whether waiting helped.
 

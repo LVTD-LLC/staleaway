@@ -261,7 +261,7 @@ def test_repository_manifests_publish_and_render(client, settings):
             assert "Fictional examples" in visible
             assert 'href="/tools/content-review-planner"' in html
             assert 'href="/blog/website-content-review-checklist"' in html
-            assert 'href="/accounts/signup/"' in html
+            assert 'href="/waitlist"' in html
         if post.slug == "website-content-review-checklist":
             assert 'href="/tools/content-inventory"' in html
             assert 'href="/blog/find-outdated-website-content"' in html
@@ -286,7 +286,8 @@ def test_repository_manifests_publish_and_render(client, settings):
                 "/blog/website-content-review-checklist",
                 "/tools/content-review-planner",
                 "/blog/content-review-vs-change-monitoring",
-                "/accounts/signup/",
+                "/waitlist",
+                "/tools/last-updated-checker",
                 "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap",
                 "https://support.google.com/webmasters/answer/17011165",
             ):
@@ -309,14 +310,15 @@ def test_repository_manifests_publish_and_render(client, settings):
                 "/tools/sitemap-finder",
                 "/blog/find-outdated-website-content",
                 "/blog/website-content-review-checklist",
-                "/accounts/signup/",
+                "/waitlist",
+                "/tools/last-updated-checker",
             ):
                 assert f'href="{href}"' in html
         if post.slug == "find-outdated-website-content":
             assert 'href="/blog/sitemap-lastmod"' in html
         if post.slug == "find-your-website-sitemap":
             assert "worksheet" in html.lower()
-            assert 'href="/accounts/signup/"' in html
+            assert 'href="/waitlist"' in html
             assert 'href="/blog/website-content-review-checklist"' in html
             assert 'href="/tools/sitemap-finder"' in html
             assert 'href="/tools/content-inventory"' in html

@@ -66,7 +66,7 @@ def test_inventory_discovery_and_precise_sitemap_dates(client):
     for suffix in [path, "/tools", "/"]:
         expected = {path: "2026-12-20", "/tools": "2026-12-23"}.get(suffix, "2026-12-23")
         assert next(value for url, value in entries.items() if url.endswith(suffix)) == expected
-    assert next(value for url, value in entries.items() if url.endswith("/tools/content-review-planner")) == "2026-11-05"
+    assert next(value for url, value in entries.items() if url.endswith("/tools/content-review-planner")) == "2026-12-24"
 
 
 def test_inventory_never_receives_or_persists_comparison_values(client, settings):

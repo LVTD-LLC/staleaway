@@ -41,20 +41,19 @@ class StaticViewSitemap(sitemaps.Sitemap):
     def lastmod(self, item):
         if item in {"landing_page", "pricing", "waitlist", "api_docs"}:
             return date(2026, 12, 23)
-        if item == "for_wordpress":
-            return date(2026, 12, 22)
-        if item == "for_documentation":
-            return date(2026, 12, 18)
+        if item in {
+            "for_nonprofits",
+            "for_documentation",
+            "for_wordpress",
+            "content_review_planner",
+        }:
+            return date(2026, 12, 24)
         if item == "content_inventory_compare":
             return date(2026, 12, 20)
         if item == "sitemap_finder":
             return date(2026, 12, 23)
         if item in {"content_inventory", "last_updated_checker", "tools"}:
             return date(2026, 12, 23)
-        if item == "for_nonprofits":
-            return date(2026, 11, 2)
-        if item == "content_review_planner":
-            return date(2026, 11, 5)
         return None
 
     def location(self, item):

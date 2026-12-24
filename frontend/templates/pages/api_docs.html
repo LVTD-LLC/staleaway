@@ -1,9 +1,19 @@
 {% extends 'base_landing.html' %}
+{% load static %}
 {% block meta %}
 <title>Staleaway API and MCP Server for AI Agents</title>
 <meta name="description" content="Connect an AI agent to Staleaway over MCP, or use the REST API. Every action on the site is available: sitemaps, pages, schedules, recipients and billing." />
 <meta name="robots" content="index, follow" />
 <link rel="canonical" href="{{ site_url }}{% url 'api_docs' %}" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Staleaway API and MCP Server for AI Agents" />
+<meta property="og:description" content="Connect an AI agent to Staleaway over MCP, or use the REST API. Every action on the site is available: sitemaps, pages, schedules, recipients and billing." />
+<meta property="og:url" content="{{ site_url }}{% url 'api_docs' %}" />
+<meta property="og:image" content="{{ site_url }}{% static 'vendors/images/og.png' %}" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Staleaway API and MCP Server for AI Agents" />
+<meta name="twitter:description" content="Connect an AI agent to Staleaway over MCP, or use the REST API. Every action on the site is available: sitemaps, pages, schedules, recipients and billing." />
+<meta name="twitter:image" content="{{ site_url }}{% static 'vendors/images/og.png' %}" />
 {% endblock meta %}
 {% block content %}
 <div class="sa-tool-page sa-shell">

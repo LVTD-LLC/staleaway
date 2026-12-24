@@ -160,13 +160,13 @@ Check your existing CMS workflow before adding another tool. If it already gives
 
 <h2 id="staleaway-fit">When Staleaway is the right fit</h2>
 
-Staleaway is for a small human-review habit: add a sitemap, choose reminder settings and receive a few pages by email. All features are currently free. If you need help finding your starting list, follow the [sitemap-finding guide](/blog/find-your-website-sitemap).
+Staleaway is for a small human-review habit: add a sitemap, choose reminder settings and receive a few pages by email. It is a paid app with a 7-day free trial, and new accounts are by invitation ([see pricing](/pricing)). If you need help finding your starting list, follow the [sitemap-finding guide](/blog/find-your-website-sitemap).
 
 The current reminder selection picks randomly from eligible unreviewed pages. Choosing daily, weekly or monthly settings does not guarantee that every page will be reviewed, or reviewed again, at that interval. Keep deliberate full-site coverage in your own plan.
 
 The [current review-link implementation](https://github.com/LVTD-LLC/staleaway/blob/437c52d43adbfcbf88ab830de8ea2b0b57d44baf/core/views.py) marks the page reviewed and redirects you to it when you open the link. That action does not establish that you read the page carefully, confirmed its facts or finished a correction. Keep unfinished work in your own record.
 
-Choose another product when your immediate need is automated change detection, uptime or technical fault monitoring. Staleaway does not audit or rewrite your content. If its reminder workflow fits, [create a free account](/accounts/signup/) and start with a manageable review list.
+Choose another product when your immediate need is automated change detection, uptime or technical fault monitoring. Staleaway does not audit or rewrite your content. If its reminder workflow fits, [join the waitlist](/waitlist). Once you are invited, start with a manageable review list.
 
 <h2 id="common-decisions">Common decisions</h2>
 

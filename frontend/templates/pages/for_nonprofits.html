@@ -2,7 +2,7 @@
 {% load static %}
 {% block meta %}
 <title>Website content review for nonprofits | Staleaway</title>
-<meta name="description" content="Free website content review reminders for nonprofits. Revisit public program and volunteer pages, with clear limits for urgent updates and deadlines." />
+<meta name="description" content="Website content review reminders for nonprofits. Revisit public program and volunteer pages, with clear limits for urgent updates and deadlines." />
 <meta name="robots" content="index, follow" />
 <link rel="canonical" href="{{ site_url }}{% url 'for_nonprofits' %}" />
 <meta property="og:type" content="website" />
@@ -23,7 +23,7 @@
     <h1>Website content review reminders for nonprofits</h1>
     <p>Staleaway helps nonprofit website editors revisit public program, volunteer and contact pages with scheduled email reminders. Add an XML sitemap, choose an email cadence and review the pages you receive. Keep urgent service changes and fixed publication deadlines in your own calendar or CMS workflow; reminders do not guarantee per-page coverage.</p>
     <p><a href="#nonprofit-fit">Fit</a> · <a href="#nonprofit-next-action">Examples and next actions</a> · <a href="#nonprofit-handover">Volunteer handover</a> · <a href="#nonprofit-start">Setup</a> · <a href="#nonprofit-questions">Limits</a></p>
-    <p>By Staleaway · Published <time datetime="2026-10-23">October 23, 2026</time> · Updated <time datetime="2026-11-02">November 2, 2026</time></p>
+    <p>By Staleaway · Published <time datetime="2026-10-23">October 23, 2026</time> · Updated <time datetime="2026-12-24">December 24, 2026</time></p>
     <a class="sa-button" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'waitlist' %}{% endif %}">Join the waitlist ↗</a>
   </header>
   <article class="sa-tool-copy" aria-label="Nonprofit reminder fit and setup">
@@ -107,7 +107,7 @@
         <li>Choose your email cadence and pages per email. Reserve time for the human review.</li>
         <li>Use a real reminder to open a page while signed in. Confirm facts with the responsible person and record unfinished work separately.</li>
       </ol>
-      <p>Staleaway has one plan: $5.99 a month after a 7-day free trial, with every feature included. There is no separate nonprofit tier. If an existing CMS review queue or calendar already prompts the right person reliably, keeping that workflow may be enough.</p>
+      <p>Staleaway has <a href="{% url 'pricing' %}">one plan</a>: ${{ pro_price }} a month after a 7-day free trial, with every feature included. There is no separate nonprofit tier. If an existing CMS review queue or calendar already prompts the right person reliably, keeping that workflow may be enough.</p>
     </section>
     <section aria-labelledby="nonprofit-questions">
       <h2 id="nonprofit-questions">Before you choose reminders</h2>
@@ -132,8 +132,8 @@
 </div>
 {% endblock %}
 {% block schema %}
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Website content review reminders for nonprofits","url":"{{ site_url|escapejs }}{% url 'for_nonprofits' %}","description":"Email reminders for routine public-page reviews. Keep urgent changes and fixed deadlines in your own calendar or CMS.","datePublished":"2026-10-23","dateModified":"2026-11-02","author":{"@type":"Organization","name":"Staleaway","url":"{{ site_url|escapejs }}/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Website content review reminders for nonprofits","url":"{{ site_url|escapejs }}{% url 'for_nonprofits' %}","description":"Email reminders for routine public-page reviews. Keep urgent changes and fixed deadlines in your own calendar or CMS.","datePublished":"2026-10-23","dateModified":"2026-12-24","author":{"@type":"Organization","name":"Staleaway","url":"{{ site_url|escapejs }}/"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"{{ site_url|escapejs }}/"},{"@type":"ListItem","position":2,"name":"For nonprofits","item":"{{ site_url|escapejs }}{% url 'for_nonprofits' %}"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Staleaway","url":"{{ site_url|escapejs }}/","applicationCategory":"ProductivityApplication","operatingSystem":"Web","description":"Scheduled email reminders for human website content reviews.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Staleaway","url":"{{ site_url|escapejs }}/","applicationCategory":"ProductivityApplication","operatingSystem":"Web","description":"Scheduled email reminders for human website content reviews.","offers":{"@type":"Offer","url":"{{ site_url|escapejs }}{% url 'pricing' %}","price":"{{ pro_price }}","priceCurrency":"USD","priceSpecification":{"@type":"UnitPriceSpecification","price":"{{ pro_price }}","priceCurrency":"USD","referenceQuantity":{"@type":"QuantitativeValue","value":1,"unitCode":"MON"}}}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is this a nonprofit website maintenance service?","acceptedAnswer":{"@type":"Answer","text":"No. Staleaway sends content review reminders. It does not provide website backups, security updates, uptime monitoring, donation processing, accessibility certification or a managed editing service."}},{"@type":"Question","name":"Will every page be checked by our next event?","acceptedAnswer":{"@type":"Answer","text":"No. Email cadence does not guarantee review coverage or a per-page deadline. Put an event launch, registration closure or other fixed date in your own calendar or CMS workflow, and check the affected pages directly."}},{"@type":"Question","name":"Can several volunteers independently approve pages?","acceptedAnswer":{"@type":"Answer","text":"No. Staleaway has no team approval or assignment workflow. Review links are tied to the owning account. Colleagues can confirm facts outside the app; the account owner remains responsible for using its review links."}},{"@type":"Question","name":"Should we add private beneficiary or donor information?","acceptedAnswer":{"@type":"Answer","text":"No. Use this workflow for public website pages. Keep private records, unpublished documents and credentials in your existing restricted systems, not in a public sitemap or a shared review note."}}]}</script>
 {% endblock %}

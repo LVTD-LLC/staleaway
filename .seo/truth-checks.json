@@ -23,5 +23,22 @@
     ],
     "must_not_match": ["disable all notifications", "uncheck all.*pause"],
     "flags": "i"
+  },
+  {
+    "claim": "Public pages do not call the app or an account free, and do not link to closed signup",
+    "paths": [
+      "content/blog/content-review-vs-change-monitoring.md",
+      "content/blog/find-outdated-website-content.md",
+      "content/blog/find-your-website-sitemap.md",
+      "content/blog/sitemap-lastmod.md",
+      "content/blog/website-content-review-checklist.md",
+      "frontend/templates/tools/review_planner_content.html"
+    ],
+    "must_not_match": [
+      "currently free",
+      "free (Staleaway )?account",
+      "/accounts/signup/"
+    ],
+    "flags": "i"
   }
 ]

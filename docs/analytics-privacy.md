@@ -33,7 +33,7 @@ Those signals cannot be treated as measured after this boundary change.
 
 Anonymous public pages also emit `public_signup_cta_clicked` with
 `measurement_version = 'public-cta-v1'` for trusted primary-button or keyboard
-clicks on the same-origin `/accounts/signup/` link, including nested icons and
+clicks on the same-origin `/waitlist` link (`/accounts/signup/` before 2026-12-23), including nested icons and
 modified primary clicks. It uses the same anonymous UUID and bounded properties
 as public pageviews. Only the canonical **source page** is sent: no destination,
 link text, placement, DOM attributes, query, fragment or form/tool values.
