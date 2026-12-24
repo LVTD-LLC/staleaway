@@ -7,7 +7,7 @@ from xml.etree import ElementTree
 import pytest
 from bs4 import BeautifulSoup
 
-from core.blog_publishing import publish_repository_posts
+from core.blog_publishing import load_publications
 from core.tests.test_public_seo import schemas
 
 pytestmark = pytest.mark.django_db
@@ -18,7 +18,8 @@ LOC = "{http://www.sitemaps.org/schemas/sitemap/0.9}loc"
 STALE_ACCESS_CLAIMS = re.compile(
     r"features are (currently |all )?free|free (staleaway )?account|currently free"
     r"|free (reminder )?(tool|app) for the schedule|our free (reminder )?(tool|app)"
-    r"|staleaway is (a )?free|sign up (for )?free",
+    r"|staleaway is (a )?free|sign up (for )?free"
+    r"|free (website )?(content )?review reminders",
     re.IGNORECASE,
 )
 
@@ -29,7 +30,9 @@ def public_paths(client):
 
 
 def test_every_sitemap_page_describes_current_access(client):
-    publish_repository_posts(CONTENT)
+    # Desired-state rendering is independent of production transition history.
+    for desired, _previous_digest in load_publications(CONTENT):
+        desired.save(force_insert=True)
     paths = public_paths(client)
     assert sum(path.startswith("/blog/") for path in paths) == len(list(CONTENT.glob("*.json")))
     for path in paths:
@@ -38,7 +41,9 @@ def test_every_sitemap_page_describes_current_access(client):
         html = response.content.decode()
         # Signup is closed; the link would only redirect, and its clicks are not measured.
         assert 'href="/accounts/signup/"' not in html, path
-        text = " ".join(BeautifulSoup(html, "html.parser").get_text(" ").split())
+        soup = BeautifulSoup(html, "html.parser")
+        metas = " ".join(tag.get("content", "") for tag in soup.find_all("meta"))
+        text = " ".join(f"{soup.get_text(' ')} {metas}".split())
         assert not STALE_ACCESS_CLAIMS.search(text), (path, STALE_ACCESS_CLAIMS.search(text))
 
 

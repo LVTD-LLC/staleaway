@@ -11,7 +11,7 @@
       <a class="sa-button sa-button-large" href="{% url 'home' %}">Open your sitemaps</a>
     {% else %}
       {% include 'components/waitlist_form.html' with source='landing-hero' field_id='waitlist-email-hero' %}
-      <p class="sa-hero-terms">Invite-only for now. 7-day free trial, then $5.99 a month. <a class="sa-link" href="{% url 'waitlist' %}">Tell us about your site</a></p>
+      <p class="sa-hero-terms">Invite-only for now. 7-day free trial, then ${{ pro_price }} a month. <a class="sa-link" href="{% url 'waitlist' %}">Tell us about your site</a></p>
     {% endif %}
   </div>
   <div class="sa-demo" role="img" aria-label="Illustration: a pricing page with an old price, an old year and a former employee's name highlighted as out of date">
@@ -151,7 +151,7 @@
   <div class="sa-shell">
     <div class="sa-section-head">
       <p class="sa-eyebrow">Pricing</p>
-      <h2 id="pricing-heading">One plan. $5.99 a month.</h2>
+      <h2 id="pricing-heading">One plan. ${{ pro_price }} a month.</h2>
       <p>Every account gets every feature. The first 7 days are free and need no card.</p>
     </div>
     {% include 'components/plan_card.html' %}
@@ -217,7 +217,7 @@
     <a class="sa-button sa-button-large" href="{% url 'home' %}">Open your sitemaps</a>
   {% else %}
     {% include 'components/waitlist_form.html' with source='landing-footer' field_id='waitlist-email-footer' %}
-    <p class="sa-hero-terms">7-day free trial, no card. Then $5.99 a month.</p>
+    <p class="sa-hero-terms">7-day free trial, no card. Then ${{ pro_price }} a month.</p>
   {% endif %}
 </section>
 {% endblock %}

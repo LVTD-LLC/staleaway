@@ -63,7 +63,7 @@ The initial sitemap contains three URLs. The public footer repair links the blog
 
 ## December 23, 2026 — website last updated checker
 
-- `/tools/last-updated-checker`: sole owner of "when was a website / web page last updated" and "last updated checker" intent (one page at a time). Inbound: `/tools`, `/tools/sitemap-finder` (what to do with the sitemap, step 3) `/tools/content-inventory` (what to do with the CSV), `/blog/sitemap-lastmod` (step 3 of the five-minute check) and `/blog/find-outdated-website-content` (last-modified date section); guide links added 2026-12-24.
+- `/tools/last-updated-checker`: sole owner of "when was a website / web page last updated" and "last updated checker" intent (one page at a time). Inbound: `/tools`, `/tools/sitemap-finder` (what to do with the sitemap, step 3), `/tools/content-inventory` (what to do with the CSV), `/blog/sitemap-lastmod` (step 3 of the five-minute check) and `/blog/find-outdated-website-content` (last-modified date section); guide links added 2026-12-24.
 - Boundaries: `/tools/content-inventory` owns stated dates for a whole sitemap; `/blog/sitemap-lastmod` owns what `lastmod` means and whether to trust it; `/blog/find-outdated-website-content` owns finding outdated content.
 - Outbound: `/tools/sitemap-finder`, `/tools/content-inventory`, `/waitlist` and, only while published, the lastmod, outdated-content and checklist guides.
 - Anchor variants: website last updated checker; check when a page was updated.

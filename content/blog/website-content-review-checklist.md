@@ -194,4 +194,4 @@ Staleaway lets you add a sitemap and choose daily, weekly or monthly reminder se
 
 **Opening a Staleaway review link marks that page as reviewed and redirects you to it. It does not establish that you checked the content or finished a fix.** Keep unfinished work in your own log. The email cadence is not a promise that every page will be revisited on that interval; do not use it as a guaranteed full-site review calendar.
 
-If that reminder workflow fits, [join the waitlist](/waitlist). New accounts are by invitation. Once you are in, add your sitemap. Start with a batch you can finish, use the checklist on each page, and give every uncertainty a named follow-up.
+If that reminder workflow fits, [join the waitlist](/waitlist); new accounts are by invitation. Once you are in, add your sitemap. Start with a batch you can finish, use the checklist on each page, and give every uncertainty a named follow-up.

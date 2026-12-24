@@ -94,7 +94,7 @@ You need your sitemap's address. If you do not know it, the [sitemap finder](/to
 
 It finds the most common age in the list and tells you what share of dated pages has it. Format the cell as a percentage. An error can mean that the pages have no dates, or that no two pages share one.
 
-**3. Open three pages you know.** Pick one you edited recently, one you have not touched in a long time, and one in between. Does each date match what you remember, or what your content management system shows? The [last updated checker](/tools/last-updated-checker) shows the dates it finds on a page next to the one in the sitemap.
+**3. Open three pages you know.** Pick one you edited recently, one you have not touched in a long time, and one in between. Does each date match what you remember, or what your content management system shows? The [last updated checker](/tools/last-updated-checker) shows the dates it finds on a page and, when it can find one, the date in the sitemap.
 
 **4. Decide.**
 
