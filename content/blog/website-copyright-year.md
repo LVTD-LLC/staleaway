@@ -34,10 +34,10 @@ This is general information, mostly about US and UK rules. If you are in a dispu
 
 | Footer | Use it when | Keep in mind |
 |---|---|---|
-| `© 2019–2026 Example Co.` | You add or revise content every year | The second year needs updating, by hand or by code |
-| `© 2019 Example Co.` | The site is finished, archived or rarely changed | Some visitors may think nobody looks after the site |
-| `© 2026 Example Co.` | Everything on the site is new this year | It hides how long your older pages have been public |
-| `© Example Co.` | You want nothing to maintain | It leaves out the year, so it is not the full US form of notice |
+| © 2019–2026 Example Co. | You add or revise content every year | The second year needs updating, by hand or by code |
+| © 2019 Example Co. | The site is finished, archived or rarely changed | Some visitors may think nobody looks after the site |
+| © 2026 Example Co. | Everything on the site is new this year | It hides how long your older pages have been public |
+| © Example Co. | You want nothing to maintain | It leaves out the year, so it is not the full US form of notice |
 
 For most active sites, we would use the range. Where notice is optional, the US Copyright Office says owners [can use any form of notice they wish](https://www.copyright.gov/circs/circ03.pdf). The first year is when the site first went public. The second is the last year you published something new.
 
@@ -71,7 +71,7 @@ Automate the second year of the range and type the first one yourself. In each e
   document.getElementById("copyright-year").textContent = new Date().getFullYear();
 &lt;/script&gt;</code></pre>
 
-Keep a real year inside the `span`. Anyone whose browser does not run the script sees that year instead of a gap.
+Keep a real year where the example has 2026. Anyone whose browser does not run the script sees that year instead of a gap.
 
 We ran this in Chromium with the clock set to December 31, 2026 and January 1, 2027, and it showed the right year each time. With JavaScript turned off, it stayed at 2026. The year comes from the visitor's own clock, so for a few hours around New Year people in different time zones see different years.
 
@@ -89,7 +89,9 @@ add_shortcode( 'current_year', function () {
 	return wp_date( 'Y' );
 } );</code></pre>
 
-Then write your footer text as `© 2019–[current_year] Example Co.`
+Then write your footer text like this:
+
+<pre><code>© 2019–[current_year] Example Co.</code></pre>
 
 We tested it on WordPress 7.2 in a normal paragraph, both in page content and in a block theme's footer. We did not test it in other themes' footer settings, and some may show the shortcode as plain text. It uses the time zone in your WordPress settings. If you would rather build a block, WordPress has a [copyright date block tutorial](https://developer.wordpress.org/block-editor/getting-started/tutorial/).
 
