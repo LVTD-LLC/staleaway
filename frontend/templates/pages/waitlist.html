@@ -1,9 +1,19 @@
 {% extends 'base_landing.html' %}
+{% load static %}
 {% block meta %}
 <title>Join the Staleaway Waitlist</title>
 <meta name="description" content="Staleaway is invite-only. Ask for access and Rasul will reply personally with your invitation." />
 <meta name="robots" content="index, follow" />
 <link rel="canonical" href="{{ site_url }}{% url 'waitlist' %}" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Join the Staleaway Waitlist" />
+<meta property="og:description" content="Staleaway is invite-only. Ask for access and Rasul will reply personally with your invitation." />
+<meta property="og:url" content="{{ site_url }}{% url 'waitlist' %}" />
+<meta property="og:image" content="{{ site_url }}{% static 'vendors/images/og.png' %}" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Join the Staleaway Waitlist" />
+<meta name="twitter:description" content="Staleaway is invite-only. Ask for access and Rasul will reply personally with your invitation." />
+<meta name="twitter:image" content="{{ site_url }}{% static 'vendors/images/og.png' %}" />
 {% endblock meta %}
 {% block content %}
 <div class="sa-auth sa-auth-wide">

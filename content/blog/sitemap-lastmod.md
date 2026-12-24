@@ -94,7 +94,7 @@ You need your sitemap's address. If you do not know it, the [sitemap finder](/to
 
 It finds the most common age in the list and tells you what share of dated pages has it. Format the cell as a percentage. An error can mean that the pages have no dates, or that no two pages share one.
 
-**3. Open three pages you know.** Pick one you edited recently, one you have not touched in a long time, and one in between. Does each date match what you remember, or what your content management system shows?
+**3. Open three pages you know.** Pick one you edited recently, one you have not touched in a long time, and one in between. Does each date match what you remember, or what your content management system shows? The [last updated checker](/tools/last-updated-checker) shows the dates it finds on a page next to the one in the sitemap.
 
 **4. Decide.**
 
@@ -153,7 +153,7 @@ Then remember what the date cannot tell you:
 
 If your dates fail the check, start from facts instead. List what has changed in your organization this year, such as prices, staff or opening hours, and search your site for the old values. [How to find outdated content on your website](/blog/find-outdated-website-content) covers that search and four other methods. For each page you open, the [website content review checklist](/blog/website-content-review-checklist) lists what to look at.
 
-You can also skip dates and review a few pages at a time until you have seen them all. That is how Staleaway, our free reminder tool, works. You add a sitemap and choose a schedule, and it emails you pages picked at random from the ones you have not reviewed. It does not use `lastmod` to choose them, and it does not check the content for you. [Create a free account](/accounts/signup/) if you would like the reminders.
+You can also skip dates and review a few pages at a time until you have seen them all. That is how Staleaway, our reminder app, works. You add a sitemap and choose a schedule, and it emails you pages picked at random from the ones you have not reviewed. It does not use `lastmod` to choose them, and it does not check the content for you. Staleaway is paid after a 7-day free trial ([see pricing](/pricing)), and new accounts are by invitation. [Join the waitlist](/waitlist) if you would like the reminders.
 
 <h2 id="method">How we ran the study</h2>
 

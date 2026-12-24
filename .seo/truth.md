@@ -1,6 +1,8 @@
-# Product truth — verified 2026-10-09
+# Product truth — first verified 2026-10-09, access and pricing rechecked 2026-12-24
 
-- Free access, no checkout or paid plans: PRODUCT.md, VISION.md and restored routes.
+- Access (since 2026-12-23, requested by Rasul; PRs 92-96): signup is closed. Visitors join `/waitlist`, Rasul invites them, a 7-day free trial starts with no card, then one plan costs $5.99 a month. Accounts that existed before 2026-12-23 keep everything at no charge. Source: docs/access-and-billing.md, PRODUCT.md. Never write "free account", "currently free" or link to `/accounts/signup/` from public pages.
+- The public tools under `/tools` are free and need no account.
+- API and MCP server exist since 2026-12-23: docs/api-and-mcp.md. They expose account actions; Staleaway itself still does not read or judge page content.
 - Sitemap import, scheduled email reminders and human review links: core/forms.py, core/tasks.py, core/views.py.
 - Daily, weekly and monthly cadence: core/choices.py ReviewCadence; per-sitemap page count and delivery settings in core/forms.py.
 - Review links mark a page reviewed and redirect to its URL; this is not proof the person completed a substantive audit: core/views.py review_page_redirect.

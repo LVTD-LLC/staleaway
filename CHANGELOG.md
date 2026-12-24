@@ -1,3 +1,12 @@
+# 2026-12-24 — Public pages match invite-only access and pricing
+
+- The five guides and the review planner still said Staleaway was free and linked to the closed signup page. They now say it is paid after a 7-day free trial, link to /pricing, and send readers to /waitlist, where the public call-to-action click is measured.
+- The nonprofit, documentation and WordPress pages told search engines the app costs $0. Their structured data now gives the real monthly price, taken from the same setting as the pricing page, and all three pages link to /pricing.
+- /pricing, /waitlist and /docs/api have share titles, descriptions and the share image.
+- The `lastmod` guide and the outdated-content guide link to the free last updated checker where they ask readers to check single pages.
+- A new test reads every page in the sitemap and fails if one calls the app or an account free, or links to the closed signup page.
+- Updated dates and sitemap `lastmod` for the planner and the three audience pages move to 2026-12-24.
+
 # 2026-12-23 — "Give your AI agent access" copy-prompt card
 
 - New card with a Copy prompt button on the dashboard, in Settings → API and MCP, on /docs/api and on the landing page. The prompt tells an agent how to add the Staleaway MCP server, start the sign-in, fall back to a personal token if it cannot do OAuth, confirm the connection, and what to ask before changing anything.

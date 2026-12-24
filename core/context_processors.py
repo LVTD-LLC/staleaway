@@ -93,6 +93,8 @@ def seo_site(request):
     """Use the configured origin for public canonical and crawler URLs."""
     return {
         "site_url": settings.SITE_URL.rstrip("/"),
+        # One source for the price in public copy and structured data.
+        "pro_price": settings.PRO_PRICE_DISPLAY,
         # The landing page embeds the one-field waitlist form outside the form view.
         "waitlist_turnstile_site_key": settings.TURNSTILE_SITE_KEY,
     }

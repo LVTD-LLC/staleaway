@@ -5,6 +5,6 @@
   "description": "Find your XML sitemap, choose the pages you want to review, and check your import. Includes WordPress, Shopify, Webflow and a copyable worksheet.",
   "tags": "sitemap, content review, website maintenance",
   "author": "Staleaway",
-  "content_sha256": "7a509abd98b5e414d9cdafbb4ffd9c7a67652d1db710c57f51950b96fc01e7da",
-  "expected_previous_sha256": "7268d69a2596479c1b9621c377c269be58fe653b9dcf83b0d49b6d8d2907177a"
+  "content_sha256": "cfc1b17a4072de9612839e664ac55442b7f8725b47a28eb8c415e284c90bbcca",
+  "expected_previous_sha256": "1dfe8161aa4d4ba383924cb60a275f467c820629e7da94482d057e9b37641f07"
 }

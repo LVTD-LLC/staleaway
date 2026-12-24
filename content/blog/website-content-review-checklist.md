@@ -190,8 +190,8 @@ Before committing to a batch, try the free [content review planner](/tools/conte
 
 ### Where Staleaway fits
 
-Staleaway lets you add a sitemap and choose daily, weekly or monthly reminder settings and a number of pages per email. It supports the habit of opening a few pages for human review. All features are currently free, and the [technology behind Staleaway](/uses) is documented publicly.
+Staleaway lets you add a sitemap and choose daily, weekly or monthly reminder settings and a number of pages per email. It supports the habit of opening a few pages for human review. It is paid after a 7-day free trial ([see pricing](/pricing)), and the [technology behind Staleaway](/uses) is documented publicly.
 
 **Opening a Staleaway review link marks that page as reviewed and redirects you to it. It does not establish that you checked the content or finished a fix.** Keep unfinished work in your own log. The email cadence is not a promise that every page will be revisited on that interval; do not use it as a guaranteed full-site review calendar.
 
-If that reminder workflow fits, [create a free account](/accounts/signup/) and add your sitemap. Start with a batch you can finish, use the checklist on each page, and give every uncertainty a named follow-up.
+If that reminder workflow fits, [join the waitlist](/waitlist). New accounts are by invitation. Once you are in, add your sitemap. Start with a batch you can finish, use the checklist on each page, and give every uncertainty a named follow-up.

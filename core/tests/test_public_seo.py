@@ -40,9 +40,9 @@ def test_public_discovery_uses_configured_origin(client, settings):
             assert data[0]["@type"] == "WebPage"
             assert data[0]["url"] == "https://canonical-site.example" + path
             published, modified = {
-                "/for/nonprofits": ("2026-10-23", "2026-11-02"),
-                "/for/documentation": ("2026-11-06", "2026-12-18"),
-                "/for/wordpress": ("2026-11-08", "2026-12-22"),
+                "/for/nonprofits": ("2026-10-23", "2026-12-24"),
+                "/for/documentation": ("2026-11-06", "2026-12-24"),
+                "/for/wordpress": ("2026-11-08", "2026-12-24"),
             }[path]
             assert data[0]["datePublished"] == published
             assert data[0]["dateModified"] == modified
