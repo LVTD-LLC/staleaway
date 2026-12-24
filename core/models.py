@@ -8,9 +8,14 @@ from core.base_models import BaseModel
 from core.choices import (
     AccessLevel,
     BlogPostStatus,
+    FindingKind,
+    FindingSeverity,
+    FindingStatus,
     ProfileStates,
     ReviewCadence,
     ReviewOutcome,
+    ScanStatus,
+    ScanTrigger,
     SitemapImportStatus,
     WaitlistStatus,
 )
@@ -491,3 +496,101 @@ class OAuthCode(BaseModel):
     expires_at = models.DateTimeField()
     used_at = models.DateTimeField(null=True, blank=True)
     grant = models.ForeignKey(OAuthGrant, null=True, blank=True, on_delete=models.SET_NULL)
+
+
+class FreshnessScan(BaseModel):
+    """One stale content check of a sitemap. Runs as a chain of short background steps."""
+
+    profile = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name="freshness_scans")
+    sitemap = models.ForeignKey(Sitemap, on_delete=models.CASCADE, related_name="freshness_scans")
+    status = models.CharField(max_length=16, choices=ScanStatus.choices, default=ScanStatus.QUEUED)
+    trigger = models.CharField(
+        max_length=16, choices=ScanTrigger.choices, default=ScanTrigger.MANUAL
+    )
+    # Each background step claims the next number, so a redelivered task does nothing.
+    step = models.PositiveIntegerField(default=0)
+    page_ids = models.JSONField(default=list)
+    page_cursor = models.PositiveIntegerField(default=0)
+    compare_cursor = models.PositiveIntegerField(default=0)
+    pages_checked = models.PositiveIntegerField(default=0)
+    pages_failed = models.PositiveIntegerField(default=0)
+    findings_new = models.PositiveIntegerField(default=0)
+    findings_fixed = models.PositiveIntegerField(default=0)
+    message = models.TextField(blank=True, default="")
+    started_at = models.DateTimeField(null=True, blank=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+    email_sent_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Scan {self.pk} of {self.sitemap_id} ({self.status})"
+
+    @property
+    def in_progress(self) -> bool:
+        return self.status in {ScanStatus.QUEUED, ScanStatus.RUNNING}
+
+
+class PageFacts(BaseModel):
+    """Checkable statements read from one page, kept until the page's text changes."""
+
+    page = models.OneToOneField(Page, on_delete=models.CASCADE, related_name="facts_record")
+    content_hash = models.CharField(max_length=64)
+    title = models.CharField(max_length=300, blank=True, default="")
+    facts = models.JSONField(default=list)
+    expired = models.JSONField(default=list)
+    checked_at = models.DateTimeField()
+
+    class Meta:
+        verbose_name_plural = "page facts"
+
+    def __str__(self):
+        return f"Facts for page {self.page_id}"
+
+
+class Finding(BaseModel):
+    """Something on a page that looks out of date, with evidence and a suggested correction.
+
+    Staleaway never edits a website. Approving a finding records that a person agrees it
+    should be fixed; the fix itself is made by the person or their agent.
+    """
+
+    profile = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name="findings")
+    sitemap = models.ForeignKey(Sitemap, on_delete=models.CASCADE, related_name="findings")
+    page = models.ForeignKey(Page, on_delete=models.CASCADE, related_name="findings")
+    scan = models.ForeignKey(
+        FreshnessScan, null=True, blank=True, on_delete=models.SET_NULL, related_name="findings"
+    )
+    kind = models.CharField(max_length=16, choices=FindingKind.choices)
+    category = models.CharField(max_length=24, blank=True, default="")
+    severity = models.CharField(
+        max_length=8, choices=FindingSeverity.choices, default=FindingSeverity.MEDIUM
+    )
+    title = models.CharField(max_length=200)
+    explanation = models.TextField()
+    original_text = models.TextField(help_text="Exact words found on the page")
+    suggested_text = models.TextField(blank=True, default="")
+    evidence = models.JSONField(default=list, help_text="[{url, quote}] supporting the finding")
+    status = models.CharField(
+        max_length=16, choices=FindingStatus.choices, default=FindingStatus.OPEN
+    )
+    # Same page, same words, same conflicting value: never raised twice, even once dismissed.
+    fingerprint = models.CharField(max_length=64)
+    decided_at = models.DateTimeField(null=True, blank=True)
+    decision_note = models.TextField(blank=True, default="")
+    fixed_at = models.DateTimeField(null=True, blank=True)
+    fixed_detected = models.BooleanField(
+        default=False, help_text="A later scan no longer found the original words on the page"
+    )
+    last_seen_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["page", "fingerprint"], name="unique_finding_per_page")
+        ]
+        indexes = [models.Index(fields=["profile", "status"])]
+
+    def __str__(self):
+        return f"{self.title} ({self.status})"

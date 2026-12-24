@@ -6,6 +6,8 @@ from core.models import (
     BlogPost,
     EmailPreference,
     EmailSent,
+    Finding,
+    FreshnessScan,
     Page,
     Profile,
     Sitemap,
@@ -107,3 +109,22 @@ class ApiTokenAdmin(admin.ModelAdmin):
     list_display = ("name", "profile", "prefix", "last_used_at", "revoked_at", "created_at")
     search_fields = ("name", "profile__user__email", "prefix")
     readonly_fields = ("profile", "token_hash", "prefix", "last_used_at", "created_at")
+
+
+@admin.register(FreshnessScan)
+class FreshnessScanAdmin(admin.ModelAdmin):
+    list_display = (
+        "id", "sitemap", "status", "trigger", "pages_checked", "pages_failed",
+        "findings_new", "created_at", "finished_at",
+    )  # fmt: skip
+    list_filter = ("status", "trigger")
+    raw_id_fields = ("profile", "sitemap")
+    readonly_fields = ("page_ids",)
+
+
+@admin.register(Finding)
+class FindingAdmin(admin.ModelAdmin):
+    list_display = ("title", "page", "kind", "severity", "status", "created_at")
+    list_filter = ("status", "kind", "severity")
+    search_fields = ("title", "original_text", "page__url")
+    raw_id_fields = ("profile", "sitemap", "page", "scan")

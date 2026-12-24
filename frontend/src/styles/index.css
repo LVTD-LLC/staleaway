@@ -345,6 +345,46 @@ html { scroll-behavior: smooth; }
 .sa-agent-status { min-height: 0; padding: 0 16px; font-size: 14px; font-weight: 600; color: var(--sa-fresh-dark); }
 .sa-agent-status:not(:empty) { padding: 10px 16px; border-top: 1px solid var(--sa-line); background: var(--sa-fresh-soft); }
 
+/* Findings (stale content detection). Highlighter marks the words that need a look. */
+.sa-nav-count { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--sa-stale); color: var(--sa-ink); font-size: 12px; font-weight: 800; line-height: 20px; text-align: center; }
+.sa-badge-inline { vertical-align: middle; margin-left: 6px; font-family: var(--sa-font); letter-spacing: 0; }
+.sa-findings-preview { margin: -8px 0 18px; }
+.sa-scan-list { display: grid; gap: 8px; }
+.sa-scan-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; background: var(--sa-surface); border: 1px solid var(--sa-line); border-radius: 12px; }
+.sa-scan-row.is-selected { border-color: var(--sa-ink); }
+.sa-scan-main { min-width: 0; }
+.sa-scan-title { font-weight: 700; word-break: break-all; line-height: 1.35; }
+.sa-scan-title a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.sa-scan-meta { margin-top: 3px; font-size: 14.5px; color: var(--sa-muted); }
+.sa-scan-meta a { font-weight: 600; color: var(--sa-ink); text-decoration: underline; text-underline-offset: 3px; }
+.sa-tabs { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-bottom: 18px; border-bottom: 1px solid var(--sa-line-strong); }
+.sa-tabs a { padding: 8px 0 10px; margin-bottom: -1px; border-bottom: 3px solid transparent; font-size: 15.5px; font-weight: 600; color: var(--sa-muted); }
+.sa-tabs a:hover { color: var(--sa-ink); }
+.sa-tabs a[aria-current="page"] { color: var(--sa-ink); border-bottom-color: var(--sa-ink); }
+.sa-tabs span { margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: #eeeae0; font-size: 12.5px; font-weight: 700; color: #3d444c; }
+.sa-findings { display: grid; gap: 14px; }
+.sa-finding { padding: 22px 24px; background: var(--sa-surface); border: 1px solid var(--sa-line); border-left: 5px solid var(--sa-line-strong); border-radius: var(--sa-radius); }
+.sa-finding-high { border-left-color: var(--sa-danger); }
+.sa-finding-medium { border-left-color: #e6cf62; }
+.sa-finding-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.sa-site .sa-finding h2 { font-size: 21px; letter-spacing: -0.01em; line-height: 1.2; }
+.sa-finding-page { margin-top: 4px; font-size: 14.5px; color: var(--sa-muted); word-break: break-all; }
+.sa-finding-page a, .sa-finding-evidence a { color: var(--sa-ink); text-decoration: underline; text-underline-offset: 3px; }
+.sa-finding-why { margin-top: 12px; font-size: 16px; }
+.sa-finding-diff { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+.sa-finding-label { margin-bottom: 6px; font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--sa-muted); }
+.sa-finding blockquote { margin: 0; padding: 12px 14px; border: 1px solid var(--sa-line); border-radius: 10px; background: var(--sa-paper); font-size: 15.5px; line-height: 1.55; overflow-wrap: anywhere; }
+.sa-finding blockquote.sa-finding-new { background: var(--sa-fresh-soft); border-color: #bfe3cf; }
+.sa-finding-evidence { margin-top: 14px; font-size: 15px; }
+.sa-finding-evidence li + li { margin-top: 6px; }
+.sa-finding-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--sa-line); font-size: 14px; }
+.sa-finding-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 760px) {
+  .sa-finding { padding: 18px 16px; }
+  .sa-finding-diff { grid-template-columns: minmax(0, 1fr); }
+  .sa-scan-row { flex-direction: column; align-items: flex-start; }
+}
+
 /* Leftover utility colours from scripts that build markup at runtime. */
 .sa-site .bg-blue-600 { background-color: var(--sa-fresh); }
 .sa-site .hover\:bg-blue-700:hover { background-color: var(--sa-fresh-dark); }

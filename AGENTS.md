@@ -88,6 +88,7 @@ Do not run host `pytest` directly for normal validation. The project rules expec
 - Keep the sitemap → email reminder → review-link workflow simple.
 - The REST API and MCP server (December 2026) expose exactly the actions in `core/services.py`. Add an action there, never in only one of them.
 - Do not reintroduce agency billing, client grouping or queue redesign without a new request.
+- Stale content detection (`core/freshness.py`) is a staff preview. Gate every surface for it with `core.features.stale_detection_enabled`, keep preview API actions in `PREVIEW_TOOLS`, and keep findings as suggestions a person approves. Staleaway never edits a website. See `docs/stale-detection.md`.
 - Preserve dormant model fields and migration history; no destructive rollback.
 
 ## Security And Privacy

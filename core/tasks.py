@@ -860,3 +860,123 @@ def send_trial_notices() -> str:
                 # Release the claim so the next run retries.
                 Profile.objects.filter(pk=profile.pk).update(**{field: None})
     return f"Trial notices sent: {sent[False]} ending, {sent[True]} ended"
+
+
+def run_freshness_scan_step(scan_id: int, step: int) -> str:
+    from core import freshness
+
+    return freshness.run_step(scan_id, step)
+
+
+FRESHNESS_SCANS_PER_RUN = 5
+
+
+def schedule_freshness_scans() -> str:
+    """Start the weekly stale content scan for sitemaps that are due.
+
+    Only accounts inside the feature's audience are considered, so while the feature is a
+    staff preview no other account is scanned or emailed.
+    """
+    from django.contrib.auth.models import User
+    from django.db.models import Q
+
+    from core import freshness, freshness_llm
+    from core.choices import ScanStatus, ScanTrigger
+    from core.features import stale_detection_enabled
+    from core.models import FreshnessScan, Sitemap
+
+    if not freshness_llm.configured():
+        return "Stale content detection is not configured."
+    users = User.objects.filter(is_active=True)
+    if settings.STALE_DETECTION_AUDIENCE != "all":
+        users = users.filter(Q(is_staff=True) | Q(is_superuser=True))
+    now = timezone.now()
+    due_before = now - timedelta(days=settings.STALE_DETECTION_RESCAN_DAYS)
+    started = 0
+    sitemaps = (
+        Sitemap.objects.filter(profile__user__in=users, is_active=True)
+        .select_related("profile__user")
+        .order_by("pk")
+    )
+    for sitemap in sitemaps:
+        if started >= FRESHNESS_SCANS_PER_RUN:
+            break
+        if not stale_detection_enabled(sitemap.profile):
+            continue
+        scans = FreshnessScan.objects.filter(sitemap=sitemap)
+        if scans.filter(status=ScanStatus.SUCCEEDED, created_at__gte=due_before).exists():
+            continue
+        # A failed scan is retried on a later day, not on every run.
+        if scans.filter(created_at__gte=now - timedelta(hours=20)).exists():
+            continue
+        try:
+            freshness.start_scan(sitemap, ScanTrigger.SCHEDULED)
+            started += 1
+        except freshness.ScanNotStarted:
+            continue
+    return f"Started {started} freshness scan(s)."
+
+
+def send_findings_email(scan_id: int) -> str:
+    """Email the new findings of one scheduled scan to the account's review recipients."""
+    from django.core.mail import EmailMultiAlternatives
+    from django.template.loader import render_to_string
+    from django.utils.html import strip_tags
+
+    from core.choices import FindingStatus
+    from core.features import stale_detection_enabled
+    from core.models import EmailPreference, Finding, FreshnessScan
+
+    scan = (
+        FreshnessScan.objects.select_related("profile__user", "sitemap").filter(pk=scan_id).first()
+    )
+    if not scan or scan.email_sent_at:
+        return "Nothing to send."
+    profile = scan.profile
+    if not stale_detection_enabled(profile):
+        return "Stale content detection is not available to this account."
+    findings = list(
+        Finding.objects.filter(scan=scan, status=FindingStatus.OPEN).select_related("page")
+    )
+    if not findings:
+        return "No open findings to send."
+    order = {"high": 0, "medium": 1, "low": 2}
+    findings.sort(key=lambda finding: (order.get(finding.severity, 1), finding.pk))
+    for finding in findings:
+        finding.url_path = urlparse(finding.page.url).path or "/"
+    site_url = settings.SITE_URL.rstrip("/")
+    total = len(findings)
+    context = {
+        "user": profile.user,
+        "scan": scan,
+        "findings": findings[:10],
+        "more": max(0, total - 10),
+        "total": total,
+        "pages_affected": len({finding.page_id for finding in findings}),
+        "host": urlparse(scan.sitemap.sitemap_url).netloc,
+        "review_url": f"{site_url}/findings?sitemap={scan.sitemap_id}",
+        "site_url": site_url,
+    }
+    html_content = render_to_string("emails/findings.html", context)
+    subject = (
+        f"{total} possibly outdated fact{'s' if total != 1 else ''} on {context['host']}"
+    )
+    recipients = list(
+        EmailPreference.objects.filter(profile=profile, enabled=True).values_list(
+            "email_address", flat=True
+        )
+    ) or [profile.user.email]
+    email = EmailMultiAlternatives(
+        subject, strip_tags(html_content), settings.DEFAULT_FROM_EMAIL, recipients
+    )
+    email.attach_alternative(html_content, "text/html")
+    try:
+        if email.send() != 1:
+            return "Email backend did not accept the findings message."
+    except Exception as exc:
+        logger.error("Failed to send findings email", error_type=type(exc).__name__)
+        return "Failed to send findings email."
+    scan.email_sent_at = timezone.now()
+    scan.save(update_fields=["email_sent_at", "updated_at"])
+    logger.info("Findings email sent", scan_id=scan.pk, findings=total)
+    return f"Sent {total} finding(s) to {len(recipients)} address(es)."

@@ -1,0 +1,86 @@
+{% load mjml %}
+
+{% mjml %}
+<mjml>
+  <mj-head>
+    <mj-title>{{ total }} possibly outdated fact{{ total|pluralize }} on {{ host }}</mj-title>
+    <mj-preview>{% for finding in findings %}{{ finding.title }}{% if not forloop.last %}, {% endif %}{% endfor %}</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" />
+      <mj-text padding="0" color="#14171a" line-height="1.5" />
+      <mj-section padding="0" />
+    </mj-attributes>
+    <mj-style>
+      a { color: #0a5c3a; }
+      .mark { background-color: #fff1a1; padding: 1px 5px; border-radius: 3px; }
+      .muted { color: #56606b; }
+    </mj-style>
+  </mj-head>
+
+  <mj-body background-color="#fbfaf6" width="600px">
+    <mj-section padding="28px 24px 8px">
+      <mj-column>
+        <mj-text font-size="17px" font-weight="800" letter-spacing="-0.3px">
+          <span style="display:inline-block;background-color:#14171a;color:#fff1a1;border-radius:6px;padding:1px 7px;margin-right:6px;">S</span>Staleaway
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="16px 24px 20px">
+      <mj-column>
+        <mj-text font-size="28px" font-weight="800" line-height="1.15" letter-spacing="-0.6px">
+          <span class="mark">{{ total }} possibly outdated fact{{ total|pluralize }}</span> on {{ pages_affected }} page{{ pages_affected|pluralize }}
+        </mj-text>
+        <mj-text font-size="16px" color="#3d444c" padding="12px 0 0">
+          Hi {{ user.first_name|default:user.username }}, this week's scan of {{ host }} read {{ scan.pages_checked }} page{{ scan.pages_checked|pluralize }}. These statements look out of date. Each one comes with the evidence and a suggested replacement for you to approve or dismiss.
+        </mj-text>
+        <mj-button href="{{ review_url }}" align="left" background-color="#0f7b4f" color="#ffffff" border-radius="999px" font-size="15px" font-weight="700" padding="18px 0 0" inner-padding="11px 22px">
+          Review suggested fixes
+        </mj-button>
+      </mj-column>
+    </mj-section>
+
+    {% for finding in findings %}
+    <mj-section padding="0 24px 12px">
+      <mj-column background-color="#ffffff" border="1px solid #e4e0d5" border-radius="12px" padding="16px 20px">
+        <mj-text font-size="12px" font-weight="700" text-transform="uppercase" letter-spacing="0.6px" color="{% if finding.severity == 'high' %}#b42318{% elif finding.severity == 'medium' %}#7a5a00{% else %}#56606b{% endif %}">
+          {{ finding.get_severity_display }} · {{ finding.get_kind_display }}
+        </mj-text>
+        <mj-text font-size="17px" font-weight="700" line-height="1.3" padding="4px 0 0">
+          {{ finding.title }}
+        </mj-text>
+        <mj-text font-size="14px" color="#56606b" padding="2px 0 0">
+          {{ finding.url_path }}
+        </mj-text>
+        <mj-text font-size="14px" color="#3d444c" padding="10px 0 0">
+          {{ finding.explanation }}
+        </mj-text>
+        <mj-text font-size="14px" color="#3d444c" padding="10px 0 0">
+          The page says: <span class="mark">{{ finding.original_text|truncatechars:200 }}</span>
+        </mj-text>
+      </mj-column>
+    </mj-section>
+    {% endfor %}
+
+    <mj-section padding="6px 24px 32px">
+      <mj-column>
+        {% if more %}
+        <mj-text font-size="14px" color="#3d444c" padding="0 0 10px">
+          And {{ more }} more. <a href="{{ review_url }}">See all of them</a>
+        </mj-text>
+        {% endif %}
+        <mj-text font-size="14px" color="#56606b">
+          Staleaway never changes your website. A dismissed finding is not raised again.
+          <a href="{{ site_url }}/settings">Change recipients</a>
+        </mj-text>
+        <mj-text font-size="14px" color="#56606b" padding="10px 0 0">
+          Have questions? Reply to this email. It comes straight to Rasul.
+        </mj-text>
+        <mj-text font-size="12px" color="#8a929b" padding="18px 0 0">
+          Staleaway · LVTD, LLC
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>
+{% endmjml %}

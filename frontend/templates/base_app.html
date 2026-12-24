@@ -21,6 +21,7 @@
     {% with current=request.resolver_match.url_name %}
     <nav class="sa-desktop-nav" aria-label="Primary navigation">
       <a href="{% url 'home' %}"{% if current == 'home' or current == 'sitemap_detail' %} aria-current="page"{% endif %}>Sitemaps</a>
+      {% if stale_detection_enabled %}<a href="{% url 'findings' %}"{% if current == 'findings' %} aria-current="page"{% endif %}>Findings{% if open_findings_count %} <span class="sa-nav-count">{{ open_findings_count }}</span>{% endif %}</a>{% endif %}
       <a href="{% url 'settings' %}"{% if current == 'settings' %} aria-current="page"{% endif %}>Settings</a>
       <a href="{% url 'billing' %}"{% if current == 'billing' %} aria-current="page"{% endif %}>Billing</a>
       {% if user.is_superuser %}<a href="{% url 'admin_panel' %}"{% if current == 'admin_panel' %} aria-current="page"{% endif %}>Admin</a>{% endif %}
@@ -33,6 +34,7 @@
       <button class="sa-menu-toggle" data-mobile-menu-target="button" data-action="mobile-menu#toggle" aria-label="Toggle navigation" aria-controls="mobile-navigation" aria-expanded="false">☰</button>
       <nav id="mobile-navigation" class="sa-menu hidden" data-mobile-menu-target="menu" aria-label="Mobile navigation">
         <a href="{% url 'home' %}">Sitemaps</a>
+        {% if stale_detection_enabled %}<a href="{% url 'findings' %}">Findings{% if open_findings_count %} ({{ open_findings_count }}){% endif %}</a>{% endif %}
         <a href="{% url 'settings' %}">Settings</a>
         <a href="{% url 'billing' %}">Billing</a>
         {% if user.is_superuser %}<a href="{% url 'admin_panel' %}">Admin panel</a>{% endif %}

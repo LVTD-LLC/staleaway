@@ -24,6 +24,8 @@ configurable. Billing uses the `stripe` package with `STRIPE_SECRET_KEY`, `STRIP
 and `STRIPE_WEBHOOK_SECRET`; without them the app runs and the billing page says checkout
 is being set up. `APPRISE_NOTIFY_URL` and `WAITLIST_NOTIFY_EMAIL` route waitlist alerts.
 See docs/access-and-billing.md.
+Stale content detection calls an OpenAI-compatible chat completions API (OpenRouter by
+default) with `requests`; it is off without `STALE_DETECTION_API_KEY`. See docs/stale-detection.md.
 Optional analytics/error-reporting integrations should remain optional.
 
 Never rename existing database volumes, media buckets or queue identifiers to match

@@ -21,3 +21,9 @@ API and MCP (December 2026): every account action is available at `/api/v1/` and
 MCP server at `/mcp/`, authenticated with tokens created in Settings. Agents can list pages
 that need review, mark them reviewed after a real check, and manage sitemaps, schedules and
 recipients. Billing actions return Stripe links for a person to open. See docs/api-and-mcp.md.
+
+Stale content detection (December 2026, staff preview): staff accounts get a Findings page.
+Staleaway reads a sitemap's pages, lists statements that contradict each other or mention
+dates that have passed, and shows the original words, the evidence and a suggested
+replacement to approve or dismiss. It never edits a website. Other accounts see no trace of
+it until `STALE_DETECTION_AUDIENCE=all`. See docs/stale-detection.md.

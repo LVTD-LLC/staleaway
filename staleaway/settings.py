@@ -130,6 +130,7 @@ TEMPLATES = [
                 "core.context_processors.posthog_api_key",
                 "core.context_processors.seo_site",
                 "core.context_processors.signup_readiness",
+                "core.context_processors.stale_detection",
                 "core.context_processors.available_social_providers",
             ],
         },
@@ -546,6 +547,16 @@ APPRISE_NOTIFY_URL = env("APPRISE_NOTIFY_URL", default="")
 
 
 BUTTONDOWN_API_KEY = env("BUTTONDOWN_API_KEY", default="")
+
+# Stale content detection (staff preview). "staff" limits every surface (pages, API,
+# MCP, scheduled scans, emails) to staff accounts; "all" opens it to accounts with access.
+# Scans need an OpenAI-compatible chat completions endpoint; without a key nothing runs.
+STALE_DETECTION_AUDIENCE = env("STALE_DETECTION_AUDIENCE", default="staff")
+STALE_DETECTION_API_KEY = env("STALE_DETECTION_API_KEY", default="")
+STALE_DETECTION_API_BASE = env("STALE_DETECTION_API_BASE", default="https://openrouter.ai/api/v1")
+STALE_DETECTION_MODEL = env("STALE_DETECTION_MODEL", default="anthropic/claude-haiku-5.5")
+STALE_DETECTION_MAX_PAGES = env.int("STALE_DETECTION_MAX_PAGES", default=150)
+STALE_DETECTION_RESCAN_DAYS = env.int("STALE_DETECTION_RESCAN_DAYS", default=7)
 
 
 MJML_BACKEND_MODE = "httpserver"

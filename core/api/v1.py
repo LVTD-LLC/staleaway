@@ -13,7 +13,7 @@ from django.http import JsonResponse
 from django.urls import path
 from django.views.decorators.csrf import csrf_exempt
 
-from core import services
+from core import features, services
 from core.models import ApiToken
 from staleaway.utils import get_staleaway_logger
 
@@ -60,12 +60,20 @@ def _arguments(request, path_arguments: dict) -> dict:
 def _route(tools_by_method: dict):
     @csrf_exempt
     def view(request, **path_arguments):
-        tool = tools_by_method.get(request.method)
+        profile = bearer_profile(request)
+        # Preview actions do not exist for accounts outside their audience, whatever the method.
+        visible = {
+            method: tool
+            for method, tool in tools_by_method.items()
+            if not tool.feature or (profile and features.enabled(tool.feature, profile))
+        }
+        if profile and not visible:
+            return error("not_found", "Not found.", 404)
+        tool = (visible or tools_by_method).get(request.method)
         if not tool:
             response = error("method_not_allowed", "Method not allowed for this path.", 405)
-            response["Allow"] = ", ".join(sorted(tools_by_method))
+            response["Allow"] = ", ".join(sorted(visible or tools_by_method))
             return response
-        profile = bearer_profile(request)
         if not profile:
             return error(
                 "unauthorized", "Send a valid API token as 'Authorization: Bearer <token>'.", 401
@@ -81,6 +89,7 @@ def _route(tools_by_method: dict):
 
 
 def openapi(request):
+    # Public document: released actions only.
     paths: dict = {}
     for tool in services.TOOLS:
         schema = tool.input.model_json_schema()
@@ -147,7 +156,8 @@ def _django_path(template: str) -> str:
 
 def build_urlpatterns():
     grouped: dict[str, dict] = {}
-    for tool in services.TOOLS:
+    # Preview actions are routed too; services.run() hides them outside their audience.
+    for tool in services.ALL_TOOLS:
         grouped.setdefault(tool.path, {})[tool.method] = tool
     patterns = [path("openapi.json", openapi, name="api_v1_openapi")]
     for template, by_method in grouped.items():

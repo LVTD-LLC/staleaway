@@ -112,3 +112,23 @@ def signup_readiness(request):
     return {"signup_sitemap_guide": BlogPost.objects.filter(
         slug="find-your-website-sitemap", status=BlogPostStatus.PUBLISHED
     ).first()}
+
+
+def stale_detection(request):
+    """Show the Findings navigation link only to accounts inside the feature's audience."""
+    user = getattr(request, "user", None)
+    if not user or not user.is_authenticated:
+        return {}
+    from core.choices import FindingStatus
+    from core.features import stale_detection_enabled
+    from core.models import Finding
+
+    profile = getattr(user, "profile", None)
+    if not stale_detection_enabled(profile):
+        return {}
+    return {
+        "stale_detection_enabled": True,
+        "open_findings_count": Finding.objects.filter(
+            profile=profile, status=FindingStatus.OPEN
+        ).count(),
+    }
