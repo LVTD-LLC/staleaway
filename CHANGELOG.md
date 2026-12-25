@@ -2,6 +2,7 @@
 
 - New guide at /blog/review-website-content-with-claude: a prompt for checking website facts, the same instructions as a Claude Code skill, and the results of 30 test runs on a made-up ten-page site with ten planted mistakes. It explains why pasted text is safer than a link and how to use the Staleaway MCP server without marking unchecked pages as reviewed.
 - /docs/api (only while the guide is published) and the outdated-content guide link to it. The `lastmod` date of /docs/api moves to 2026-12-25.
+- Code samples in guides have space on the left and right instead of touching the edge of the dark box.
 
 # 2026-12-24 — Guide: should you update your website's copyright year?
 

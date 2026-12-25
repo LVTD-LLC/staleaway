@@ -23,7 +23,7 @@ This prompt checks facts only. It leaves out writing style, design and search ra
 
 Replace the example facts with yours, then paste the text of your pages at the end.
 
-<pre style="white-space:pre-wrap"><code>Check the website pages below for information that is wrong or out of date. Do not comment on style, SEO, design or tone.
+<pre><code>Check the website pages below for information that is wrong or out of date. Do not comment on style, SEO, design or tone.
 
 Work in this order:
 1. For each page, look for dates that have passed, offers or events that are over, sums that do not add up, and instructions a visitor could no longer follow.
@@ -46,13 +46,18 @@ PAGES
 
 <h2 id="what-we-found">What Claude found in our test</h2>
 
-Our made-up website belongs to a pottery studio. We gave Claude the same ten pages with three different requests, ten times each:
+Our made-up website belongs to a pottery studio. We planted ten mistakes:
 
-| Planted mistakes | "Review my website content and tell me what to fix" | The prompt, without a fact list | The prompt, with a fact list |
-|---|---|---|---|
-| **3 visible on one page:** a past event, a wrong total, expired Christmas deadlines | Found all 3 every time | Found all 3 every time | Found all 3 every time |
-| **3 where two pages disagree:** opening days, a course price, a phone number | Found all 3 every time | Found all 3 every time | Found all 3 every time |
-| **4 only the owner knows:** a teacher who left, a closed car park, a new refund rule, fewer pottery wheels | Never mentioned as a possible problem | Asked about all 4 every time | Flagged all 4 every time |
+- **Six you can see by reading the pages:** a past event, a wrong total, expired Christmas deadlines, and three facts that differ between two pages (opening days, a course price and a phone number).
+- **Four only the owner would know:** a teacher who left, a closed car park, a new refund rule and fewer pottery wheels.
+
+We gave Claude the same ten pages with three different requests, ten times each:
+
+| Request | Six visible mistakes | Four only the owner knows |
+|---|---|---|
+| **One line:** "Review my website content and tell me what to fix" | Found all 6 every time | Never mentioned as a possible problem |
+| **The prompt,** without a fact list | Found all 6 every time | Asked about all 4 every time |
+| **The prompt,** with a fact list | Found all 6 every time | Flagged all 4 every time |
 
 **A one-line request does more than we expected.** If you have five minutes, it is worth trying. It also returned a longer mix of advice, such as adding a map link or rewriting a title.
 
@@ -94,7 +99,7 @@ If you use Claude Code, you can save the instructions as a [skill](https://code.
 - `pages.md`: the text of your pages, each under its address
 - `.claude/skills/check-website-facts/SKILL.md`: the instructions below
 
-<pre style="white-space:pre-wrap"><code>---
+<pre><code>---
 name: check-website-facts
 description: Check saved website pages for wrong or out-of-date facts. Use when asked to review website content for accuracy.
 ---

@@ -5,6 +5,6 @@
   "description": "A tested prompt for checking website facts with Claude, what it caught and missed in 30 runs, and how to save it as a Claude Code skill.",
   "tags": "content review, Claude, AI, website maintenance",
   "author": "Staleaway",
-  "content_sha256": "dde76ec612538ab1802fcd1f0a00a3e775caa9159711059a740cf0af014dc21b",
+  "content_sha256": "1fe37edd8bebae29a9a3f6c7082d94def46281db5ed6e587033548ff32379dcb",
   "expected_previous_sha256": null
 }
