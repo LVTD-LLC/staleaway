@@ -232,6 +232,7 @@ def test_repository_manifests_publish_and_render(client, settings):
         "find-outdated-website-content",
         "sitemap-lastmod",
         "website-copyright-year",
+        "review-website-content-with-claude",
     }
     for desired, _previous_digest in publications:
         desired.save(force_insert=True)
@@ -347,9 +348,38 @@ def test_repository_manifests_publish_and_render(client, settings):
                 "/waitlist",
             ):
                 assert f'href="{href}"' in html
+        if post.slug == "review-website-content-with-claude":
+            assert data["BlogPosting"]["headline"] == post.title
+            assert "HowTo" not in data
+            assert len(data["FAQPage"]["mainEntity"]) == 3
+            article = BeautifulSoup(html, "html.parser").select_one("article")
+            visible = article.get_text(" ", strip=True)
+            for question in data["FAQPage"]["mainEntity"]:
+                assert question["name"] in visible
+                assert question["acceptedAnswer"]["text"] in visible
+            # Readers copy both blocks, so Markdown must leave them exactly as written.
+            prompt, skill = (block.get_text() for block in article.select("pre > code"))
+            assert prompt.startswith("Check the website pages below")
+            assert "\n=== /classes ===\n" in prompt
+            assert skill.startswith("---\nname: check-website-facts\n")
+            assert "\n4. List facts you cannot check" in skill
+            for link in article.select('a[href^="#"]'):
+                assert article.find(id=link["href"][1:]) is not None
+            for href in (
+                "/blog/find-outdated-website-content",
+                "/blog/website-content-review-checklist",
+                "/tools/content-inventory",
+                "/tools/content-review-planner",
+                "/docs/api",
+                "/pricing",
+                "/waitlist",
+            ):
+                assert f'href="{href}"' in html
+            assert post.get_absolute_url() in client.get("/docs/api").content.decode()
         if post.slug == "sitemap-lastmod":
             assert 'href="/blog/website-copyright-year"' in html
         if post.slug == "find-outdated-website-content":
+            assert 'href="/blog/review-website-content-with-claude"' in html
             assert 'href="/blog/website-copyright-year"' in html
             assert 'href="/blog/sitemap-lastmod"' in html
         if post.slug == "find-your-website-sitemap":

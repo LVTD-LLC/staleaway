@@ -743,6 +743,9 @@ class ApiDocsView(TemplateView):
         context = super().get_context_data(**kwargs)
         base = settings.SITE_URL.rstrip("/")
         context.update(tools=services.TOOLS, api_base=base + "/api/v1", mcp_url=base + reverse("mcp"))
+        context["claude_review_guide"] = BlogPost.objects.filter(
+            slug="review-website-content-with-claude", status=BlogPostStatus.PUBLISHED
+        ).first()
         return context
 
 

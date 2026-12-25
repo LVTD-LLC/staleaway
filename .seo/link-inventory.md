@@ -73,3 +73,9 @@ The initial sitemap contains three URLs. The public footer repair links the blog
 - `/blog/website-copyright-year`: sole owner of "website copyright year", "should you update the copyright year" and "update copyright year automatically" intent, with an original check of 840 home pages. Inbound: `/blog` (listing), `/blog/sitemap-lastmod` (what lastmod means) and `/blog/find-outdated-website-content` (last-modified date section).
 - Outbound: `/tools/last-updated-checker`, `/blog/sitemap-lastmod`, `/blog/find-outdated-website-content`, `/blog/website-content-review-checklist`, `/pricing`, `/waitlist`.
 - Anchor variants: copyright year in the footer; updating the copyright year; which copyright year to show on a website.
+
+## December 25, 2026 — reviewing website content with Claude
+
+- `/blog/review-website-content-with-claude`: sole owner of "claude review website", "can claude review my website", "claude prompt for website review" and "claude website review skill" intent, limited to checking facts and outdated content (not SEO, design or code review). Original test: 30 runs on a made-up ten-page site. Inbound: `/blog` (listing), `/docs/api` (what an agent should know, only while published) and `/blog/find-outdated-website-content` (changed-facts section).
+- Outbound: `/blog/find-outdated-website-content`, `/blog/website-content-review-checklist`, `/tools/content-inventory`, `/tools/content-review-planner`, `/docs/api`, `/pricing`, `/waitlist`.
+- Anchor variants: how to review your website content with Claude; check website facts with Claude.

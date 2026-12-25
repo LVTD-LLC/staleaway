@@ -277,4 +277,38 @@
 }
 </script>
 {% endif %}
+{% if repository_authored and blog_post.slug == 'review-website-content-with-claude' %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Can Claude review my whole website?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It can review the pages you give it. For a small site, paste all the pages together, because Claude can only notice that two pages disagree if it sees both. For a larger site, group pages that share facts, such as everything that mentions prices."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can Claude tell me if my website is out of date?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Partly. It can see past dates, expired offers and pages that contradict each other. It cannot see that a fact changed in real life unless you tell it or it finds a reliable source."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should I let Claude edit my website directly?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ask for a list of problems first, and approve each correction yourself. When two pages disagree, only someone who knows the right answer can say which one to change."
+      }
+    }
+  ]
+}
+</script>
+{% endif %}
 {% endblock schema %}

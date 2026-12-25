@@ -445,7 +445,7 @@ html { scroll-behavior: smooth; }
 .sa-blog-body h3 { font-size: 24px; margin: 30px 0 10px; color: var(--sa-ink); }
 .sa-blog-body a { color: var(--sa-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--sa-fresh); text-decoration-thickness: 2px; }
 .sa-blog-body ol, .sa-blog-body ul { padding-left: 1.5em; }
-.sa-blog-body pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.sa-blog-body pre { padding: 16px 18px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .sa-blog-body blockquote { border-left: 4px solid #e6cf62; background: var(--sa-stale-soft); padding: 4px 20px; font-style: normal; border-radius: 0 10px 10px 0; }
 .sa-post-list { display: grid; gap: 12px; margin-top: 28px; }
 .sa-post-list a { display: flex; gap: 18px; align-items: flex-start; padding: 22px; background: var(--sa-surface); border: 1px solid var(--sa-line); border-radius: var(--sa-radius); }
