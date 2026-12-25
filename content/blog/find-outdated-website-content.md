@@ -60,6 +60,8 @@ This is the most reliable method, and the one most audits skip. Instead of start
 
 Then search your site for each **old** value: the old street name, the old price, the former manager's name, the retired product. Every hit is a page that is almost certainly wrong. An old phone number on a page nobody has visited in months is still an error the next visitor might act on.
 
+If you use an AI assistant, it can compare the same list of changes with your page text. We tested that in [how to review your website content with Claude](/blog/review-website-content-with-claude).
+
 ### 4. Compare search traffic between two periods
 
 If your site is in Google Search Console, open the [Performance report](https://support.google.com/webmasters/answer/7576553), choose Compare in the date filter to [set two periods side by side](https://support.google.com/webmasters/answer/17011165), such as the last three months and the same months a year earlier, and look on the Pages tab for the pages whose clicks or impressions fell the most. A drop can mean searchers moved to fresher results. It can also mean seasonality, a ranking change or a page that was always low-traffic, so use it to pick pages to read, not as proof that they are out of date.

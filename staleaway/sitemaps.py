@@ -39,8 +39,10 @@ class StaticViewSitemap(sitemaps.Sitemap):
         ]
 
     def lastmod(self, item):
-        if item in {"landing_page", "pricing", "waitlist", "api_docs"}:
+        if item in {"landing_page", "pricing", "waitlist"}:
             return date(2026, 12, 23)
+        if item == "api_docs":
+            return date(2026, 12, 25)
         if item in {
             "for_nonprofits",
             "for_documentation",

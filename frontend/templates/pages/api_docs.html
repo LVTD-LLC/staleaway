@@ -75,7 +75,7 @@ curl -X POST {{ api_base }}/sitemaps \
     </div>
     <h2>What an agent should know</h2>
     <ul>
-      <li><strong>Reviewed means checked.</strong> <code>set_page_reviewed</code> records that someone confirmed the page is accurate. An agent should call it after a real check, with a person approving any correction.</li>
+      <li><strong>Reviewed means checked.</strong> <code>set_page_reviewed</code> records that someone confirmed the page is accurate. An agent should call it after a real check, with a person approving any correction.{% if claude_review_guide %} For a tested prompt, see <a href="{{ claude_review_guide.get_absolute_url }}">how to review your website content with Claude</a>.{% endif %}</li>
       <li><strong>Imports are asynchronous.</strong> After <code>add_sitemap</code>, pages appear once the background import has run.</li>
       <li><strong>Deletes are permanent.</strong> <code>delete_sitemap</code> removes its pages and review history.</li>
       <li><strong>Payment stays with a person.</strong> The billing actions return Stripe links for a person to open.</li>

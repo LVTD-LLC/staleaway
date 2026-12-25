@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "slug": "review-website-content-with-claude",
+  "title": "How to review your website content with Claude",
+  "description": "A tested prompt for checking website facts with Claude, what it caught and missed in 30 runs, and how to save it as a Claude Code skill.",
+  "tags": "content review, Claude, AI, website maintenance",
+  "author": "Staleaway",
+  "content_sha256": "4d1d0af5ef2940762449fc8c7f9540dde2f6e1ef45abc74b854b6165aaef95b0",
+  "expected_previous_sha256": null
+}
