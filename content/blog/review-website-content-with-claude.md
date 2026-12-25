@@ -33,7 +33,7 @@ Work in this order:
 For every problem, give the page, the exact words on the page, why it is a problem, and what I need to confirm. If a page has no problems, say so. Dated news posts and history are allowed to be old.
 
 These things changed this year. Use them as the correct version and flag every page that says otherwise:
-- Dev Patel left in September 2026.
+- Dev Patel no longer teaches here.
 - Refunds for courses now need 21 days' notice.
 - The beginner course costs $240.
 
@@ -58,13 +58,13 @@ Our made-up website belongs to a pottery studio. We gave Claude the same ten pag
 
 **Agreement is not proof.** Two answers to the one-line request used the old number of wheels to reassure us. One said the class limit "fits your 12 wheels". The studio has nine. The pages agreed with each other, so nothing looked wrong.
 
-**The longer prompt turns unknowns into questions.** Without the fact list, Claude could not know the car park had closed. But it asked: "Is the Mill Lane car park still free, and is it available to visitors?" That is the question an owner needs to hear.
+**The longer prompt turns unknowns into questions.** Without the fact list, Claude could not know the car park had closed. But it asked: "Is the Mill Lane car park still free, and is it available to visitors?" That is the question an owner needs to hear. It was one of many, though: Claude asked about almost every fact on the site, because it did not know which ones had changed.
 
-**One sentence prevents a common false alarm.** Our site had a news post from 2024 that was fine as it was. In five of the ten one-line runs, Claude suggested archiving it. After we added "Dated news posts and history are allowed to be old", none of the 20 runs did.
+**Say that old news is allowed.** Our site had a news post from 2024 that was fine as it was. In five of the ten one-line runs, all with Claude Sonnet, Claude suggested archiving it. With the longer prompt, which says that dated posts may be old, none of the 20 runs did.
 
 <h2 id="fact-list">Write the fact list first</h2>
 
-The fact list did more for the result than anything else, and only you can write it. Spend ten minutes on what changed in the past year:
+The fact list turned Claude's questions into definite corrections, and only you can write it. Spend ten minutes on what changed in the past year:
 
 - people who joined or left, and new job titles
 - prices, fees, deposits and discounts
@@ -72,7 +72,7 @@ The fact list did more for the result than anything else, and only you can write
 - products, services or courses you stopped or renamed
 - rules, such as refunds, age limits and notice periods
 
-Write the correct version of each fact, not just "prices changed". Leave out anything private: the list only needs facts you would publish on the site.
+Write the correct version of each fact, not just "prices changed". Leave out anything private: the list only needs facts you would publish on the site. "Dev no longer teaches here" is enough, without a reason.
 
 Keep the list in a file. Next time you change a price, add a line and run the review again. You can also use the list without Claude, by [searching your own site for each old value](/blog/find-outdated-website-content).
 
@@ -82,7 +82,7 @@ Claude can open a public web page if you give it the address and [web search is 
 
 **Claude may read a summary.** In Claude Code, the built-in web page tool [usually does not show Claude the full text](https://code.claude.com/docs/en/tools-reference#webfetch-tool-behavior). A separate step reads the page and passes on an answer. We asked it to review five pages of this website that way. It told us it had received summaries and could only quote short phrases. It also reported that our home page showed two different prices. One of them, $29 a month, is part of an illustration of an out-of-date pricing page.
 
-**Some pages arrive empty.** Anthropic says the web page tool in its developer platform [does not support pages built with JavaScript](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool) in the visitor's browser. If your prices load after the rest of the page, Claude may never see them.
+**Some pages arrive empty.** Anthropic says the web page tool in its developer platform [does not support pages built with JavaScript](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool) in the visitor's browser. The Claude app may work differently, but if your prices load after the rest of the page, check that Claude has seen them.
 
 To collect the text, open each page, select everything, copy it and paste it under a line with the page's address. Start with the pages where a mistake costs a visitor time or money: contact, prices, opening hours, booking and policies. If you do not have a list of your pages, our free [content inventory tool](/tools/content-inventory) makes one from your sitemap.
 
@@ -109,11 +109,11 @@ Do not comment on style, SEO, design or tone. Do not edit any file.
 
 For every problem, give the page, the exact words, why it is a problem, and what I need to confirm. Dated news posts and history are allowed to be old.</code></pre>
 
-Open Claude Code in that folder and type `/check-website-facts`. We ran it once on the pottery site and it found all ten mistakes.
+Open Claude Code in that folder and type `/check-website-facts`. We ran it once on the pottery site, with the same seven-item fact list, and it found all ten mistakes.
 
 <h2 id="check-answer">Check the answer before you edit</h2>
 
-1. **Find the quoted words on the live page.** In our test, 409 of 413 quotes matched the pages or the fact list word for word. The other four were shortened or reworded.
+1. **Find the quoted words on the live page.** We compared 413 quoted passages from the 20 longer answers with the pages and the fact list, and 409 matched. The other four were shortened, reworded or new wording that Claude suggested.
 2. **Decide which version is right.** When two pages disagree, Claude can show you both. Ask the person who knows, and do not pick the newer-looking one.
 3. **Answer the questions.** They are the part of the review that finds what the text cannot show.
 4. **Correct every page that repeats the fact.** Then add it to your fact list.
@@ -127,9 +127,9 @@ A review is right on the day you do it. Prices and people change again, so a few
 
 Staleaway, our app, handles the reminders. It emails you a few pages from your sitemap on a schedule you choose. It also has a [connection for AI agents](/docs/api), so Claude can look up which pages still need a review and mark them when you say they are done.
 
-We tried this with Claude Code and a test account on our own computer. Claude listed the pages waiting for review, read five of them and reported what it found. It marked nothing until we named the two pages we had checked. Then it marked those two and told us that 19 of 21 were left.
+We tried this with Claude Code and a test account on our own computer. We asked it to mark nothing until we said so. Claude listed the pages waiting for review, looked at five of them and reported what it found. When we named the two pages we had checked, it marked those two and told us that 19 of 21 were left.
 
-Ask it to wait like that. A page marked as reviewed should mean that a person checked it. Staleaway is paid after a 7-day free trial ([see pricing](/pricing)), and new accounts are by invitation. [Join the waitlist](/waitlist) if you would like to try it.
+Ask it to wait in the same way. A page marked as reviewed should mean that a person checked it. Staleaway is paid after a 7-day free trial ([see pricing](/pricing)), and new accounts are by invitation. [Join the waitlist](/waitlist) if you would like to try it.
 
 <h2 id="method">How we tested</h2>
 
