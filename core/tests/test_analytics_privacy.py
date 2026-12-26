@@ -6,7 +6,7 @@ import pytest
 from allauth.account.models import EmailAddress
 
 from core.choices import BlogPostStatus
-from core.models import BlogPost
+from core.models import BlogPost, WaitlistEntry
 from core.tasks import track_event, try_create_posthog_alias
 
 pytestmark = pytest.mark.django_db
@@ -128,3 +128,80 @@ def test_closed_signup_redirect_drops_private_query(client, settings):
     response = client.get("/accounts/signup/", {"next": "/review-page/123/?token=private-marker"})
     assert response.status_code == 302 and response["Location"] == "/waitlist"
     assert analytics_config(client.get("/waitlist"))["url"].endswith("/waitlist")
+
+
+def waitlist_receipt(response):
+    match = re.search(
+        r'<script id="public-waitlist-receipt" type="application/json">(.*?)</script>',
+        response.content.decode(),
+        re.S,
+    )
+    return json.loads(match.group(1)) if match else None
+
+
+@pytest.fixture
+def quiet_queue(monkeypatch):
+    monkeypatch.setattr("core.views.async_task", Mock())
+
+
+def test_waitlist_receipt_is_shown_once_and_never_from_the_url(client, settings, quiet_queue):
+    settings.POSTHOG_API_KEY = "synthetic-public-project-key"
+    assert waitlist_receipt(client.get("/waitlist?joined=1")) is None
+    response = client.post(
+        "/waitlist", {"email": "reader@example.org", "note": "private-marker", "source": "landing-hero"}
+    )
+    cookie = response.cookies["waitlist_receipt"]
+    assert cookie["httponly"] and cookie["samesite"] == "Lax"
+    assert cookie["path"] == "/waitlist" and cookie["max-age"] == 300
+    assert "reader" not in cookie.value and "private-marker" not in cookie.value
+    first = client.get(response["Location"])
+    assert waitlist_receipt(first) == "landing-hero"
+    assert first["Cache-Control"] == "private, no-store"
+    # The test client ignores cookie paths; a browser only deletes on an exact match.
+    deleted = first.cookies["waitlist_receipt"]
+    assert (deleted.value, deleted["path"], deleted["max-age"]) == ("", "/waitlist", 0)
+    assert "reader@example.org" not in first.content.decode()
+    again = client.get(response["Location"])
+    assert waitlist_receipt(again) is None
+    assert "You are on the list" in again.content.decode()
+
+
+def test_waitlist_receipt_does_not_reveal_known_addresses(client, settings, user, quiet_queue):
+    settings.POSTHOG_API_KEY = "synthetic-public-project-key"
+    WaitlistEntry.objects.create(email="pending@example.org")
+    pages = []
+    for email in ["new@example.org", "pending@example.org", user.email]:
+        response = client.post("/waitlist", {"email": email, "source": "landing-footer"})
+        pages.append(waitlist_receipt(client.get(response["Location"])))
+    assert pages == ["landing-footer"] * 3
+
+
+@pytest.mark.parametrize(
+    "data", [{"email": "bot@example.org", "company": "Acme"}, {"email": "not-an-email"}]
+)
+def test_rejected_waitlist_forms_leave_no_receipt(client, settings, quiet_queue, data):
+    settings.POSTHOG_API_KEY = "synthetic-public-project-key"
+    assert "waitlist_receipt" not in client.post("/waitlist", data).cookies
+
+
+def test_waitlist_receipt_accepts_only_fixed_placements(client, settings, quiet_queue):
+    settings.POSTHOG_API_KEY = "synthetic-public-project-key"
+    response = client.post("/waitlist", {"email": "a@example.org", "source": "private-marker"})
+    page = client.get(response["Location"])
+    assert waitlist_receipt(page) == "waitlist" and "private-marker" not in page.content.decode()
+    client.cookies["waitlist_receipt"] = "landing-hero"
+    assert waitlist_receipt(client.get("/waitlist?joined=1")) is None
+
+
+@pytest.mark.parametrize("site_url, secure", [("https://staleaway.com", True), ("http://testserver", "")])
+def test_waitlist_receipt_is_secure_on_https_sites(client, settings, quiet_queue, site_url, secure):
+    settings.POSTHOG_API_KEY = "synthetic-public-project-key"
+    settings.SITE_URL = site_url
+    response = client.post("/waitlist", {"email": "reader@example.org"})
+    assert response.cookies["waitlist_receipt"]["secure"] == secure
+
+
+def test_waitlist_sets_no_receipt_without_analytics(client, settings, quiet_queue):
+    settings.POSTHOG_API_KEY = ""
+    response = client.post("/waitlist", {"email": "reader@example.org"})
+    assert response.status_code == 302 and "waitlist_receipt" not in response.cookies

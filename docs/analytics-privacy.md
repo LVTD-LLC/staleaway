@@ -52,6 +52,40 @@ review happened. Do not call this an organic activation funnel or infer lift.
 Browser QA intercepts capture requests; it does not create production accounts
 or send reminders. Actual eligible click ingestion remains a separate readback.
 
+## Waitlist request accepted (2026-12-26)
+
+Signup is invite-only, so a waitlist request is the public conversion. After the
+server accepts the waitlist form, the confirmation page emits
+`public_waitlist_request_accepted` with `measurement_version =
+'public-waitlist-v1'` and one fixed `form_placement`: `landing-hero`,
+`landing-footer` or `waitlist`. It uses the same anonymous UUID, canonical page
+URL, opt-outs and QA/bot flags as public pageviews.
+
+The email, name, website, note, entry ID and any other `source` value are never
+sent or rendered into the page. Accepting the form sets a signed, HttpOnly cookie
+limited to `/waitlist` for five minutes that holds only the placement. The
+next anonymous `/waitlist` page load reads it once and deletes it, and that page
+is not stored by the browser, so reloading, bookmarking or sharing
+`/waitlist?joined=1` sends nothing. The cookie is not set when analytics is off,
+when the honeypot is filled or when the form has errors. Visitors with Do Not
+Track or Global Privacy Control still receive the cookie; no event is sent.
+
+A landing form that fails validation is shown again as the full waitlist form,
+so a corrected request counts as `waitlist`. `?staleaway_qa=1` does not survive
+the form's redirect: for manual QA, intercept the request or add
+`&staleaway_qa=1` to the confirmation address before it first loads.
+
+The event means **a form was accepted, not that a new person joined**. It is the
+same for a new address, a repeated one and one that already has an account,
+because a difference would reveal whether an address is known. The waitlist table
+stays the count of real requests. Never copy an anonymous ID into a waitlist
+entry or match the two by time.
+
+To see which pages come before a request, take the anonymous IDs that sent this
+event and read their earlier `$pageview` events, with `is_qa` and `is_known_bot`
+excluded. Visitors who opt out, block storage or change browser are unobserved,
+and an earlier page view does not prove that the page caused the request.
+
 ## Sitemap finder outcome (2026-12-12)
 
 After a sitemap finder lookup, the anonymous public page emits

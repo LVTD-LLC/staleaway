@@ -1,5 +1,5 @@
 const assert = require("assert").strict;
-const { capturePublicPageview, capturePublicToolOutcome, acquisitionReferrer, installPublicSignupClicks } = require("../src/analytics/public");
+const { capturePublicPageview, capturePublicToolOutcome, capturePublicWaitlistRequest, acquisitionReferrer, installPublicSignupClicks } = require("../src/analytics/public");
 const UUID = "638b0b5b-6d96-4d65-b3e7-7c4668665620";
 const PRIVATE = "private-synthetic-marker@example.invalid";
 
@@ -223,6 +223,48 @@ function fixture(overrides = {}) {
     const x = toolFixture(JSON.stringify("found")); mutate(x);
     assert.equal(await capturePublicToolOutcome(x.win, x.doc), false);
     checks++;
+  }
+  function receiptFixture(receiptText, path = "/waitlist") {
+    const x = toolFixture(null, path);
+    const config = x.doc.getElementById;
+    x.win.location.search = "?joined=1&email=" + PRIVATE;
+    x.doc.getElementById = id => id === "public-waitlist-receipt"
+      ? (receiptText === null ? null : {textContent: receiptText}) : config(id);
+    return x;
+  }
+  for (const placement of ["landing-hero", "landing-footer", "waitlist"]) {
+    const x = receiptFixture(JSON.stringify(placement));
+    assert.equal(await capturePublicPageview(x.win, x.doc), true);
+    assert.equal(await capturePublicWaitlistRequest(x.win, x.doc), true);
+    const page = JSON.parse(x.calls[0].options.body);
+    const request = JSON.parse(x.calls[1].options.body);
+    assert.equal(request.event, "public_waitlist_request_accepted");
+    assert.equal(request.distinct_id, page.distinct_id);
+    assert.equal(request.properties.measurement_version, "public-waitlist-v1");
+    assert.equal(request.properties.form_placement, placement);
+    assert.equal(request.properties.$current_url, "https://staleaway.com/waitlist");
+    assert.deepEqual(Object.keys(request.properties).sort(), [...Object.keys(page.properties), "form_placement"].sort());
+    assert.equal(JSON.stringify(x.calls).includes(PRIVATE), false);
+    assert.equal(x.calls[1].options.credentials, "omit");
+    assert.equal(x.calls[1].options.referrerPolicy, "no-referrer");
+    checks++;
+  }
+  for (const [text, path] of [
+    [null, "/waitlist"], ["invalid-json", "/waitlist"], [JSON.stringify(PRIVATE), "/waitlist"],
+    [JSON.stringify({placement: "waitlist"}), "/waitlist"], [JSON.stringify("waitlist"), "/blog"],
+  ]) {
+    const x = receiptFixture(text, path);
+    assert.equal(await capturePublicWaitlistRequest(x.win, x.doc), false);
+    assert.equal(x.calls.length, 0); checks++;
+  }
+  for (const mutate of [
+    x => { x.win.navigator.globalPrivacyControl = true; },
+    x => { x.win.navigator.doNotTrack = "1"; },
+    x => { x.win.fetch = async () => { throw Error("offline"); }; },
+  ]) {
+    const x = receiptFixture(JSON.stringify("waitlist")); mutate(x);
+    assert.equal(await capturePublicWaitlistRequest(x.win, x.doc), false);
+    assert.equal(x.calls.length, 0); checks++;
   }
   console.log(`${checks} public analytics regression cases passed (mocked network).`);
 })().catch(error => { console.error(error); process.exitCode = 1; });
