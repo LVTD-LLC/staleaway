@@ -156,6 +156,10 @@ def test_waitlist_receipt_is_shown_once_and_never_from_the_url(client, settings,
     assert "reader" not in cookie.value and "private-marker" not in cookie.value
     first = client.get(response["Location"])
     assert waitlist_receipt(first) == "landing-hero"
+    assert first["Cache-Control"] == "private, no-store"
+    # The test client ignores cookie paths; a browser only deletes on an exact match.
+    deleted = first.cookies["waitlist_receipt"]
+    assert (deleted.value, deleted["path"], deleted["max-age"]) == ("", "/waitlist", 0)
     assert "reader@example.org" not in first.content.decode()
     again = client.get(response["Location"])
     assert waitlist_receipt(again) is None
@@ -187,6 +191,14 @@ def test_waitlist_receipt_accepts_only_fixed_placements(client, settings, quiet_
     assert waitlist_receipt(page) == "waitlist" and "private-marker" not in page.content.decode()
     client.cookies["waitlist_receipt"] = "landing-hero"
     assert waitlist_receipt(client.get("/waitlist?joined=1")) is None
+
+
+@pytest.mark.parametrize("site_url, secure", [("https://staleaway.com", True), ("http://testserver", "")])
+def test_waitlist_receipt_is_secure_on_https_sites(client, settings, quiet_queue, site_url, secure):
+    settings.POSTHOG_API_KEY = "synthetic-public-project-key"
+    settings.SITE_URL = site_url
+    response = client.post("/waitlist", {"email": "reader@example.org"})
+    assert response.cookies["waitlist_receipt"]["secure"] == secure
 
 
 def test_waitlist_sets_no_receipt_without_analytics(client, settings, quiet_queue):

@@ -641,6 +641,8 @@ class WaitlistView(FormView):
         response = super().get(request, *args, **kwargs)
         if self.receipt_cookie in request.COOKIES:
             response.delete_cookie(self.receipt_cookie, path=reverse("waitlist"), samesite="Lax")
+            # Back/forward and restored tabs must not replay a stored receipt.
+            response["Cache-Control"] = "private, no-store"
         return response
 
     def get_context_data(self, **kwargs):

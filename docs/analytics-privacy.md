@@ -64,9 +64,16 @@ URL, opt-outs and QA/bot flags as public pageviews.
 The email, name, website, note, entry ID and any other `source` value are never
 sent or rendered into the page. Accepting the form sets a signed, HttpOnly cookie
 limited to `/waitlist` for five minutes that holds only the placement. The
-confirmation page reads it once and deletes it, so reloading, bookmarking or
-sharing `/waitlist?joined=1` sends nothing. The cookie is not set when analytics
-is off, when the honeypot is filled or when the form has errors.
+next anonymous `/waitlist` page load reads it once and deletes it, and that page
+is not stored by the browser, so reloading, bookmarking or sharing
+`/waitlist?joined=1` sends nothing. The cookie is not set when analytics is off,
+when the honeypot is filled or when the form has errors. Visitors with Do Not
+Track or Global Privacy Control still receive the cookie; no event is sent.
+
+A landing form that fails validation is shown again as the full waitlist form,
+so a corrected request counts as `waitlist`. `?staleaway_qa=1` does not survive
+the form's redirect: for manual QA, intercept the request or add
+`&staleaway_qa=1` to the confirmation address before it first loads.
 
 The event means **a form was accepted, not that a new person joined**. It is the
 same for a new address, a repeated one and one that already has an account,
