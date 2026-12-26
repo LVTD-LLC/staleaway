@@ -626,20 +626,35 @@ class WaitlistView(FormView):
     template_name = "pages/waitlist.html"
     form_class = WaitlistForm
 
+    # One-time marker for the anonymous "request accepted" measurement. It holds only the
+    # form's fixed placement, so reloading or sharing /waitlist?joined=1 counts nothing.
+    receipt_cookie = "waitlist_receipt"
+    receipt_max_age = 300
+    form_placements = ("landing-hero", "landing-footer", "waitlist")
+
     def get(self, request, *args, **kwargs):
         if request.user.is_authenticated:
             return redirect("home")
-        return super().get(request, *args, **kwargs)
+        self.receipt = request.get_signed_cookie(
+            self.receipt_cookie, default=None, max_age=self.receipt_max_age
+        )
+        response = super().get(request, *args, **kwargs)
+        if self.receipt_cookie in request.COOKIES:
+            response.delete_cookie(self.receipt_cookie, path=reverse("waitlist"), samesite="Lax")
+        return response
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["joined"] = self.request.GET.get("joined") == "1"
+        if context["joined"] and getattr(self, "receipt", None) in self.form_placements:
+            context["waitlist_receipt"] = self.receipt
         context["price"] = settings.PRO_PRICE_DISPLAY
         context["trial_days"] = settings.TRIAL_DAYS
         return context
 
     def form_valid(self, form):
         data = form.cleaned_data
+        response = redirect(reverse("waitlist") + "?joined=1")
         if not data.get("company"):
             entry, created = waitlist.join(
                 email=data["email"],
@@ -653,8 +668,21 @@ class WaitlistView(FormView):
                     "core.tasks.notify_waitlist_signup", entry.pk, group="Waitlist Notification"
                 )
                 logger.info("Waitlist request recorded", entry_id=entry.pk)
+            if settings.POSTHOG_API_KEY:
+                # Set for new, repeated and existing-account addresses alike: a difference
+                # here would reveal whether an address is already known.
+                source = self.request.POST.get("source", "")
+                response.set_signed_cookie(
+                    self.receipt_cookie,
+                    source if source in self.form_placements else "waitlist",
+                    max_age=self.receipt_max_age,
+                    path=reverse("waitlist"),
+                    secure=settings.SITE_URL.startswith("https://"),
+                    httponly=True,
+                    samesite="Lax",
+                )
         # Same confirmation whether the address is new, repeated or already has an account.
-        return redirect(reverse("waitlist") + "?joined=1")
+        return response
 
 
 def accept_invite(request, token):

@@ -1,3 +1,9 @@
+# 2026-12-26 — Anonymous measurement of accepted waitlist requests
+
+- The waitlist confirmation page sends one anonymous event, `public_waitlist_request_accepted`, with only the form's position (landing page top, landing page bottom or waitlist page). This shows which public pages visitors read before asking for access. No email, name, website or note is sent, and the event is the same for new and already known addresses.
+- A signed cookie that lasts five minutes and is deleted on first use stops reloads and shared links from being counted. Do Not Track and Global Privacy Control are respected as before.
+- Details and limits are in `docs/analytics-privacy.md`.
+
 # 2026-12-25 — Guide: how to review your website content with Claude
 
 - New guide at /blog/review-website-content-with-claude: a prompt for checking website facts, the same instructions as a Claude Code skill, and the results of 30 test runs on a made-up ten-page site with ten planted mistakes. It explains why pasted text is safer than a link and how to use the Staleaway MCP server without marking unchecked pages as reviewed.

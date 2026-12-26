@@ -132,6 +132,27 @@ function capturePublicToolOutcome(win = window, doc = document) {
   });
 }
 
+// Server-rendered once per accepted form, never from the URL. Only the form's fixed
+// placement is sent: no email, name, website, note, or whether the address was new.
+const WAITLIST_PLACEMENTS = ["landing-hero", "landing-footer", "waitlist"];
+
+function capturePublicWaitlistRequest(win = window, doc = document) {
+  const context = publicConfig(win, doc);
+  if (!context || context.canonical.pathname !== "/waitlist") return Promise.resolve(false);
+  const element = doc.getElementById("public-waitlist-receipt");
+  if (!element) return Promise.resolve(false);
+  let placement;
+  try {
+    placement = JSON.parse(element.textContent);
+  } catch (error) {
+    return Promise.resolve(false);
+  }
+  if (!WAITLIST_PLACEMENTS.includes(placement)) return Promise.resolve(false);
+  return capturePublicEvent("public_waitlist_request_accepted", "public-waitlist-v1", win, doc, {
+    "form_placement": placement,
+  });
+}
+
 const listeningDocuments = new WeakSet();
 
 function installPublicSignupClicks(win = window, doc = document) {
@@ -158,4 +179,4 @@ function installPublicSignupClicks(win = window, doc = document) {
   return true;
 }
 
-module.exports = { acquisitionReferrer, capturePublicPageview, capturePublicToolOutcome, installPublicSignupClicks };
+module.exports = { acquisitionReferrer, capturePublicPageview, capturePublicToolOutcome, capturePublicWaitlistRequest, installPublicSignupClicks };

@@ -56,4 +56,5 @@
   <p class="sa-auth-alt">Already invited? Use the link in your invitation email. Have an account? <a href="{% url 'account_login' %}">Sign in</a></p>
   {% endif %}
 </div>
+{% if public_analytics and waitlist_receipt %}{{ waitlist_receipt|json_script:"public-waitlist-receipt" }}{% endif %}
 {% endblock %}
