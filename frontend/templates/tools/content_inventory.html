@@ -24,9 +24,9 @@
   </header>
   <section class="sa-planner" aria-labelledby="inventory-heading">
     <h2 id="inventory-heading">Create your page list</h2>
-    <form method="post" action="{% url 'content_inventory' %}">
+    <form method="post" action="{% url 'content_inventory' %}#tool-result">
       {% csrf_token %}
-      <div class="sa-planner-field">
+      <div class="sa-planner-field"{% if inventory_error %} id="tool-result" tabindex="-1"{% endif %}>
         <label for="inventory-sitemap">Sitemap address</label>
         <input type="text" id="inventory-sitemap" name="sitemap" value="{{ submitted|default:'' }}" placeholder="https://example.com/sitemap.xml" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="2100" required aria-describedby="inventory-sitemap-hint{% if inventory_error %} inventory-sitemap-error{% endif %}" />
         <p id="inventory-sitemap-hint" class="sa-tool-note">The full address of an uncompressed XML sitemap on a public HTTPS website. Don't know it? <a href="{% url 'sitemap_finder' %}">Find the sitemap first</a>. The address is not saved.</p>
@@ -35,8 +35,8 @@
       <div class="sa-tool-actions"><button type="submit" class="sa-button">Build inventory</button></div>
     </form>
     {% if inventory_result %}
-    <section class="sa-planner-result" aria-labelledby="inventory-result-heading">
-      <h3 id="inventory-result-heading" tabindex="-1">Inventory for {{ inventory_result.host }}</h3>
+    <section class="sa-planner-result" aria-labelledby="tool-result">
+      <h3 id="tool-result" tabindex="-1">Inventory for {{ inventory_result.host }}</h3>
       {% if inventory_result.entries %}
       <p class="sa-tool-notice">{{ inventory_result.entries|length }} page URL{{ inventory_result.entries|length|pluralize }} listed{% if not inventory_result.complete %} so far. This list is incomplete; see the notes below{% endif %}.</p>
       <ul class="list-disc pl-6 space-y-1">

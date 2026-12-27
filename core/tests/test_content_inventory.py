@@ -225,6 +225,7 @@ def test_post_renders_inventory_without_persisting_or_leaking_to_analytics(clien
     response = client.post(reverse("content_inventory"), {"sitemap": "https://example.com/sitemap.xml"})
     assert response.status_code == 200
     html = response.content.decode()
+    assert html.count('id="tool-result"') == 1 and '<h3 id="tool-result" tabindex="-1">Inventory for' in html
     assert "Inventory for example.com" in html and "https://example.com/private-ish" in html
     assert 'download="content-inventory-example.com.csv"' in html and "data:text/csv" in html
     assert (Page.objects.count(), Sitemap.objects.count()) == before

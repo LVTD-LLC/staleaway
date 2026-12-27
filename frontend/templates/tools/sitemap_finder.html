@@ -19,44 +19,55 @@
 <div class="sa-tool-page sa-shell">
   <nav class="sa-tool-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'landing_page' %}">Home</a> / <a href="{% url 'tools' %}">Free tools</a> / <span aria-current="page">Sitemap finder</span></nav>
   <header class="sa-tool-heading"><p class="sa-eyebrow">Free sitemap tool</p><h1>Sitemap finder</h1>
-    <p>Enter a public domain to find its XML sitemap. The finder reads the site's <code>robots.txt</code> for <code>Sitemap:</code> lines, then checks three common addresses: <code>/sitemap.xml</code>, <code>/sitemap_index.xml</code> and <code>/wp-sitemap.xml</code>. It makes at most five small requests and does not crawl pages.</p>
-    <p class="sa-tool-note">Updated <time datetime="2026-12-23">December 23, 2026</time> · Free, no account needed</p>
+    <p>Enter a domain to get its XML sitemap address, then list the pages in it with one click.</p>
+    <p class="sa-tool-note">Updated <time datetime="2026-12-27">December 27, 2026</time> · Free, no account needed</p>
   </header>
   <section class="sa-planner" aria-labelledby="finder-heading">
     <h2 id="finder-heading">Find a website's sitemap</h2>
-    <form method="post" action="{% url 'sitemap_finder' %}">
+    <form method="post" action="{% url 'sitemap_finder' %}#tool-result">
       {% csrf_token %}
-      <div class="sa-planner-field">
+      <div class="sa-planner-field"{% if finder_error %} id="tool-result" tabindex="-1"{% endif %}>
         <label for="finder-site">Website domain</label>
         <input type="text" id="finder-site" name="site" value="{{ submitted|default:'' }}" placeholder="example.com" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="300" required aria-describedby="finder-site-hint{% if finder_error %} finder-site-error{% endif %}" />
-        <p id="finder-site-hint" class="sa-tool-note">A domain such as <code>example.com</code> or a full https address. Only public websites can be checked; the domain is not saved.</p>
+        <p id="finder-site-hint" class="sa-tool-note">A public website, such as <code>example.com</code>. The domain is not saved.</p>
         {% if finder_error %}<p id="finder-site-error" class="sa-tool-field-error" role="alert">{{ finder_error }}</p>{% endif %}
       </div>
       <div class="sa-tool-actions"><button type="submit" class="sa-button">Find sitemap</button></div>
     </form>
     {% if finder_result %}
-    <section class="sa-planner-result" aria-labelledby="finder-result-heading">
-      <h3 id="finder-result-heading" tabindex="-1">Results for {{ finder_result.host }}</h3>
+    <section class="sa-planner-result" aria-labelledby="tool-result">
+      <h3 id="tool-result" tabindex="-1">Results for {{ finder_result.host }}</h3>
       {% if finder_result.redirected_from %}<p class="sa-tool-note">{{ finder_result.redirected_from }} redirected its robots.txt to {{ finder_result.host }}, so the finder checked {{ finder_result.host }}.</p>{% endif %}
-      {% if finder_result.found_anything %}
-      <p class="sa-tool-notice">Found {% if finder_result.declared %}{{ finder_result.declared|length }} sitemap address{{ finder_result.declared|length|pluralize:"es" }} declared in robots.txt{% if finder_result.found_probes %} and {% endif %}{% endif %}{% if finder_result.found_probes %}{{ finder_result.found_probes|length }} sitemap file{{ finder_result.found_probes|length|pluralize }} at a common address{% endif %}. Open a candidate to confirm it lists the pages you expect.</p>
+      {% if finder_result.candidates %}
+      <p class="sa-tool-notice">Found {{ finder_result.candidates|length }} sitemap address{{ finder_result.candidates|length|pluralize:"es" }}. Open one to check that it covers the pages you expect, or list its pages here.</p>
+      <form method="post" action="{% url 'content_inventory' %}#tool-result">
+        {% csrf_token %}
+        <ul class="sa-found-list">
+          {% for candidate in finder_result.candidates %}
+          <li>
+            <div>
+              <a href="{{ candidate.url }}" rel="nofollow noopener noreferrer" target="_blank"><code>{{ candidate.url }}</code></a>
+              <p class="sa-tool-note">{% if candidate.outcome == 'urlset' %}Sitemap with page addresses{% elif candidate.outcome == 'index' %}Sitemap index that links to child sitemaps{% elif candidate.outcome == 'missing' %}Not found when the finder checked it{% elif candidate.outcome == 'redirect' %}Redirects to another address{% elif candidate.outcome == 'not_sitemap' %}Responds, but does not look like sitemap XML{% elif candidate.outcome == 'error' %}Could not be checked{% else %}Not opened by the finder{% endif %}{% if candidate.declared %} · declared in robots.txt{% endif %}{% if candidate.compressed %} · compressed file, which the page list tool cannot read{% endif %}</p>
+            </div>
+            {% if candidate.listable %}<button type="submit" class="sa-button-secondary" name="sitemap" value="{{ candidate.url }}">List its pages<span class="sr-only"> from {{ candidate.url }}</span></button>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </form>
+      {% if finder_result.declared_truncated %}<p class="sa-tool-note">Only the first 20 addresses declared in robots.txt are shown.</p>{% endif %}
+      <p class="sa-tool-note">“List its pages” opens the <a href="{% url 'content_inventory' %}">content inventory tool</a> with the pages the sitemap lists, oldest stated update first, and a CSV download.</p>
       {% else %}
       <p class="sa-tool-notice">No sitemap was found in robots.txt or at the three common addresses. That does not prove the site has no sitemap: it may use another filename, block automated requests or publish one only in its CMS settings.</p>
       {% endif %}
-      <h4 class="font-bold">robots.txt</h4>
-      <p>
-        {% if finder_result.robots_outcome == 'found' %}{% if finder_result.declared %}Declares these sitemap addresses (listed as written; not opened by the finder):{% else %}Found, but it has no <code>Sitemap:</code> line.{% endif %}
-        {% elif finder_result.robots_outcome == 'missing' %}Not found (404 or 410).
-        {% elif finder_result.robots_outcome == 'redirect' %}Redirects{% if finder_result.robots_detail %} to <code>{{ finder_result.robots_detail }}</code>{% endif %}. Try the destination domain.
-        {% elif finder_result.robots_outcome == 'error' %}Could not be read{% if finder_result.robots_detail %} ({{ finder_result.robots_detail }}){% endif %}. The site may block automated requests or be unavailable.
-        {% endif %}
-      </p>
-      {% if finder_result.declared %}
-      <ul class="list-disc pl-6 space-y-1 break-words">{% for url in finder_result.declared %}<li><a href="{{ url }}" rel="nofollow noopener noreferrer" target="_blank"><code>{{ url }}</code></a></li>{% endfor %}</ul>
-      {% if finder_result.declared_truncated %}<p class="sa-tool-note">Only the first 20 declared addresses are shown.</p>{% endif %}
-      {% endif %}
-      <h4 class="font-bold">Common addresses</h4>
+      <h4 class="font-bold mt-6">What the finder checked</h4>
       <ul class="list-disc pl-6 space-y-1 break-words">
+        <li><code>https://{{ finder_result.host }}/robots.txt</code>:
+          {% if finder_result.robots_outcome == 'found' %}{% if finder_result.declared %}declares {{ finder_result.declared|length }} sitemap address{{ finder_result.declared|length|pluralize:"es" }}{% else %}found, but it has no <code>Sitemap:</code> line{% endif %}
+          {% elif finder_result.robots_outcome == 'missing' %}not found (404 or 410)
+          {% elif finder_result.robots_outcome == 'redirect' %}redirects{% if finder_result.robots_detail %} to <code>{{ finder_result.robots_detail }}</code>{% endif %}; try the destination domain
+          {% else %}could not be read{% if finder_result.robots_detail %} ({{ finder_result.robots_detail }}){% endif %}; the site may block automated requests or be unavailable
+          {% endif %}
+        </li>
         {% for probe in finder_result.probes %}
         <li><code>{{ probe.url }}</code>:
           {% if probe.outcome == 'urlset' %}<strong>sitemap with page addresses</strong> (urlset)
@@ -70,7 +81,7 @@
         {% endfor %}
       </ul>
       {% if finder_result.budget_exhausted %}<p class="sa-tool-note">The site responded slowly, so the remaining addresses were not checked.</p>{% endif %}
-      <p>A sitemap index lists other sitemap files; open the child that covers the pages you care about. A sitemap shows what a site publishes for crawlers. It does not prove that every page is listed, live or indexed.</p>
+      <p class="mt-4">A sitemap index lists other sitemap files; open the child that covers the pages you care about. A sitemap shows what a site publishes for crawlers. It does not prove that every page is listed, live or indexed.</p>
       <div class="sa-tool-example mt-6">
         <h4 class="font-bold">Revisit the pages in this sitemap</h4>
         <p>Manage this website? Staleaway emails you a few pages from your sitemap on a daily, weekly or monthly cadence so you can check them for outdated information.</p>
@@ -85,8 +96,8 @@
     <p>If you manage the site, two other places can show the address: your CMS or SEO plugin settings, and the Sitemaps report in Google Search Console, which <a href="https://support.google.com/webmasters/answer/7451001">lists only sitemaps submitted through that report or its API</a>, not ones Google found in robots.txt.</p>
     <p>No filename is required. The <a href="https://www.sitemaps.org/protocol.html#location">Sitemaps protocol</a> allows a sitemap in a folder, such as <code>/blog/sitemap.xml</code>, where it can list only pages under that folder. The finder reports an unusual address like that only when robots.txt declares it; otherwise check your settings or ask whoever maintains the site.</p>
     <h2>How the sitemap finder works</h2>
-    <p>The finder follows the order an editor would use by hand. First it opens <code>https://your-domain/robots.txt</code> and lists every <code>Sitemap:</code> line, because the <a href="https://www.sitemaps.org/protocol.html#submit_robots">Sitemaps protocol</a> lets a site declare its sitemap there. It shows those addresses exactly as written and does not open them for you.</p>
-    <p>Next it requests <code>/sitemap.xml</code>, <code>/sitemap_index.xml</code> and <code>/wp-sitemap.xml</code> on the same domain and reads only the start of each response. A file containing a <code>urlset</code> element lists pages; a <code>sitemapindex</code> element lists other sitemap files. WordPress has generated <code>/wp-sitemap.xml</code> by default <a href="https://make.wordpress.org/core/2020/07/22/new-xml-sitemaps-functionality-in-wordpress-5-5/">since version 5.5</a>, and SEO plugins such as Yoast commonly use <code>/sitemap_index.xml</code>. Shopify, Webflow and many other platforms publish <code>/sitemap.xml</code>.</p>
+    <p>The finder follows the order an editor would use by hand. First it opens <code>https://your-domain/robots.txt</code> and lists every <code>Sitemap:</code> line, because the <a href="https://www.sitemaps.org/protocol.html#submit_robots">Sitemaps protocol</a> lets a site declare its sitemap there. It shows those addresses exactly as written and does not open them, except when one is also a common address below.</p>
+    <p>Next it requests <code>/sitemap.xml</code>, <code>/sitemap_index.xml</code> and <code>/wp-sitemap.xml</code> on the same domain and reads only the start of each response. A file containing a <code>urlset</code> element lists pages; a <code>sitemapindex</code> element lists other sitemap files. WordPress has generated <code>/wp-sitemap.xml</code> by default <a href="https://make.wordpress.org/core/2020/07/22/new-xml-sitemaps-functionality-in-wordpress-5-5/">since version 5.5</a>, and SEO plugins such as Yoast commonly use <code>/sitemap_index.xml</code>. Shopify, Webflow and many other platforms publish <code>/sitemap.xml</code>. A lookup makes at most five small requests and does not crawl pages.</p>
     <h2>How to read each result</h2>
     <ul>
       <li><strong>Sitemap with page addresses.</strong> The file contains a <code>urlset</code> element near the start and lists page URLs directly. Open it and look for the pages you maintain.</li>
@@ -100,7 +111,7 @@
     <ol>
       <li>Open the file and confirm the addresses belong to the site and section you maintain.</li>
       <li>If it is an index, pick the child sitemap that matches the pages you review rather than tag, author or product archives.</li>
-      <li>List every page it publishes, oldest stated update first, with the <a href="{% url 'content_inventory' %}">content inventory tool</a>. To check one page, use the <a href="{% url 'last_updated_checker' %}">website last updated checker</a>.</li>
+      <li>Select “List its pages” next to the address. The <a href="{% url 'content_inventory' %}">content inventory tool</a> then shows every page the sitemap states, oldest stated update first, up to 2,000 pages. To check one page, use the <a href="{% url 'last_updated_checker' %}">website last updated checker</a>.</li>
       <li>Check it against your own page list with the <a href="{% url 'content_inventory_compare' %}">content inventory comparison tool</a> to see pages missing from either list.</li>
       <li>Schedule regular reviews. Staleaway imports a page sitemap or a sitemap index and emails you a few of its pages on a daily, weekly or monthly schedule.</li>
     </ol>
@@ -114,12 +125,12 @@
     <p>For platform-by-platform locations, store-view sitemaps and a worksheet for choosing the right child sitemap, read {% if sitemap_guide %}<a href="{{ sitemap_guide.get_absolute_url }}">how to find your website sitemap</a>{% else %}the <a href="{% url 'blog_posts' %}">website maintenance guides</a>{% endif %}.</p>
     <h2>Limits and privacy</h2>
     <p>The finder checks public HTTPS websites only. It refuses IP addresses, ports, login details and domains that resolve to private networks. It does not follow redirects to other sites, render JavaScript or read more than the first few kilobytes of each sitemap candidate. Lookups are rate limited.</p>
-    <p>The domain you enter is used for this lookup only. Staleaway does not save it, add it to the page address or send it to analytics or error reporting. Anonymous analytics records only whether a lookup found a sitemap, found none, was incomplete or could not start, never the domain or the addresses it checked. The websites you check will see a request from Staleaway's server identifying itself as <code>StaleawaySitemapFinder</code>.</p>
+    <p>The domain you enter is used for this lookup only, and a sitemap address is passed to the content inventory tool only when you select “List its pages”. Staleaway does not save it, add it to the page address or send it to analytics or error reporting. Anonymous analytics records only whether a lookup found a sitemap, found none, was incomplete or could not start, never the domain or the addresses it checked. The websites you check will see a request from Staleaway's server identifying itself as <code>StaleawaySitemapFinder</code>.</p>
   </div>
 </div>
 {% if public_analytics and finder_outcome %}{{ finder_outcome|json_script:"public-tool-outcome" }}{% endif %}
 {% endblock %}
 {% block schema %}
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Sitemap Finder","description":"Find a public website's XML sitemap from robots.txt Sitemap lines and common sitemap addresses.","url":"{{ site_url|escapejs }}{% url 'sitemap_finder' %}","applicationCategory":"BusinessApplication","operatingSystem":"Any web browser","isAccessibleForFree":true,"dateModified":"2026-12-23","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Staleaway","url":"{{ site_url|escapejs }}/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Sitemap Finder","description":"Find a public website's XML sitemap from robots.txt Sitemap lines and common sitemap addresses.","url":"{{ site_url|escapejs }}{% url 'sitemap_finder' %}","applicationCategory":"BusinessApplication","operatingSystem":"Any web browser","isAccessibleForFree":true,"dateModified":"2026-12-27","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Staleaway","url":"{{ site_url|escapejs }}/"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"{{ site_url|escapejs }}/"},{"@type":"ListItem","position":2,"name":"Free tools","item":"{{ site_url|escapejs }}{% url 'tools' %}"},{"@type":"ListItem","position":3,"name":"Sitemap finder","item":"{{ site_url|escapejs }}{% url 'sitemap_finder' %}"}]}</script>
 {% endblock %}

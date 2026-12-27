@@ -414,6 +414,12 @@ html { scroll-behavior: smooth; }
 .sa-planner-breakdown dt { font-size: 13.5px; color: var(--sa-muted); }
 .sa-planner-breakdown dd { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
 .sa-tool-notice { padding: 14px 18px; border-left: 4px solid var(--sa-fresh); background: var(--sa-fresh-soft); border-radius: 0 10px 10px 0; }
+#tool-result { scroll-margin-top: 96px; }
+#tool-result:focus { outline: none; }
+.sa-found-list { display: grid; gap: 12px; margin: 18px 0; }
+.sa-found-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 14px 16px; border: 1px solid var(--sa-line-strong); border-radius: 12px; }
+.sa-found-list li > div { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
+.sa-found-list li p { margin: 4px 0 0; }
 .sa-tool-example { padding: 8px 20px; border-left: 4px solid #e6cf62; background: var(--sa-stale-soft); border-radius: 0 10px 10px 0; }
 .sa-tool-copy, .sa-tool-guide { max-width: 760px; margin: 48px auto 0; font-size: 18px; }
 .sa-docs-guide code { overflow-wrap: anywhere; white-space: normal; }

@@ -54,6 +54,31 @@ class Probe:
 
 
 @dataclass
+class Candidate:
+    """One sitemap address to show the visitor. ``outcome`` is empty when it was not opened."""
+
+    url: str
+    declared: bool
+    outcome: str = ""
+
+    @property
+    def path(self) -> str:
+        try:
+            return urlsplit(self.url).path.lower()
+        except ValueError:
+            return ""
+
+    @property
+    def compressed(self) -> bool:
+        return self.path.endswith(".gz")
+
+    @property
+    def listable(self) -> bool:
+        """Whether the content inventory tool could read this address."""
+        return self.outcome in {"", "urlset", "index", "error"} and self.path not in {"", "/"} and not self.compressed
+
+
+@dataclass
 class FinderResult:
     host: str
     robots_outcome: str
@@ -67,6 +92,17 @@ class FinderResult:
     @property
     def found_probes(self) -> list[Probe]:
         return [probe for probe in self.probes if probe.is_sitemap]
+
+    @property
+    def candidates(self) -> list[Candidate]:
+        """Each address once: the ones the site declares first, then files found at common addresses."""
+        outcomes = {probe.url: probe.outcome for probe in self.probes}
+        declared = [Candidate(url, declared=True, outcome=outcomes.get(url, "")) for url in self.declared]
+        return declared + [
+            Candidate(probe.url, declared=False, outcome=probe.outcome)
+            for probe in self.found_probes
+            if probe.url not in self.declared
+        ]
 
     @property
     def found_anything(self) -> bool:

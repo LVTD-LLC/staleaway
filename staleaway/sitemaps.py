@@ -53,7 +53,7 @@ class StaticViewSitemap(sitemaps.Sitemap):
         if item == "content_inventory_compare":
             return date(2026, 12, 20)
         if item == "sitemap_finder":
-            return date(2026, 12, 23)
+            return date(2026, 12, 27)
         if item in {"content_inventory", "last_updated_checker", "tools"}:
             return date(2026, 12, 23)
         return None

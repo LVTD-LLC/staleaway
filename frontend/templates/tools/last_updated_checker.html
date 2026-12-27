@@ -24,9 +24,9 @@
   </header>
   <section class="sa-planner" aria-labelledby="dates-heading">
     <h2 id="dates-heading">Check a page</h2>
-    <form method="post" action="{% url 'last_updated_checker' %}">
+    <form method="post" action="{% url 'last_updated_checker' %}#tool-result">
       {% csrf_token %}
-      <div class="sa-planner-field">
+      <div class="sa-planner-field"{% if dates_error %} id="tool-result" tabindex="-1"{% endif %}>
         <label for="dates-page">Page address</label>
         <input type="text" id="dates-page" name="page" value="{{ submitted|default:'' }}" placeholder="https://example.com/about" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="2100" required aria-describedby="dates-page-hint{% if dates_error %} dates-page-error{% endif %}" />
         <p id="dates-page-hint" class="sa-tool-note">One public HTTPS page. A home page address only tells you about the home page. The address is not saved.</p>
@@ -35,8 +35,8 @@
       <div class="sa-tool-actions"><button type="submit" class="sa-button">Check last updated date</button></div>
     </form>
     {% if dates_result %}
-    <section class="sa-planner-result" aria-labelledby="dates-result-heading">
-      <h3 id="dates-result-heading" tabindex="-1">{% if dates_result.best %}Last updated {{ dates_result.best.day|date:"F j, Y" }}, according to the site{% elif dates_result.page_outcome == 'missing' %}This page was not found{% elif dates_result.page_outcome == 'redirect' %}This address leads somewhere else{% elif dates_result.page_outcome == 'error' %}The page could not be read{% else %}No reliable update date found{% endif %}</h3>
+    <section class="sa-planner-result" aria-labelledby="tool-result">
+      <h3 id="tool-result" tabindex="-1">{% if dates_result.best %}Last updated {{ dates_result.best.day|date:"F j, Y" }}, according to the site{% elif dates_result.page_outcome == 'missing' %}This page was not found{% elif dates_result.page_outcome == 'redirect' %}This address leads somewhere else{% elif dates_result.page_outcome == 'error' %}The page could not be read{% else %}No reliable update date found{% endif %}</h3>
       <p class="sa-tool-note break-all">Checked: {{ dates_result.url }}{% if dates_result.redirected_from %} (redirected from {{ dates_result.redirected_from }}){% endif %}</p>
       {% if dates_result.best %}
       <p class="sa-tool-notice">{% if dates_result.days_ago == 0 %}That is today{% else %}That is {{ dates_result.days_ago }} day{{ dates_result.days_ago|pluralize }} ago{% endif %}. Source: {{ dates_result.best.source }}.{% if dates_result.disagreeing %} The site's other dates differ by more than a week, so compare them below before you rely on this one.{% endif %}{% if dates_result.header_only %} Only the server header gives a date here. Caches and site updates can reset it, so treat it as a weak clue.{% endif %}</p>
