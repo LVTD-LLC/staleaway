@@ -1,5 +1,6 @@
 import re
 import socket
+from html import unescape
 from xml.etree import ElementTree
 
 import pytest
@@ -203,7 +204,7 @@ def test_sitemap_finder_page_metadata_schema_and_links(client, settings):
     assert "noindex" not in html
     assert html.count("<h1") == 1
     data = schemas(response)
-    assert data[0]["@type"] == "WebApplication" and data[0]["dateModified"] == "2026-12-23"
+    assert data[0]["@type"] == "WebApplication" and data[0]["dateModified"] == "2026-12-27"
     assert data[1]["itemListElement"][-1]["item"] == "https://canonical.example" + path
     for source in ["/tools", "/", "/blog"]:
         assert f'href="{path}"' in client.get(source).content.decode()
@@ -211,7 +212,7 @@ def test_sitemap_finder_page_metadata_schema_and_links(client, settings):
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     entries = {row.findtext("sm:loc", namespaces=ns): row.findtext("sm:lastmod", namespaces=ns) for row in root.findall("sm:url", ns)}
     matches = [value for url, value in entries.items() if url.endswith(path)]
-    assert matches == ["2026-12-23"]
+    assert matches == ["2026-12-27"]
     assert "How to read each result" in html and "What to do with the sitemap you found" in html
     assert '<h2 id="what-is-my-sitemap-url">What is my sitemap URL?</h2>' in html
     assert "Sitemap URL" in title and "What is my sitemap URL?" in description
@@ -542,3 +543,98 @@ def test_sitemap_finder_outcome_not_rendered_without_public_analytics(client, se
     )
     html = client.post(reverse("sitemap_finder"), {"site": "example.com"}).content.decode()
     assert "public-analytics-config" not in html and _outcome_json(html) is None
+
+
+def test_candidates_list_each_address_once_and_only_offer_readable_files():
+    robots = (
+        b"Sitemap: https://example.com/sitemap.xml\n"
+        b"Sitemap: https://example.com/posts.xml.gz\n"
+        b"Sitemap: https://cdn.example.net/news.xml\n"
+        b"Sitemap: https://example.com/wp-sitemap.xml\n"
+        b"Sitemap: https://example.com/\n"
+    )
+    responses = {
+        ("example.com", "/robots.txt"): (200, "", robots),
+        ("example.com", "/sitemap.xml"): (200, "", b"<urlset>"),
+        ("example.com", "/sitemap_index.xml"): (200, "", b"<sitemapindex>"),
+    }
+    result = find_sitemaps("example.com", resolver=lambda host: PUBLIC_IP, fetcher=fake_fetcher(responses))
+    assert [(c.url, c.declared, c.outcome, c.listable) for c in result.candidates] == [
+        ("https://example.com/sitemap.xml", True, "urlset", True),
+        ("https://example.com/posts.xml.gz", True, "", False),
+        ("https://cdn.example.net/news.xml", True, "", True),
+        ("https://example.com/wp-sitemap.xml", True, "missing", False),
+        ("https://example.com/", True, "", False),
+        ("https://example.com/sitemap_index.xml", False, "index", True),
+    ]
+    assert bool(result.candidates) is result.found_anything
+    empty = find_sitemaps("example.com", resolver=lambda host: PUBLIC_IP, fetcher=fake_fetcher({}))
+    assert empty.candidates == [] and empty.found_anything is False
+
+
+def test_candidates_merge_spellings_and_skip_addresses_the_inventory_tool_refuses():
+    robots = (
+        b"Sitemap: http://EXAMPLE.com/sitemap.xml\nSitemap: https://example.com:443/a.xml\n"
+        b"Sitemap: https://user:pw@example.com/b.xml\nSitemap: https://127.0.0.1/c.xml\n"
+    )
+    responses = {("example.com", "/robots.txt"): (200, "", robots), ("example.com", "/sitemap.xml"): (200, "", b"<urlset>")}
+    result = find_sitemaps("example.com", resolver=lambda host: PUBLIC_IP, fetcher=fake_fetcher(responses))
+    assert [(c.url, c.outcome, c.listable) for c in result.candidates] == [
+        ("http://EXAMPLE.com/sitemap.xml", "urlset", True),
+        ("https://example.com:443/a.xml", "", False),
+        ("https://user:pw@example.com/b.xml", "", False),
+        ("https://127.0.0.1/c.xml", "", False),
+    ]
+
+
+def test_unreadable_declared_address_is_not_presented_as_found(client, monkeypatch):
+    responses = {("example.com", "/robots.txt"): (200, "", b"Sitemap: https://example.com/sitemap.xml\n")}
+    monkeypatch.setattr(
+        "core.views.find_sitemaps",
+        lambda raw: find_sitemaps(raw, resolver=lambda host: PUBLIC_IP, fetcher=fake_fetcher(responses)),
+    )
+    html = client.post(reverse("sitemap_finder"), {"site": "example.com"}).content.decode()
+    assert "The site names 1 sitemap address in robots.txt" in html and "Found 1 sitemap address" not in html
+    assert "Not found when the finder checked it" in html and 'name="sitemap"' not in html
+
+
+def test_found_address_can_be_sent_to_the_content_inventory_tool(client, monkeypatch):
+    address = "https://example.com/map.xml?a=1&b=<x>"
+    responses = {("example.com", "/robots.txt"): (200, "", f"Sitemap: {address}\n".encode())}
+    monkeypatch.setattr(
+        "core.views.find_sitemaps",
+        lambda raw: find_sitemaps(raw, resolver=lambda host: PUBLIC_IP, fetcher=fake_fetcher(responses)),
+    )
+    html = client.post(reverse("sitemap_finder"), {"site": "example.com"}).content.decode()
+    assert "Found 1 sitemap address." in html
+    form = re.search(r'<form method="post" action="/tools/content-inventory#tool-result">(.*?)</form>', html, re.S).group(1)
+    assert "csrfmiddlewaretoken" in form
+    assert unescape(re.search(r'name="sitemap" value="(.*?)"', form).group(1)) == address
+    assert "<x>" not in html
+
+
+@pytest.mark.parametrize(
+    "name,field,bad", [("sitemap_finder", "site", "127.0.0.1"), ("content_inventory", "sitemap", "example.com"), ("last_updated_checker", "page", "https://127.0.0.1/")]
+)
+def test_tool_forms_return_to_the_answer_instead_of_the_top_of_the_page(client, settings, name, field, bad):
+    path = reverse(name)
+    page = client.get(path).content.decode()
+    assert f'<form method="post" action="{path}#tool-result">' in page
+    assert 'id="tool-result"' not in page
+    failed = client.post(path, {field: bad}).content.decode()
+    assert failed.count('id="tool-result"') == 1
+    assert re.search(r'id="tool-result" tabindex="-1">.*?role="alert"', failed, re.S)
+    settings.SITEMAP_FINDER_ENABLED = False
+    paused = client.post(path, {field: "example.com"})
+    assert paused.status_code == 503 and paused.content.decode().count('id="tool-result"') == 1
+
+
+def test_finder_result_heading_is_the_landing_target(client, monkeypatch):
+    monkeypatch.setattr(
+        "core.views.find_sitemaps",
+        lambda raw: find_sitemaps(raw, resolver=lambda host: PUBLIC_IP, fetcher=fake_fetcher({})),
+    )
+    html = client.post(reverse("sitemap_finder"), {"site": "example.com"}).content.decode()
+    assert html.count('id="tool-result"') == 1
+    assert '<h3 id="tool-result" tabindex="-1">Results for example.com</h3>' in html
+    assert "No sitemap was found" in html and 'name="sitemap"' not in html

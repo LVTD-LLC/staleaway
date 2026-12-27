@@ -103,6 +103,12 @@ pair it with `public_signup_cta_clicked` on the same anonymous ID only as a
 discovery diagnostic, and never join it to account identities. Reloading a
 result page re-sends the form, so events count result views, not unique lookups.
 
+From 2026-12-27 a finder result can post a found sitemap address to the content
+inventory tool. The address travels in the form body only, never in the page URL
+or an event. The inventory tool emits its own outcome class as before, so a finder
+result followed by an inventory result on the same anonymous ID suggests, but does
+not prove, that the visitor used the button.
+
 ## Server activation measurement (2026-10-12)
 
 The real allauth `user_signed_up` signal queues `user_signed_up` after the database

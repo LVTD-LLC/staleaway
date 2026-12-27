@@ -54,6 +54,34 @@ class Probe:
 
 
 @dataclass
+class Candidate:
+    """One sitemap address to show the visitor. ``outcome`` is empty when it was not opened."""
+
+    url: str
+    declared: bool
+    outcome: str = ""
+
+    @property
+    def compressed(self) -> bool:
+        return self.url.lower().split("?")[0].endswith(".gz")
+
+    @property
+    def listable(self) -> bool:
+        """Whether the content inventory tool would accept this address."""
+        return self.outcome in {"", "urlset", "index", "error"} and _inventory_address(self.url) is not None
+
+
+def _inventory_address(url: str) -> str | None:
+    """The address the content inventory tool would request, or None if it refuses it."""
+    from core.sitemap_inventory import normalize_sitemap_url  # imported late: that module imports this one
+
+    try:
+        return normalize_sitemap_url(url)[0]
+    except FinderInputError:
+        return None
+
+
+@dataclass
 class FinderResult:
     host: str
     robots_outcome: str
@@ -67,6 +95,25 @@ class FinderResult:
     @property
     def found_probes(self) -> list[Probe]:
         return [probe for probe in self.probes if probe.is_sitemap]
+
+    @property
+    def candidates(self) -> list[Candidate]:
+        """Each address once: the ones the site declares first, then files found at common addresses.
+
+        Spellings that lead to the same request, such as http and https, count as one address.
+        """
+        outcomes = {probe.url: probe.outcome for probe in self.probes}
+        found: dict[str, Candidate] = {}
+        for url in self.declared:
+            key = _inventory_address(url) or url
+            found.setdefault(key, Candidate(url, declared=True, outcome=outcomes.get(key, "")))
+        for probe in self.found_probes:
+            found.setdefault(probe.url, Candidate(probe.url, declared=False, outcome=probe.outcome))
+        return list(found.values())
+
+    @property
+    def any_listable(self) -> bool:
+        return any(candidate.listable for candidate in self.candidates)
 
     @property
     def found_anything(self) -> bool:

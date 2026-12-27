@@ -1,3 +1,9 @@
+# 2026-12-27 — Free tools show their answer, and the sitemap finder leads to the page list
+
+- The sitemap finder, content inventory and last updated tools reloaded at the top of the page after a lookup, so on a phone or a small laptop the answer was out of view. All three now open at the result, or at the error message. This works without JavaScript, and the checked address stays out of the page address.
+- The sitemap finder lists each sitemap address once, with a "List its pages" button that opens the content inventory tool for that address. Before, visitors had to copy the address into the other tool themselves. Compressed files and addresses that were not found have no button.
+- The finder's introduction is shorter, so the form sits higher on phones. The details it held are further down the page.
+
 # 2026-12-26 — Anonymous measurement of accepted waitlist requests
 
 - The waitlist confirmation page sends one anonymous event, `public_waitlist_request_accepted`, with only the form's position (landing page top, landing page bottom or waitlist page). This shows which public pages visitors read before asking for access. No email, name, website or note is sent, and the event is the same for new and already known addresses.

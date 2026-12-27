@@ -336,6 +336,7 @@ def test_post_escapes_site_values_and_keeps_the_address_private(client, settings
     response = client.post(PATH, {"page": "https://example.com/secret-path"})
     html = response.content.decode()
     assert response.status_code == 200 and "Last updated January 1, 2026, according to the site" in html
+    assert html.count('id="tool-result"') == 1 and '<h3 id="tool-result" tabindex="-1">Last updated' in html
     assert "<img src=x>" not in html and "&lt;img src=x&gt;" in html
     assert 'href="https://web.archive.org/web/*/https://example.com/secret-path"' in html
     assert (Page.objects.count(), Sitemap.objects.count()) == before

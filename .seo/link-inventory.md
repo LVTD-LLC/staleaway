@@ -79,3 +79,7 @@ The initial sitemap contains three URLs. The public footer repair links the blog
 - `/blog/review-website-content-with-claude`: sole owner of "claude review website", "can claude review my website", "claude prompt for website review" and "claude website review skill" intent, limited to checking facts and outdated content (not SEO, design or code review). Original test: 30 runs on a made-up ten-page site. Inbound: `/blog` (listing), `/docs/api` (what an agent should know, only while published) and `/blog/find-outdated-website-content` (changed-facts section).
 - Outbound: `/blog/find-outdated-website-content`, `/blog/website-content-review-checklist`, `/tools/content-inventory`, `/tools/content-review-planner`, `/docs/api`, `/pricing`, `/waitlist`.
 - Anchor variants: how to review your website content with Claude; check website facts with Claude.
+
+## December 27, 2026 — sitemap finder to content inventory
+
+- `/tools/sitemap-finder` results now send a found address straight to `/tools/content-inventory` with a "List its pages" button, next to the existing text links. Intent owners are unchanged: the finder owns finding the address, the inventory tool owns the page list.
