@@ -572,6 +572,32 @@ def test_candidates_list_each_address_once_and_only_offer_readable_files():
     assert empty.candidates == [] and empty.found_anything is False
 
 
+def test_candidates_merge_spellings_and_skip_addresses_the_inventory_tool_refuses():
+    robots = (
+        b"Sitemap: http://EXAMPLE.com/sitemap.xml\nSitemap: https://example.com:443/a.xml\n"
+        b"Sitemap: https://user:pw@example.com/b.xml\nSitemap: https://127.0.0.1/c.xml\n"
+    )
+    responses = {("example.com", "/robots.txt"): (200, "", robots), ("example.com", "/sitemap.xml"): (200, "", b"<urlset>")}
+    result = find_sitemaps("example.com", resolver=lambda host: PUBLIC_IP, fetcher=fake_fetcher(responses))
+    assert [(c.url, c.outcome, c.listable) for c in result.candidates] == [
+        ("http://EXAMPLE.com/sitemap.xml", "urlset", True),
+        ("https://example.com:443/a.xml", "", False),
+        ("https://user:pw@example.com/b.xml", "", False),
+        ("https://127.0.0.1/c.xml", "", False),
+    ]
+
+
+def test_unreadable_declared_address_is_not_presented_as_found(client, monkeypatch):
+    responses = {("example.com", "/robots.txt"): (200, "", b"Sitemap: https://example.com/sitemap.xml\n")}
+    monkeypatch.setattr(
+        "core.views.find_sitemaps",
+        lambda raw: find_sitemaps(raw, resolver=lambda host: PUBLIC_IP, fetcher=fake_fetcher(responses)),
+    )
+    html = client.post(reverse("sitemap_finder"), {"site": "example.com"}).content.decode()
+    assert "The site names 1 sitemap address in robots.txt" in html and "Found 1 sitemap address" not in html
+    assert "Not found when the finder checked it" in html and 'name="sitemap"' not in html
+
+
 def test_found_address_can_be_sent_to_the_content_inventory_tool(client, monkeypatch):
     address = "https://example.com/map.xml?a=1&b=<x>"
     responses = {("example.com", "/robots.txt"): (200, "", f"Sitemap: {address}\n".encode())}
@@ -590,7 +616,7 @@ def test_found_address_can_be_sent_to_the_content_inventory_tool(client, monkeyp
 @pytest.mark.parametrize(
     "name,field,bad", [("sitemap_finder", "site", "127.0.0.1"), ("content_inventory", "sitemap", "example.com"), ("last_updated_checker", "page", "https://127.0.0.1/")]
 )
-def test_tool_forms_return_to_the_answer_instead_of_the_top_of_the_page(client, name, field, bad):
+def test_tool_forms_return_to_the_answer_instead_of_the_top_of_the_page(client, settings, name, field, bad):
     path = reverse(name)
     page = client.get(path).content.decode()
     assert f'<form method="post" action="{path}#tool-result">' in page
@@ -598,6 +624,9 @@ def test_tool_forms_return_to_the_answer_instead_of_the_top_of_the_page(client, 
     failed = client.post(path, {field: bad}).content.decode()
     assert failed.count('id="tool-result"') == 1
     assert re.search(r'id="tool-result" tabindex="-1">.*?role="alert"', failed, re.S)
+    settings.SITEMAP_FINDER_ENABLED = False
+    paused = client.post(path, {field: "example.com"})
+    assert paused.status_code == 503 and paused.content.decode().count('id="tool-result"') == 1
 
 
 def test_finder_result_heading_is_the_landing_target(client, monkeypatch):

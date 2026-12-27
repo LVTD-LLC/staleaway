@@ -39,7 +39,7 @@
       <h3 id="tool-result" tabindex="-1">Results for {{ finder_result.host }}</h3>
       {% if finder_result.redirected_from %}<p class="sa-tool-note">{{ finder_result.redirected_from }} redirected its robots.txt to {{ finder_result.host }}, so the finder checked {{ finder_result.host }}.</p>{% endif %}
       {% if finder_result.candidates %}
-      <p class="sa-tool-notice">Found {{ finder_result.candidates|length }} sitemap address{{ finder_result.candidates|length|pluralize:"es" }}. Open one to check that it covers the pages you expect, or list its pages here.</p>
+      <p class="sa-tool-notice">{% if finder_result.any_listable %}Found {{ finder_result.candidates|length }} sitemap address{{ finder_result.candidates|length|pluralize:"es" }}. Open one to check that it covers the pages you expect, or list its pages here.{% else %}The site names {{ finder_result.candidates|length }} sitemap address{{ finder_result.candidates|length|pluralize:"es" }} in robots.txt, but the finder could not confirm a readable sitemap. Open the address in your browser to check it.{% endif %}</p>
       <form method="post" action="{% url 'content_inventory' %}#tool-result">
         {% csrf_token %}
         <ul class="sa-found-list">
@@ -55,7 +55,7 @@
         </ul>
       </form>
       {% if finder_result.declared_truncated %}<p class="sa-tool-note">Only the first 20 addresses declared in robots.txt are shown.</p>{% endif %}
-      <p class="sa-tool-note">“List its pages” opens the <a href="{% url 'content_inventory' %}">content inventory tool</a> with the pages the sitemap lists, oldest stated update first, and a CSV download.</p>
+      {% if finder_result.any_listable %}<p class="sa-tool-note">“List its pages” opens the <a href="{% url 'content_inventory' %}">content inventory tool</a> with the pages the sitemap lists, oldest stated update first, and a CSV download.</p>{% endif %}
       {% else %}
       <p class="sa-tool-notice">No sitemap was found in robots.txt or at the three common addresses. That does not prove the site has no sitemap: it may use another filename, block automated requests or publish one only in its CMS settings.</p>
       {% endif %}
@@ -111,7 +111,7 @@
     <ol>
       <li>Open the file and confirm the addresses belong to the site and section you maintain.</li>
       <li>If it is an index, pick the child sitemap that matches the pages you review rather than tag, author or product archives.</li>
-      <li>Select “List its pages” next to the address. The <a href="{% url 'content_inventory' %}">content inventory tool</a> then shows every page the sitemap states, oldest stated update first, up to 2,000 pages. To check one page, use the <a href="{% url 'last_updated_checker' %}">website last updated checker</a>.</li>
+      <li>Select “List its pages” next to the address. The <a href="{% url 'content_inventory' %}">content inventory tool</a> then lists the pages in that sitemap, oldest stated update first, with a CSV download. For a sitemap index it reads up to 10 child sitemaps, and it stops at 2,000 pages. To check one page, use the <a href="{% url 'last_updated_checker' %}">website last updated checker</a>.</li>
       <li>Check it against your own page list with the <a href="{% url 'content_inventory_compare' %}">content inventory comparison tool</a> to see pages missing from either list.</li>
       <li>Schedule regular reviews. Staleaway imports a page sitemap or a sitemap index and emails you a few of its pages on a daily, weekly or monthly schedule.</li>
     </ol>
