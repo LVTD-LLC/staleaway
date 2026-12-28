@@ -8,12 +8,12 @@ Use this checklist on one live page at a time. It has 24 checks: what the page i
 <ul class="sa-checklist">
 <li><label><input type="checkbox"> <span><strong>1. One job.</strong> You can say in one sentence who the page is for and what they can do after reading it.</span></label></li>
 <li><label><input type="checkbox"> <span><strong>2. Clear start.</strong> The heading and first paragraph say what the page is about, without the menu or the previous page for context.</span></label></li>
-<li><label><input type="checkbox"> <span><strong>3. No twin.</strong> No other page on your site does the same job with different facts. Search your site for the topic to find out.</span></label></li>
+<li><label><input type="checkbox"> <span><strong>3. No duplicate page.</strong> No other page on your site does the same job with different facts. Search your site for the topic to find out.</span></label></li>
 </ul>
 <h3>Facts</h3>
 <ul class="sa-checklist">
 <li><label><input type="checkbox"> <span><strong>4. Offers and prices.</strong> Prices, plans, availability and conditions match today’s approved list, not another old page.</span></label></li>
-<li><label><input type="checkbox"> <span><strong>5. Dates.</strong> No deadline, event, “coming soon” or “new” has passed its date.</span></label></li>
+<li><label><input type="checkbox"> <span><strong>5. Dates.</strong> No deadline or event date has passed, and words such as “new” and “coming soon” are still true.</span></label></li>
 <li><label><input type="checkbox"> <span><strong>6. People and contact details.</strong> Names, roles, addresses, phone numbers and opening hours are right. Compare them with the person or team they describe.</span></label></li>
 <li><label><input type="checkbox"> <span><strong>7. Instructions.</strong> The steps and button names match the current product, form or process. Follow them once instead of reading them.</span></label></li>
 <li><label><input type="checkbox"> <span><strong>8. Numbers and claims.</strong> Each figure or strong claim has a source, and that source still says it. Open the source.</span></label></li>
@@ -42,7 +42,7 @@ Use this checklist on one live page at a time. It has 24 checks: what the page i
 <h3>Being found</h3>
 <ul class="sa-checklist">
 <li><label><input type="checkbox"> <span><strong>21. Title and description.</strong> The browser tab title and the search description match what the page says now.</span></label></li>
-<li><label><input type="checkbox"> <span><strong>22. Way in.</strong> At least one other page links here. If the page should appear in search, it is not blocked and it is in your sitemap.</span></label></li>
+<li><label><input type="checkbox"> <span><strong>22. Links to this page.</strong> At least one other page links here. If the page should appear in search, it is not blocked and it is in your sitemap.</span></label></li>
 </ul>
 <h3>Record</h3>
 <ul class="sa-checklist">
@@ -72,16 +72,16 @@ On December 28, 2026 we ran the list on our guide to [finding your website sitem
 | --- | --- | --- |
 | 1. One job | Compared the first sentence with the rest of the page | **Problem found.** The page promises a sitemap address, but more than half of it is about preparing an import. Someone who only wants the address has a long page to get past. |
 | 4. Offers and prices | Compared the trial and price wording with our pricing page | Confirmed |
-| 5. Dates | Read every date on the page | **Problem found.** A note said the platform instructions were checked on October 13. |
-| 7. Instructions | Compared each button and setting name with the app’s current code | Confirmed, but only in the code. Nobody clicked through the steps in a signed-in account. |
-| 8. Numbers and claims | Opened the sources and looked for the statement we cite | Confirmed for WordPress, Yoast, Shopify, Google and the sitemap standard. **Not checked** for Webflow, whose help site blocked our browser. |
+| 5. Dates | Read every date on the page | **Problem found.** A note said the platform instructions were last checked on October 13, more than two months earlier. |
+| 7. Instructions | Compared each Staleaway button and setting name with the app’s current code | Confirmed, but only in the code. Nobody clicked through the steps in a signed-in account. |
+| 8. Numbers and claims | Opened the sources and looked for the statement we cite | Confirmed for WordPress, Yoast, Shopify, Google, the sitemap standard and two university guides. **Not checked** for Webflow, whose help site blocked our browser. |
 | 11. Forms | Did not send the waitlist form, because a real entry would email the owner | **Not checked** |
-| 13. Links | Opened all 20 different links | 18 opened normally. The Shopify and Webflow help pages refused the first automated request; Shopify’s opened when we tried another way. |
-| 17 and 18. Phone and keyboard | Loaded it 390 pixels wide and pressed Tab 40 times | Confirmed for the part we reached |
+| 13. Links | Requested all 20 different links | 18 opened normally. Shopify’s help page refused the first request and opened when we tried another way. Webflow’s refused both a script and a browser, so that link is **not checked**. |
+| 17 and 18. Phone and keyboard | Loaded it 390 pixels wide, then pressed Tab 40 times | Nothing ran off the side of the phone screen. The first 40 links and buttons showed where we were. The rest of the keyboard route is **not checked**. |
 
-What happened next shows why the last two checks exist. We **fixed** the date note, which now says which platforms were rechecked and which was not. We **escalated** the first finding, because shortening the page is a bigger decision than a correction. We left Webflow as **not checked** instead of assuming it was fine.
+What happened next shows why the last two checks exist. We **fixed** the date note, which now says which platforms were rechecked and which was not. We **escalated** the first finding, because shortening the page is a bigger decision than a correction. We left Webflow as **not checked** instead of assuming it was fine. Both open items belong to the agent that maintains the guides, with a follow-up date of January 18, 2027.
 
-A page that was four days old, with no wrong price and no broken link, still had two problems and three gaps. The “updated” date had told us none of that.
+We had updated this page only four days earlier, and its prices were right. It still had two problems and several things we could not check. The “updated” date had told us none of that.
 
 <h3 id="before-publishing">Reviewing a draft before it is published</h3>
 
@@ -157,7 +157,7 @@ Use three outcomes to keep the review manageable. These are suggested labels for
 
 Peterborough City Council’s [content auditing process](https://www.peterborough.gov.uk/website-content-playbook/content-auditing-process) provides a real example of recurring reviews, content-owner follow-up and ad-hoc checks. Its local schedules and escalation policy are specific to that organization; borrow the habit of explicit ownership, not an assumed universal timetable.
 
-### Three made-up examples of each decision
+### Three made-up examples
 
 These three are invented to show how the decision changes with the evidence.
 
