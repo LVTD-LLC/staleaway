@@ -1,3 +1,10 @@
+# 2026-12-28 — The content review checklist has 24 specific checks
+
+- /blog/website-content-review-checklist listed seven broad questions. It now opens with 24 specific checks in seven groups that readers can tick on the page, before any explanation. The free CSV worksheet has the same 24 checks, and a test keeps the two in step.
+- The guide shows a real example: the checks run on our own sitemap guide, with what was confirmed, what was wrong and what could not be checked.
+- The sitemap guide now says which platform instructions were rechecked on December 28 (WordPress, Yoast, Shopify) and that Webflow's were last checked on October 13.
+- Removed an invented example and a repeated privacy note, and shortened the section that repeated the checks. New title and description.
+
 # 2026-12-27 — Free tools show their answer, and the sitemap finder leads to the page list
 
 - The sitemap finder, content inventory and last updated tools reloaded at the top of the page after a lookup, so on a phone or a small laptop the answer was out of view. All three now open at the result, or at the error message. This works without JavaScript, and the checked address stays out of the page address.

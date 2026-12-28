@@ -1,44 +1,87 @@
-A website content review checklist helps you check whether a page is still accurate and useful. Confirm its purpose, compare important facts with current sources, try the visitor’s next step, check links and readability, then record what to keep, fix or ask an owner to verify.
+Use this checklist on one live page at a time. It has 24 checks: what the page is for, whether its facts are still right, whether the next step works, and what to do with anything you find. Tick them here, or [download the worksheet](#checklist-worksheet) to keep a record.
 
-Start with one public page. You need permission to edit it, or a way to reach the person who does. Keep a separate note of anything you cannot confirm. This is a human content review, not a complete security, technical SEO or accessibility audit.
+**Jump to:** [Worksheet](#checklist-worksheet) · [A real example](#real-example) · [Drafts before publishing](#before-publishing) · [Which page first](#review-priorities) · [Review log](#download-review-log) · [Handing work over](#owner-handoff) · [Review schedule](#review-schedule)
 
-Use the [Staleaway reminder workflow](/#how-it-works) if a nudge helps you begin. The checklist works without an account, too.
+<h2 id="review-checklist">The checklist: 24 checks for one page</h2>
 
-
-<nav aria-label="On this page">
-<p><strong>On this page</strong></p>
-<ul>
-<li><a href="#review-checklist">Use the checklist</a></li>
-<li><a href="#checklist-worksheet">Download the checklist worksheet</a></li>
-<li><a href="#before-publishing">Review a draft before publishing</a></li>
-<li><a href="#review-priorities">Choose which page to review first</a></li>
-<li><a href="#download-review-log">Download the review log</a></li>
-<li><a href="#owner-handoff">Hand off unfinished work</a></li>
-<li><a href="#review-schedule">Choose a review schedule</a></li>
+<h3>Purpose</h3>
+<ul class="sa-checklist">
+<li><label><input type="checkbox"> <span><strong>1. One job.</strong> You can say in one sentence who the page is for and what they can do after reading it.</span></label></li>
+<li><label><input type="checkbox"> <span><strong>2. Clear start.</strong> The heading and first paragraph say what the page is about, without the menu or the previous page for context.</span></label></li>
+<li><label><input type="checkbox"> <span><strong>3. No duplicate page.</strong> No other page on your site does the same job with different facts. Search your site for the topic to find out.</span></label></li>
 </ul>
-</nav>
+<h3>Facts</h3>
+<ul class="sa-checklist">
+<li><label><input type="checkbox"> <span><strong>4. Offers and prices.</strong> Prices, plans, availability and conditions match today’s approved list, not another old page.</span></label></li>
+<li><label><input type="checkbox"> <span><strong>5. Dates.</strong> No deadline or event date has passed, and words such as “new” and “coming soon” are still true.</span></label></li>
+<li><label><input type="checkbox"> <span><strong>6. People and contact details.</strong> Names, roles, addresses, phone numbers and opening hours are right. Compare them with the person or team they describe.</span></label></li>
+<li><label><input type="checkbox"> <span><strong>7. Instructions.</strong> The steps and button names match the current product, form or process. Follow them once instead of reading them.</span></label></li>
+<li><label><input type="checkbox"> <span><strong>8. Numbers and claims.</strong> Each figure or strong claim has a source, and that source still says it. Open the source.</span></label></li>
+<li><label><input type="checkbox"> <span><strong>9. High-stakes statements.</strong> Legal, medical, safety, money and eligibility statements have been approved by someone qualified to approve them.</span></label></li>
+</ul>
+<h3>Next step</h3>
+<ul class="sa-checklist">
+<li><label><input type="checkbox"> <span><strong>10. Main link or button.</strong> It goes to the exact place its label promises, not to a general home page.</span></label></li>
+<li><label><input type="checkbox"> <span><strong>11. Forms and bookings.</strong> A test entry, sent through a route the owner has approved, reaches someone who will answer it.</span></label></li>
+<li><label><input type="checkbox"> <span><strong>12. Downloads.</strong> Each file opens, and it is the current version. Read its first page and its date.</span></label></li>
+</ul>
+<h3>Supporting material</h3>
+<ul class="sa-checklist">
+<li><label><input type="checkbox"> <span><strong>13. Links.</strong> Every link opens, and the page behind it still supports the sentence that points to it.</span></label></li>
+<li><label><input type="checkbox"> <span><strong>14. Images and screenshots.</strong> They show the current product, place or people.</span></label></li>
+<li><label><input type="checkbox"> <span><strong>15. Examples and quotes.</strong> They are still true, and the people quoted would still recognize their words and job title.</span></label></li>
+</ul>
+<h3>Reading and access</h3>
+<ul class="sa-checklist">
+<li><label><input type="checkbox"> <span><strong>16. Headings.</strong> Reading only the headings tells you what the page covers and where to look.</span></label></li>
+<li><label><input type="checkbox"> <span><strong>17. Phone.</strong> On a narrow screen nothing is cut off, and tables, menus and buttons can be used.</span></label></li>
+<li><label><input type="checkbox"> <span><strong>18. Keyboard.</strong> The Tab key reaches every link, field and button, and you can see where you are.</span></label></li>
+<li><label><input type="checkbox"> <span><strong>19. Text alternatives.</strong> Images that carry information have alt text, and links make sense when read on their own.</span></label></li>
+<li><label><input type="checkbox"> <span><strong>20. Leftovers.</strong> No spelling mistakes, placeholder text, editor’s notes or empty sections.</span></label></li>
+</ul>
+<h3>Being found</h3>
+<ul class="sa-checklist">
+<li><label><input type="checkbox"> <span><strong>21. Title and description.</strong> The browser tab title and the search description match what the page says now.</span></label></li>
+<li><label><input type="checkbox"> <span><strong>22. Links to this page.</strong> At least one other page links here. If the page should appear in search, it is not blocked and it is in your sitemap.</span></label></li>
+</ul>
+<h3>Record</h3>
+<ul class="sa-checklist">
+<li><label><input type="checkbox"> <span><strong>23. Decision.</strong> Every finding is marked keep, fix or escalate, with the evidence you used.</span></label></li>
+<li><label><input type="checkbox"> <span><strong>24. Owner and date.</strong> Every unfinished item has a named owner and a follow-up date, and the page has a next review date.</span></label></li>
+</ul>
 
-<h2 id="review-checklist">The checklist to use on each page</h2>
+Your ticks stay in this browser tab. They are not saved or sent to us. Skip checks that do not apply, such as downloads on a page that has none.
 
-1. **Purpose:** Who is this page for, and what should they be able to do after reading it?
-2. **Facts:** Are the offer, dates, contact details, instructions and eligibility rules still correct? What current source confirms them?
-3. **Next step:** Does the main link, form or download take the reader to the right place?
-4. **Supporting material:** Are linked pages, documents, screenshots and examples still relevant?
-5. **Reading experience:** Can you understand the headings, follow the instructions and use the page on a narrow screen?
-6. **Decision:** Keep it, fix a confirmed problem, or ask an owner to resolve an uncertainty.
-7. **Follow-up:** Record what you checked, who owns unfinished work and when it needs another look.
+Two groups matter most: **Facts** and **Next step**. If you only have a few minutes, do checks 4 to 12. A page with an awkward heading still helps people; a page with the wrong price or a dead booking form does not.
 
-A page can pass some checks and still need work. “The links work” does not establish that the opening hours are right. Write down the specific conclusion rather than giving the whole page an unsupported pass.
-
-[Georgia Tech’s content update checklist](https://comm.iac.gatech.edu/web-content-lifecycle-management/update-checklist) is a useful reference for facts, links, media and presentation. Adapt checks to your page; its institution-specific requirements are not rules for every website.
+This is a check by a person, not a full security, technical SEO or accessibility audit. Passing it also says nothing about facts nobody checked, so write “not checked” where that is the truth.
 
 <h3 id="checklist-worksheet">Download the checklist as a worksheet</h3>
 
-- <a href="/static/vendors/downloads/content-review-checklist-worksheet.csv" download="staleaway-content-review-checklist-worksheet.csv">Download the page review worksheet (CSV)</a> — the seven checks above, with blank columns for each result and the evidence behind it.
+- <a href="/static/vendors/downloads/content-review-checklist-worksheet.csv" download="staleaway-content-review-checklist-worksheet.csv">Download the page review worksheet (CSV)</a>: the 24 checks above, with empty columns for the result, the evidence and a note.
 
-Save a copy for each page you review, name it after that page, and enter the page address in your review log. Mark each check **confirmed**, **problem found**, **uncertain** or **not checked**. “Not checked” is a useful entry: it tells the next reviewer what is still open, which a blank cell or a tick does not. When you finish, copy each problem or uncertainty into its own row of the [review log](#download-review-log), so it can have an owner and a follow-up date.
+Save one copy per page and name it after the page. Mark each check **confirmed**, **problem found**, **uncertain** or **not checked**. “Not checked” tells the next reviewer what is still open, which a blank cell does not. Then copy each problem or uncertainty into its own row of the [review log](#download-review-log), so it gets an owner and a date.
 
-No account is needed. Open the file in your spreadsheet app, choosing UTF-8 and a comma separator if asked, or print it from there. It is a manual aid: filling it in does not save a review in Staleaway or schedule a reminder.
+You do not need an account. Open the file in your spreadsheet app and choose UTF-8 and a comma separator if it asks. Filling it in does not save anything in Staleaway or schedule a reminder.
+
+<h2 id="real-example">A real example: one of our own pages</h2>
+
+On December 28, 2026 we ran the list on our guide to [finding your website sitemap](/blog/find-your-website-sitemap), last updated four days earlier. The AI agent that maintains these guides did the work. These are the checks that taught us something:
+
+| Check | What we did | Result |
+| --- | --- | --- |
+| 1. One job | Compared the first sentence with the rest of the page | **Problem found.** The page promises a sitemap address, but more than half of it is about preparing an import. Someone who only wants the address has a long page to get past. |
+| 4. Offers and prices | Compared the trial and price wording with our pricing page | Confirmed |
+| 5. Dates | Read every date on the page | **Problem found.** A note said the platform instructions were last checked on October 13, more than two months earlier. |
+| 7. Instructions | Compared each Staleaway button and setting name with the app’s current code | Confirmed, but only in the code. Nobody clicked through the steps in a signed-in account. |
+| 8. Numbers and claims | Opened the sources and looked for the statement we cite | Confirmed for WordPress, Yoast, Shopify, Google, the sitemap standard and two university guides. **Not checked** for Webflow, whose help site blocked our browser. |
+| 11. Forms | Did not send the waitlist form, because a real entry would email the owner | **Not checked** |
+| 13. Links | Requested all 20 different links | 18 opened normally. Shopify’s help page refused the first request and opened when we tried another way. Webflow’s refused both a script and a browser, so that link is **not checked**. |
+| 17 and 18. Phone and keyboard | Loaded it 390 pixels wide, then pressed Tab 40 times | Nothing ran off the side of the phone screen. The first 40 links and buttons showed where we were. The rest of the keyboard route is **not checked**. |
+
+What happened next shows why the last two checks exist. We **fixed** the date note, which now says which platforms were rechecked and which was not. We **escalated** the first finding, because shortening the page is a bigger decision than a correction. We left Webflow as **not checked** instead of assuming it was fine. Both open items belong to the agent that maintains the guides, with a follow-up date of January 18, 2027.
+
+We had updated this page only four days earlier, and its prices were right. It still had two problems and several things we could not check. The “updated” date had told us none of that.
 
 <h3 id="before-publishing">Reviewing a draft before it is published</h3>
 
@@ -68,19 +111,19 @@ Iowa’s [content audit guidance](https://dxtraining.iowa.gov/auditing-content) 
 
 **Need a list of pages to choose from?** The free [content inventory tool](/tools/content-inventory) lists the page URLs in a public sitemap, oldest stated `lastmod` date first and undated pages last, as a CSV with empty owner and review-action columns. Treat that date as a starting signal, not a priority: some platforms set it to a build date or leave it out, so use the order above to decide what to review first. A recent date can also mislead, because an edited page may still repeat an old price, name or deadline. Search your site for the old value to find those pages. [How to find outdated content on your website](/blog/find-outdated-website-content) covers that and four other ways to build a candidate list.
 
-**A fictional batch choice:** You have a contact page with a confirmed wrong address, an event page whose registration deadline is approaching, and an older evergreen guide with no reported change. Escalate the address correction immediately. Give the event check an owner and a date before registration closes. Leave the guide in the next routine batch unless another finding changes its priority. A popular guide does not automatically outrank the incorrect address.
-
 Write one line for each page you set aside: **reason for its place in the queue / next action / owner / follow-up date or change trigger**. Put open corrections in the [review log](#download-review-log), and use the [workload planner](/tools/content-review-planner) to keep the routine batch realistic. These notes stay outside Staleaway: the app does not score pages or let you set a per-page priority or deadline.
 
 ## 2. Check the facts and try the next step
 
-Read as someone who has not seen the page before. Can they tell what is offered, who it applies to and what to do next? Compare changeable claims with the source you chose. Note any disagreement before rewriting: sometimes the source itself needs confirmation.
+Read as someone who has not seen the page before, then work through checks 4 to 15. Compare each changeable claim with the source you chose. If they disagree, write that down before you rewrite anything: sometimes the source is the one that is out of date.
 
-Follow the main call to action. Does “Book a consultation” lead to the relevant booking flow, or to a general homepage? Open the linked PDF and inspect its content, not merely whether it downloads. For forms or bookings, use an approved test route; do not place real orders or submit invented enquiries to third parties.
+Follow the main call to action yourself. Does “Book a consultation” open the booking page, or a general home page? Open a linked PDF and read it, because a file that downloads can still be last year’s version. For forms and bookings, use a test route the owner has approved; do not place real orders or send invented enquiries to other organizations.
 
-Check a narrow-screen view for cut-off instructions, unreadable tables and missing controls. Try keyboard navigation through the important links and fields. These checks can reveal obstacles, but they do not certify accessibility compliance. Record anything that needs a more thorough review.
+Trying the page on a phone and with a keyboard shows obstacles. It does not prove that the page meets an accessibility standard, so record anything that needs a proper review.
 
-Do not rewrite correct paragraphs solely to make the page look recently updated. The useful outcome is a clearer or more reliable page, not a newer date.
+Do not rewrite correct paragraphs only to make the page look recent. The aim is a more reliable page, not a newer date.
+
+For more on presentation and media, see [Georgia Tech’s website update checklist](https://comm.iac.gatech.edu/web-content-lifecycle-management/update-checklist). Its house rules are its own. If you have many pages to check, an AI assistant can do a first pass on the facts: [our test of Claude on ten pages](/blog/review-website-content-with-claude) shows what it caught and what it missed.
 
 ## 3. Record a decision, with evidence
 
@@ -114,9 +157,9 @@ Use three outcomes to keep the review manageable. These are suggested labels for
 
 Peterborough City Council’s [content auditing process](https://www.peterborough.gov.uk/website-content-playbook/content-auditing-process) provides a real example of recurring reviews, content-owner follow-up and ad-hoc checks. Its local schedules and escalation policy are specific to that organization; borrow the habit of explicit ownership, not an assumed universal timetable.
 
-### Three worked reviews
+### Three made-up examples
 
-The following are fictional teaching examples, not customer stories or measured results.
+These three are invented to show how the decision changes with the evidence.
 
 **A service page promises Saturday consultations.** The approved service list now says weekdays only. That is a confirmed mismatch: **fix** the availability statement, check that the enquiry link still reaches the correct service and inspect the live correction. Record the approved list as the evidence. If nobody can confirm whether Saturday appointments ended or merely paused, the decision changes to **escalate**. Do not guess the new promise.
 
@@ -154,8 +197,6 @@ Copyable fields:
 > **Next review date or change trigger:**
 
 For the fictional service page, a useful finding is “Saturday availability disagrees with the approved service list.” “Reviewed website” is not enough to tell the next person what happened.
-
-This log is a manual aid, not a Staleaway feature or a compliance certificate. Use public page addresses where appropriate; keep private review-link tokens, customer details and restricted source material out of shared notes and screenshots.
 
 <h3 id="owner-handoff">Hand unfinished work to a named owner</h3>
 

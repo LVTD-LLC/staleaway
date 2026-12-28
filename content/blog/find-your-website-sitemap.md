@@ -36,7 +36,7 @@ Found your WordPress sitemap and want to revisit its pages regularly? See [WordP
 
 **Webflow:** check `/sitemap.xml`. If it is missing, inspect Site settings → SEO → Sitemap. [Webflow’s auto-generation instructions](https://help.webflow.com/hc/en-us/articles/33961355371667-Create-a-sitemap-in-Webflow) require enabling the setting, saving and publishing; a project may instead use a custom sitemap. Check with whoever maintains the site before changing that configuration.
 
-Platform documentation checked October 13, 2026. Confirm the address on your own site. If you do not manage its settings, ask the maintainer for the public XML sitemap URL rather than changing plugins or search-visibility settings to experiment.
+WordPress, Yoast and Shopify documentation checked December 28, 2026; Webflow’s was last checked October 13, 2026. Confirm the address on your own site. If you do not manage its settings, ask the maintainer for the public XML sitemap URL rather than changing plugins or search-visibility settings to experiment.
 
 <h3 id="other-ways-to-find-sitemap">Other ways to find a sitemap address</h3>
 
