@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "slug": "website-content-review-checklist",
-  "title": "Website content review checklist",
-  "description": "Review one page at a time with a practical checklist, a downloadable worksheet, worked examples and a review log. Decide what to keep, fix or verify with an owner.",
+  "title": "Website content review checklist: 24 checks for one page",
+  "description": "24 checks for a live web page: facts, prices, dates, links, forms, phone and keyboard use. Tick them here or download the worksheet, with a real example.",
   "tags": "content review, website maintenance, content review checklist",
   "author": "Staleaway",
-  "content_sha256": "8b2374324682ec3c4b9a38edc218ac74b856685ae3346d7ac6799930c3d35eb7",
-  "expected_previous_sha256": "fc9ce2cff124839e7d4e4fc6d6c51e9de4b686b74659b118c51f9534b400b89b"
+  "content_sha256": "993fbaeab3f850abd9471dde683a5e78696ef11dafb4b077d61af07100e39ad4",
+  "expected_previous_sha256": "21862b1bb86633a290b852ca80d45e8fe4f15d34b78cb9fe82d71ade79eb8d31"
 }

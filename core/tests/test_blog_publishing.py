@@ -1,3 +1,4 @@
+import csv
 import hashlib
 import json
 from io import StringIO
@@ -267,6 +268,25 @@ def test_repository_manifests_publish_and_render(client, settings):
         if post.slug == "website-content-review-checklist":
             assert 'href="/tools/content-inventory"' in html
             assert 'href="/blog/find-outdated-website-content"' in html
+            assert 'href="/blog/review-website-content-with-claude"' in html
+            article = BeautifulSoup(html, "html.parser").select_one("article")
+            for link in article.select('a[href^="#"]'):
+                assert article.find(id=link["href"][1:]) is not None
+            # The page and the downloadable worksheet must list the same checks.
+            checks = [
+                label.get_text(" ", strip=True) for label in article.select(".sa-checklist label")
+            ]
+            assert len(checks) == 24
+            assert len(article.select('.sa-checklist label > input[type="checkbox"]')) == 24
+            worksheet = source.parents[1] / (
+                "frontend/vendors/downloads/content-review-checklist-worksheet.csv"
+            )
+            with worksheet.open(encoding="utf-8", newline="") as handle:
+                rows = list(csv.DictReader(handle))
+            plain = str.maketrans({"’": "'", "“": '"', "”": '"'})
+            assert [f"{row['No.']}. {row['Check']}. {row['What to check']}" for row in rows] == [
+                check.translate(plain) for check in checks
+            ]
         if post.slug == "content-review-vs-change-monitoring":
             assert 'href="/blog/find-outdated-website-content"' in html
         if post.slug == "find-outdated-website-content":

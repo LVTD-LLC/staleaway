@@ -83,3 +83,7 @@ The initial sitemap contains three URLs. The public footer repair links the blog
 ## December 27, 2026 — sitemap finder to content inventory
 
 - `/tools/sitemap-finder` results now send a found address straight to `/tools/content-inventory` with a "List its pages" button, next to the existing text links. Intent owners are unchanged: the finder owns finding the address, the inventory tool owns the page list.
+
+## 2026-12-28 checklist refresh
+
+- `/blog/website-content-review-checklist`: still the sole owner of "content review checklist", "website content review checklist" and "website content checklist". New outbound: `/blog/find-your-website-sitemap` (real example) and `/blog/review-website-content-with-claude` (section 2).
