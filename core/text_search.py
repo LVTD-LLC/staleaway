@@ -73,13 +73,17 @@ SHARED_SECOND_LEVELS = {"ac", "co", "com", "edu", "go", "gob", "gov", "ne", "net
 
 TITLE_RE = re.compile(r"<title\b[^<>]*>([^<]*)", re.IGNORECASE)
 # Attribute values may contain ">". A quote only opens a value right after "=", as in browsers.
-# Possessive, so a failed match is never retried.
+# Possessive, and with an optional end, so a broken tag is passed over once instead of rescanned from inside.
 _TAG_BODY = r"""(?:[^<>=]|=\s*+"[^"]*"|=\s*+'[^']*'|=)*+"""
-META_RE = re.compile(rf"<meta\b({_TAG_BODY})>", re.IGNORECASE)
-WHOLE_TAG_RE = re.compile(rf"<(/?[a-zA-Z][\w:-]*+){_TAG_BODY}>")
+META_RE = re.compile(rf"<meta\b({_TAG_BODY})(>)?", re.IGNORECASE)
+WHOLE_TAG_RE = re.compile(rf"<(/?[a-zA-Z][\w:-]*+){_TAG_BODY}(>)?")
+# Raised trademark signs and ordinals belong to the word before them.
+RAISED_WORD_RE = re.compile(
+    r"<sup>\s*+([\u00ae\u2122\u2120]|&(?:reg|trade|#174|#8482);|st|nd|rd|th)\s*+</sup>", re.IGNORECASE
+)
 # Tags that can sit inside a phrase. Superscripts are left out: "$49" with a footnote 2 is not "$492".
 TEXT_INLINE_RE = re.compile(
-    r"</?(?:a|abbr|b|bdi|bdo|cite|code|data|del|dfn|em|font|i|ins|kbd|label|mark|q|s|samp|small|span|strike|strong|"
+    r"</?(?:a|abbr|b|bdi|bdo|big|cite|code|data|del|dfn|em|font|i|ins|kbd|label|mark|nobr|q|s|samp|small|span|strike|strong|"
     r"sub|time|tt|u|var|wbr)(?:\s[^<>]*)?/?>",
     re.IGNORECASE,
 )
@@ -145,7 +149,7 @@ class SearchResult:
     def next_start(self) -> int | None:
         """Where the next run continues, or None when there is nothing left or no point."""
         reached = self.start + self.attempted
-        if self.stopped == "refused" or reached >= self.total:
+        if self.stopped == "refused" or not self.attempted or reached >= self.total:
             return None
         return reached
 
@@ -254,6 +258,8 @@ def _decode_page(body: bytes, headers: dict[str, str]) -> tuple[str | None, bool
 
 
 def _bare_tag(tag: re.Match) -> str:
+    if not tag[2]:
+        return tag[0]
     if tag[1].lower() == "template" and "shadowrootmode" in tag[0].lower():
         return "<div>"  # browsers show the content of these templates
     return f"<{tag[1]}>"
@@ -281,6 +287,8 @@ def page_texts(markup: str) -> tuple[list[tuple[str, str]], bool]:
     title = TITLE_RE.search(head)
     description = ""
     for match in META_RE.finditer(head):
+        if not match[2]:
+            continue
         attributes = _attributes(match[1])
         if attributes.get("name", "").lower() == "description":
             description = attributes.get("content", "")
@@ -288,7 +296,7 @@ def page_texts(markup: str) -> tuple[list[tuple[str, str]], bool]:
     if not head_end and title:
         body = body[: title.start()] + body[title.end() :]
     # Drop attributes first: scripts often write text such as "click->menu#open" in them.
-    body = _drop_templates(WHOLE_TAG_RE.sub(_bare_tag, body))
+    body = RAISED_WORD_RE.sub(r"\1", _drop_templates(WHOLE_TAG_RE.sub(_bare_tag, body)))
     # Block tags separate sentences; inline tags such as <b> can sit inside a phrase.
     visible = _unescape(ANY_TAG_RE.sub("\x00", TEXT_INLINE_RE.sub("", ADJACENT_LINKS_RE.sub("\x00", body))))
     lines = [line for part in visible[:MAX_TEXT_CHARS].split("\x00") if (line := _plain(part))]
@@ -341,9 +349,10 @@ def parse_robots_rules(text: str) -> list[tuple[bool, str]]:
         if name == "user-agent":
             if in_rules:
                 agents, in_rules = set(), False
-            if value.lower() in {ROBOTS_AGENT, "*"}:
-                agents.add(value.lower())
-                groups.setdefault(value.lower(), [])
+            agent = value.split("/")[0].strip().lower()
+            if agent in {ROBOTS_AGENT, "*"}:
+                agents.add(agent)
+                groups.setdefault(agent, [])
         elif name in {"allow", "disallow"}:
             in_rules = True
             if value:

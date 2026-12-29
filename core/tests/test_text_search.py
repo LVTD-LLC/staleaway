@@ -1,6 +1,7 @@
 import csv
 import io
 import re
+import time
 
 import pytest
 from django.core.cache import cache
@@ -96,6 +97,9 @@ def test_parse_phrases_cleans_and_limits():
         ("<body><p>Acme\u2122 is here", "Acme", [("Page text", 1)]),
         ("<body><p>Acme is here", "Acme\u2122", [("Page text", 1)]),
         ("<body><p>Only $49\u00b2 or $49<sup>2</sup>", "$49", [("Page text", 2)]),
+        ("<body><p>Acme<sup>\u00ae</sup> Classic", "Acme Classic", [("Page text", 1)]),
+        ("<body><p>Acme<sup>&reg;</sup> Classic", "Acme\u00ae Classic", [("Page text", 1)]),
+        ("<body><p>1<sup>st</sup> January", "1st January", [("Page text", 1)]),
         ("<body><p><del>$49</del> a month", "$49 a month", [("Page text", 1)]),
         ("<body><p>100 m\u00b2 of floor", "100 m\u00b2", [("Page text", 1)]),
         ("<body><p>100 m of rope", "100 m\u00b2", []),
@@ -125,6 +129,15 @@ def test_parse_phrases_cleans_and_limits():
 )
 def test_matching(markup, phrase, expected):
     assert hits(markup, phrase) == expected
+
+
+@pytest.mark.parametrize(
+    "start,repeated", [("<body><a ", '="<a " '), ("<meta ", '="<meta " '), ("<body>", '<a "'), ("<body><a =", "' ="), ("<body>", "<sup> ")]
+)  # fmt: skip
+def test_hostile_markup_stays_fast(start, repeated):
+    began = time.monotonic()
+    page_texts(start + repeated * (400_000 // len(repeated)))
+    assert time.monotonic() - began < 5
 
 
 def test_partial_words_are_optional():
@@ -403,7 +416,7 @@ def test_page_is_public_indexable_and_linked(client):
     assert response.status_code == 200
     assert re.search(rf'<link rel="canonical" href="https?://[^/"]+{PATH}" />', html)
     data = schemas(response)
-    assert data["WebApplication"]["offers"]["price"] == "0"
+    assert data[0]["offers"]["price"] == "0"
     assert 'id="tool-result"' not in html and 'id="public-tool-outcome"' not in html
     for source in ["/", "/tools", "/tools/content-inventory"]:
         assert f'href="{PATH}"' in client.get(source).content.decode(), source
