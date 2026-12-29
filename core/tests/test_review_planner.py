@@ -82,7 +82,7 @@ def test_tools_are_discoverable_without_blog_fixtures(client):
             expected = (
                 "2026-12-24"
                 if location.endswith((planner, nonprofit, documentation, wordpress))
-                else "2026-12-23"
+                else "2026-12-29" if location.endswith("/tools") else "2026-12-23"
             )
             assert entry.findtext("sm:lastmod", namespaces=namespace) == expected
 

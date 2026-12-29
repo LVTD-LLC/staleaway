@@ -72,7 +72,7 @@ def run(pages, phrases="old price", site="https://example.com/sitemap.xml", list
 
 
 def hits(markup, phrase, whole_words=True):
-    rows = find_matches("u", page_texts(markup), [(phrase, phrase_pattern(phrase, whole_words))])
+    rows = find_matches("u", page_texts(markup)[0], [(phrase, phrase_pattern(phrase, whole_words))])
     return [(row.place, row.count) for row in rows]
 
 
@@ -91,11 +91,20 @@ def test_parse_phrases_cleans_and_limits():
         ("<body><p>Now $<span>49</span> a month", "$49", [("Page text", 1)]),
         ("<body><p>The <b>Acme</b>\n Classic plan", "acme classic", [("Page text", 1)]),
         ("<body><p>Acme</p><p>Classic", "Acme Classic", []),
+        ("<body><p>Acme\u2122 is here", "Acme", [("Page text", 1)]),
+        ("<body><p>Acme is here", "Acme\u2122", [("Page text", 1)]),
+        ("<body><p>Only $49\u00b2 or $49<sup>2</sup>", "$49", [("Page text", 2)]),
+        ("<body><p><del>$49</del> a month", "$49 a month", [("Page text", 1)]),
+        ("<body><template><p>old price</p></template>", "old price", []),
         ("<body><a href=1>Home</a><a href=2>About</a>", "Home", [("Page text", 1)]),
         ("<body><p>Prices", "price", []),
         ("<body><p>It’s new &amp; bright", "it's new & bright", [("Page text", 1)]),
         ("<body><p>価格は旧価格です", "旧価格", [("Page text", 1)]),
         ("<body><script>old price</script><style>old price</style><!-- old price -->", "old price", []),
+        ("<body><div data-action='click->old price#open' title=\"a > old price\">x</div>", "old price", []),
+        ("<body><p class='a>b'>Old price</p>", "old price", [("Page text", 1)]),
+        ("<body><p>5 < 6 isn't an old price</p>", "old price", [("Page text", 1)]),
+        ("<head><meta name=description content='a > old price'></head><body>x", "old price", [("Search description", 1)]),
         ("<body><img alt='old price'><a title='old price'>x</a>", "old price", []),
         (
             "<head><title>Old price</title><meta name='description' content='Our old price'></head><body>Old price, old price",
@@ -115,7 +124,7 @@ def test_partial_words_are_optional():
 
 def test_context_surrounds_the_first_match():
     text = "<body><p>" + "a " * 100 + "OLD price" + " b" * 100
-    [match] = find_matches("u", page_texts(text), [("old price", phrase_pattern("old price", True))])
+    [match] = find_matches("u", page_texts(text)[0], [("old price", phrase_pattern("old price", True))])
     assert match.found == "OLD price"
     assert match.before.startswith("…") and match.before.endswith("a ") and len(match.before) == 61
     assert match.after.endswith("…") and len(match.after) == 61
@@ -149,6 +158,19 @@ def test_robots_group_for_this_tool_replaces_the_general_one():
     rules = parse_robots_rules("User-agent: *\nDisallow: /\n\nUser-agent: StaleawaySitemapFinder\nDisallow: /no\n")
     assert robots_allows(rules, "/yes") and not robots_allows(rules, "/no")
     assert robots_allows(parse_robots_rules(""), "/anything")
+
+
+def test_robots_rules_survive_long_files_and_a_byte_order_mark():
+    long = "User-agent: Other\n" + "Disallow: /x\n" * 600 + "\nUser-agent: *\nDisallow: /no\n"
+    assert not robots_allows(parse_robots_rules(long), "/no")
+    assert not robots_allows(parse_robots_rules("\ufeffUser-agent: *\nDisallow: /no"), "/no")
+
+
+@pytest.mark.parametrize("location,read", [("/rules.txt", 0), ("https://elsewhere.net/robots.txt", 0)])
+def test_redirected_robots_file_is_obeyed(location, read):
+    pages = {"/no": page("<body>old price"), "/rules.txt": page("User-agent: *\nDisallow: /no\n#")}
+    result = run(pages, listed=["/no"], robots=page(status=302, Location=location))
+    assert result.read == read and not result.matches
 
 
 def test_robots_wildcards_stay_fast_on_hostile_input():
@@ -210,6 +232,9 @@ def test_search_stops_when_the_site_refuses():
     result = run(pages, calls=calls)
     assert result.stopped == "refused" and result.next_start is None
     assert GIVE_UP_AFTER <= len(result.failed) < 20
+    pages["/p0"] = page("<body>old price")
+    later = run(pages)
+    assert later.stopped == "refused" and later.read == 1 and len(later.failed) < 20
     limited = run({f"/p{number}": page(status=429) for number in range(40)})
     assert limited.stopped == "refused" and len(limited.failed) < 10
     assert text_search_outcome(limited) == "incomplete"
@@ -225,6 +250,37 @@ def test_time_limit_leaves_the_rest_for_the_next_search():
     result = run({f"/p{number}": page("<body>x") for number in range(PAGES_PER_RUN)}, clock=clock)
     assert result.stopped == "time" and 0 < result.read < PAGES_PER_RUN
     assert result.next_start == result.attempted
+
+
+def test_page_cut_off_by_our_time_limit_is_left_for_the_next_search():
+    now = {"value": 0.0}
+
+    def slow(host, address, path, max_bytes, deadline, accept=""):
+        if path == "/robots.txt":
+            return page(status=404)
+        if path == "/p2":
+            now["value"] = 100.0
+            raise TimeoutError
+        return page("<body>old price")
+
+    paths = [f"/p{number}" for number in range(10)]
+    result = search_site(
+        "https://example.com/sitemap.xml", "old price", resolver=lambda host: PUBLIC_IP, clock=lambda: now["value"],
+        fetcher=lambda *args: (200, "", sitemap(*paths)), page_fetcher=slow,
+    )  # fmt: skip
+    assert result.stopped == "time" and result.failed == [] and result.next_start <= 2
+
+
+@pytest.mark.parametrize("content_type", ["text/html", "text/html; charset=iso-8859-1"])
+def test_older_character_sets_are_read_like_a_browser(content_type):
+    body = b"<head><meta charset=windows-1252></head><body>Caf\xe9 it\x92s \xa349" + FILLER.encode()
+    result = run({"/a": (200, {**page()[1], "Content-Type": content_type}, body)}, phrases="Café\nit's\n£49")
+    assert [row.pages for row in result.summaries] == [1, 1, 1]
+
+
+def test_very_long_text_is_marked_as_partly_read():
+    result = run({"/a": page("<body>" + "word " * 120_000)})
+    assert result.truncated == 1 and not result.complete
 
 
 def test_unreadable_robots_file_means_no_page_is_opened():
@@ -269,6 +325,14 @@ def test_domain_input_uses_the_sites_own_sitemap():
         run(pages, site="example.com", finder=finder("https://other.net/sitemap.xml"))
 
 
+def test_other_sitemaps_are_reported_instead_of_ignored():
+    names = finder("https://example.com/new.xml", "https://example.com/old.xml")
+    result = run({"/a": page("<body>Nothing")}, site="example.com", finder=names)
+    assert result.sitemap_url == "https://example.com/new.xml"
+    assert result.other_sitemaps == ["https://example.com/old.xml"]
+    assert not result.complete and text_search_outcome(result) == "incomplete"
+
+
 def test_host_limit_is_checked_before_any_request():
     asked, calls = [], []
 
@@ -277,7 +341,7 @@ def test_host_limit_is_checked_before_any_request():
         return False
 
     with pytest.raises(FinderInputError, match="searched several times"):
-        run({"/a": page()}, site="https://www.example.com/sitemap.xml", allow_host=refuse, calls=calls)
+        run({"/a": page()}, site="https://blog.example.com", allow_host=refuse, calls=calls, finder=calls.append)
     assert asked == ["example.com"] and calls == []
 
 
@@ -304,7 +368,7 @@ def test_page_is_public_indexable_and_linked(client):
     response = client.get(PATH)
     html = response.content.decode()
     assert response.status_code == 200
-    assert f'<link rel="canonical" href="http://testserver{PATH}" />' in html or f"{PATH}" in html
+    assert re.search(rf'<link rel="canonical" href="https?://[^/"]+{PATH}" />', html)
     data = schemas(html)
     assert data["WebApplication"]["offers"]["price"] == "0"
     assert 'id="tool-result"' not in html and 'id="public-tool-outcome"' not in html
@@ -340,10 +404,25 @@ def test_errors_and_limits(client, settings, monkeypatch):
     failed = client.post(PATH, {"site": "127.0.0.1", "phrases": "old price"}).content.decode()
     assert failed.count('id="tool-result"') == 1 and "rather than an IP address" in failed
     use_result(monkeypatch, {"/a": page("<body>old price")})
-    codes = [client.post(PATH, {"site": "x", "phrases": "old price"}).status_code for _ in range(5)]
-    assert codes == [200, 200, 200, 200, 429]
+    codes = [client.post(PATH, {"site": "x", "phrases": "old price"}).status_code for _ in range(8)]
+    assert codes == [200] * 7 + [429]
+    html = client.post(PATH, {"site": "x", "phrases": "old price", "start": "50"}).content.decode()
+    assert "Continue after page 50" in html and 'name="start" value="50"' in html
     settings.SITEMAP_FINDER_ENABLED = False
     assert client.post(PATH, {"site": "x", "phrases": "old price"}).status_code == 503
+
+
+def test_one_website_has_its_own_limit(client, monkeypatch):
+    monkeypatch.setattr("core.views.search_site", lambda *args, allow_host, **options: search_site(*args, allow_host=allow_host, finder=no_sitemap))
+    messages = [
+        client.post(PATH, {"site": f"s{n}.example.com", "phrases": "old"}, headers={"x-forwarded-for": f"10.0.0.{n}"}).content.decode()
+        for n in range(9)
+    ]
+    assert ["searched several times" in html for html in messages] == [False] * 8 + [True]
+
+
+def no_sitemap(host):
+    return FinderResult(host=host, robots_outcome="missing")
 
 
 def test_errors_never_reach_error_reporting():

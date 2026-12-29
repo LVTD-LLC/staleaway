@@ -1,7 +1,7 @@
 # 2026-12-29 — Free tool: search a whole website for old wording
 
 - New tool at /tools/website-text-search: enter a website and up to 10 words or phrases, such as an old price or a former product name, and see which pages still contain them, with the words around each match and a CSV. It reads the pages listed in the sitemap, 50 at a time, and a button continues with the next ones.
-- It follows robots.txt, opens at most four pages at once, stops when a site refuses requests and limits how often one website or one visitor can search. The result says how many pages were read, so "not found" is never claimed for pages it could not open. Nothing entered is saved.
+- It follows robots.txt, opens at most four pages at once, stops when a site keeps refusing requests and limits how often one website or one visitor can search. The result says how many pages were read, so "not found" is never claimed for pages it could not open. Nothing entered is saved.
 - The outdated-content guide uses the tool in its search steps and answers how to find pages that no longer match current product messaging. The homepage, the tools page and the content inventory tool link to it.
 
 # 2026-12-28 — The content review checklist has 24 specific checks

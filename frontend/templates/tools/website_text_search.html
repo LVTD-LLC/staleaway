@@ -7,12 +7,12 @@
 <link rel="canonical" href="{{ site_url }}{% url 'website_text_search' %}" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Search an Entire Website for a Word or Phrase | Staleaway" />
-<meta property="og:description" content="Find every page that still shows an old price, name or product." />
+<meta property="og:description" content="Find pages that still show an old price, name or product." />
 <meta property="og:url" content="{{ site_url }}{% url 'website_text_search' %}" />
 <meta property="og:image" content="{{ site_url }}{% static 'vendors/images/og.png' %}" />
 <meta name="twitter:card" content="summary" />
 <meta name="twitter:title" content="Search an Entire Website for a Word or Phrase | Staleaway" />
-<meta name="twitter:description" content="Find every page that still shows an old price, name or product." />
+<meta name="twitter:description" content="Find pages that still show an old price, name or product." />
 <meta name="twitter:image" content="{{ site_url }}{% static 'vendors/images/og.png' %}" />
 {% endblock %}
 {% block content %}
@@ -26,7 +26,7 @@
     <h2 id="search-heading">Search a website</h2>
     <form method="post" action="{% url 'website_text_search' %}#tool-result">
       {% csrf_token %}
-      {% if search_error %}<p id="tool-result" tabindex="-1" class="sa-tool-field-error" role="alert">{{ search_error }}</p>{% endif %}
+      {% if search_error %}<p id="tool-result" tabindex="-1" class="sa-tool-field-error" role="alert">{{ search_error }}{% if resume_start %} Your place is kept: use “Continue” below the form.{% endif %}</p>{% endif %}
       <div class="sa-planner-field">
         <label for="search-site">Website</label>
         <input type="text" id="search-site" name="site" value="{{ submitted_site|default:'' }}" placeholder="example.com" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="2100" required aria-describedby="search-site-hint" />
@@ -35,12 +35,22 @@
       <div class="sa-planner-field">
         <label for="search-phrases">Words or phrases, one per line</label>
         <textarea id="search-phrases" name="phrases" rows="4" maxlength="1200" placeholder="$49 a month&#10;Acme Classic&#10;555-0142" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="search-phrases-hint">{{ submitted_phrases|default:'' }}</textarea>
-        <p id="search-phrases-hint" class="sa-tool-note">Up to 10. Capital letters do not matter. If a phone number or date is written in several ways, enter each one.</p>
+        <p id="search-phrases-hint" class="sa-tool-note">Up to 10. Capital letters do not matter. If a phone number or date is written in several ways, enter each one. “$49” also finds “$49.99”.</p>
       </div>
       <p><label><input type="checkbox" name="partial" value="1"{% if not whole_words %} checked{% endif %} /> Also match inside longer words (“price” finds “prices”)</label></p>
       <div class="sa-tool-actions"><button type="submit" class="sa-button">Search the website</button></div>
       <p class="sa-tool-note">This can take up to half a minute. The website and your words are not saved.</p>
     </form>
+    {% if search_error and resume_start %}
+    <form method="post" action="{% url 'website_text_search' %}#tool-result">
+      {% csrf_token %}
+      <input type="hidden" name="site" value="{{ submitted_site }}" />
+      <input type="hidden" name="phrases" value="{{ submitted_phrases }}" />
+      <input type="hidden" name="start" value="{{ resume_start }}" />
+      {% if not whole_words %}<input type="hidden" name="partial" value="1" />{% endif %}
+      <div class="sa-tool-actions"><button type="submit" class="sa-button">Continue after page {{ resume_start }}</button></div>
+    </form>
+    {% endif %}
     {% if search_result %}
     <section class="sa-planner-result" aria-labelledby="tool-result">
       <h3 id="tool-result" tabindex="-1">{% if search_result.matches %}Found on {{ search_result.pages_with_matches }} page{{ search_result.pages_with_matches|pluralize }} of {{ search_result.host }}{% elif search_result.read %}Not found on the {{ search_result.read }} page{{ search_result.read|pluralize }} we read{% else %}No pages could be read{% endif %}</h3>
@@ -81,9 +91,11 @@
       {% if search_result.refused_by_robots %}<p class="sa-tool-note">{{ search_result.refused_by_robots }} page{{ search_result.refused_by_robots|pluralize }} skipped because the site's robots.txt asks tools like this one not to open {{ search_result.refused_by_robots|pluralize:"it,them" }}.</p>{% endif %}
       {% if search_result.not_html %}<p class="sa-tool-note">{{ search_result.not_html }} address{{ search_result.not_html|pluralize:"es" }} skipped because {{ search_result.not_html|pluralize:"it leads,they lead" }} to a PDF, image or other file.</p>{% endif %}
       {% if search_result.little_text %}<p class="sa-tool-note">{{ search_result.little_text }} page{{ search_result.little_text|pluralize }} had almost no text. {{ search_result.little_text|pluralize:"It,They" }} may be built by JavaScript, which this tool does not run, so check {{ search_result.little_text|pluralize:"it,them" }} by hand.</p>{% endif %}
-      {% if search_result.truncated %}<p class="sa-tool-note">{{ search_result.truncated }} page{{ search_result.truncated|pluralize }} larger than 1 MB {{ search_result.truncated|pluralize:"was,were" }} only partly read.</p>{% endif %}
+      {% if search_result.truncated %}<p class="sa-tool-note">{{ search_result.truncated }} very long page{{ search_result.truncated|pluralize }} {{ search_result.truncated|pluralize:"was,were" }} only partly read.</p>{% endif %}
       {% if search_result.other_host %}<p class="sa-tool-note">{{ search_result.other_host }} address{{ search_result.other_host|pluralize:"es" }} in the sitemap {{ search_result.other_host|pluralize:"is,are" }} on another domain and {{ search_result.other_host|pluralize:"was,were" }} left out.</p>{% endif %}
-      {% if not search_result.sitemap_complete %}<p class="sa-tool-note">Only part of the sitemap was read. The tool stops at 2,000 pages, 10 child sitemaps or the time limit. Enter the address of one child sitemap to search the rest.</p>{% endif %}
+      {% if not search_result.sitemap_complete %}<p class="sa-tool-note">Only part of the sitemap was read. Some of its files could not be opened, are on another domain, or are beyond the limit of 2,000 pages and 10 child sitemaps. Enter the address of one child sitemap to search the rest.</p>{% endif %}
+      {% if search_result.other_sitemaps %}<p class="sa-tool-note">Searched: <code class="break-all">{{ search_result.sitemap_url }}</code>. The site has other sitemaps that were not searched. Enter one of these addresses to search its pages:</p>
+      <ul class="list-disc pl-6 space-y-1">{% for address in search_result.other_sitemaps %}<li class="break-all">{{ address }}</li>{% endfor %}</ul>{% endif %}
       <div class="sa-tool-example mt-6">
         <h4 class="font-bold">Is this your website?</h4>
         <p>A search finds the changes you remember. Staleaway emails you a few pages from your sitemap on a daily, weekly or monthly schedule, so you also read the ones you forgot.</p>
@@ -117,13 +129,13 @@
     <h2 id="how-it-works">How the search works</h2>
     <ol>
       <li>It finds the sitemap through <code>robots.txt</code> or the usual addresses. If you know a better one, enter its address. The <a href="{% url 'sitemap_finder' %}">sitemap finder</a> shows all the ones a site names.</li>
-      <li>It opens up to 50 of the listed pages, no more than four at once. A button continues with the next pages.</li>
+      <li>It opens up to 50 of the pages in that sitemap, no more than four at once. A button continues with the next pages.</li>
       <li>It looks in the page title, the search description and the text of the page. It treats curly and straight quotes, and long and short dashes, as the same.</li>
       <li>It lists the pages that match, with the words around the first match in each place. The CSV has empty action and notes columns for your follow-up.</li>
     </ol>
     <h2 id="limits">Limits and privacy</h2>
     <p>The tool cannot see pages that are missing from the sitemap, pages behind a login, PDFs, text inside images, or text added by JavaScript. A phrase split across a line break or two table cells is not found. “Not found” therefore means not found in what was read, and the result says how much that was.</p>
-    <p>The tool reads public HTTPS pages only and follows the site's <code>robots.txt</code>. It stops when a site refuses requests. Each connection, and each website, can be searched a few times in ten minutes.</p>
+    <p>The tool reads public HTTPS pages only and follows the site's <code>robots.txt</code>. It stops when a site keeps refusing requests. Searches are limited per visitor and per website for ten minutes at a time, and each group of 50 pages counts as one search.</p>
     <p>The website address, your words and the results are used for this response only. Staleaway does not save them, add them to the page address or send them to analytics or error reporting. To limit repeated searches, the server keeps the searched domain and your network address in memory for up to ten minutes. Anonymous analytics records only whether a search found something, found nothing, was incomplete or could not start. The website you search will see requests from Staleaway's server identifying itself as <code>StaleawaySitemapFinder</code>.</p>
     <p>Want the list of pages instead? The <a href="{% url 'content_inventory' %}">content inventory tool</a> lists them with their dates.{% if content_review_guide %} When you open a page to fix it, the <a href="{{ content_review_guide.get_absolute_url }}">content review checklist</a> lists what else to check.{% endif %}</p>
   </div>

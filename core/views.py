@@ -346,7 +346,7 @@ class LastUpdatedCheckerView(TemplateView):
 
 # One search opens up to 50 pages of somebody's website, so it has its own, lower limits.
 # The default cache is per process and in memory; nothing here is written to disk.
-TEXT_SEARCH_LIMITS = {"client": 5, "site": 5, "all": 40}
+TEXT_SEARCH_LIMITS = {"client": 8, "site": 8, "all": 40}
 
 
 def _text_search_allowed(kind: str, value: str = "") -> bool:
@@ -389,6 +389,7 @@ class WebsiteTextSearchView(TemplateView):
             submitted_phrases=phrases,
             whole_words=not request.POST.get("partial"),
             search_outcome="unavailable",
+            resume_start=start,
         )
         if not settings.SITEMAP_FINDER_ENABLED:
             context["search_error"] = "The website text search is paused right now. Try again later."

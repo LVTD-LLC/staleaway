@@ -22,7 +22,6 @@ from urllib.parse import unquote, urlsplit
 
 from core.page_dates import (
     ANY_TAG_RE,
-    INLINE_TAG_RE,
     PAGE_ACCEPT,
     PAGE_MAX_BYTES,
     REDIRECT_STATUSES,
@@ -66,10 +65,26 @@ MIN_TEXT_CHARS = 200
 SHARED_MIN_PAGES = 5
 SHARED_RATIO = 0.8
 ROBOTS_AGENT = "staleawaysitemapfinder"
-MAX_ROBOTS_RULES = 500
+MAX_ROBOTS_REDIRECTS = 5
+MAX_TEXT_CHARS = 500_000
+MAX_OTHER_SITEMAPS = 10
 
 TITLE_RE = re.compile(r"<title\b[^<>]*>([^<]*)", re.IGNORECASE)
-META_RE = re.compile(r"<meta\b([^<>]*)>", re.IGNORECASE)
+# Attribute values may contain ">", so read them as quoted strings. Possessive, so never retried.
+_TAG_BODY = r"""(?:[^<>"']|"[^"]*"|'[^']*')*+"""
+META_RE = re.compile(rf"<meta\b({_TAG_BODY})>", re.IGNORECASE)
+WHOLE_TAG_RE = re.compile(rf"<(/?[a-zA-Z][\w:-]*+){_TAG_BODY}>")
+# Tags that can sit inside a phrase. Superscripts are left out: "$49" with a footnote 2 is not "$492".
+TEXT_INLINE_RE = re.compile(
+    r"</?(?:a|abbr|b|bdi|bdo|cite|code|data|del|dfn|em|font|i|ins|kbd|label|mark|q|s|samp|small|span|strike|strong|"
+    r"sub|time|tt|u|var|wbr)(?:\s[^<>]*)?/?>",
+    re.IGNORECASE,
+)
+TEMPLATE_OPEN_RE = re.compile(r"<template\b[^<>]*>", re.IGNORECASE)
+TEMPLATE_CLOSE_RE = re.compile(r"</template", re.IGNORECASE)
+META_CHARSET_RE = re.compile(rb"<meta\b[^<>]{0,200}?charset=[\"']?([\w-]{1,40})", re.IGNORECASE)
+# Trademark signs and footnote numbers would otherwise turn into letters and digits of the word before them.
+MARKS_RE = re.compile("[\u2122\u2120\u00ae\u00a9\u00b9\u00b2\u00b3\u2070\u2074-\u2079]")
 # Menus often put links side by side with no space, but they are read as separate words.
 ADJACENT_LINKS_RE = re.compile(r"</a\s*>(?=<a\b)", re.IGNORECASE)
 HEAD_CLOSE_RE = re.compile(r"</head\s*>|<body\b", re.IGNORECASE)
@@ -117,6 +132,7 @@ class SearchResult:
     little_text: int = 0
     truncated: int = 0
     not_opened: int = 0
+    other_sitemaps: list[str] = field(default_factory=list)
     other_host: int = 0
     stopped: str = ""  # "", "time" or "refused"
     matches: list[Match] = field(default_factory=list)
@@ -168,7 +184,7 @@ class SearchResult:
             self.sitemap_complete
             and self.start == 0
             and self.read == self.total
-            and not (self.truncated or self.little_text or self.other_host)
+            and not (self.truncated or self.little_text or self.other_host or self.other_sitemaps)
         )
 
     def to_csv(self) -> str:
@@ -185,7 +201,8 @@ class SearchResult:
 
 def _plain(text: str) -> str:
     """Even out typographic variants and spacing without changing the words."""
-    return " ".join(unicodedata.normalize("NFKC", text or "").translate(_TRANSLATE).split())
+    text = unicodedata.normalize("NFKC", MARKS_RE.sub(" ", text or ""))
+    return " ".join(text.translate(_TRANSLATE).split())
 
 
 def parse_phrases(raw: str) -> list[str]:
@@ -223,10 +240,20 @@ def phrase_pattern(phrase: str, whole_words: bool) -> re.Pattern:
     return re.compile(pattern, re.IGNORECASE)
 
 
-def page_texts(markup: str) -> list[tuple[str, str]]:
-    """Return (place, text) for what a page says: its title, search description and visible text."""
+def _decode_page(body: bytes, headers: dict[str, str]) -> tuple[str | None, bool]:
+    """Decode like a browser: use the page's own charset when the header has none, and read Latin-1 as cp1252."""
+    content_type = headers.get("Content-Type", "")
+    if "charset=" not in content_type.lower() and (declared := META_CHARSET_RE.search(body[:4096])):
+        content_type = f"text/html; charset={declared[1].decode('ascii', 'replace')}"
+    content_type = re.sub(r"(charset=[\"']?)(?:iso-8859-1|latin-?1|us-ascii)(?![\w-])", r"\1windows-1252", content_type, flags=re.I)
+    return _decode(body, {**headers, "Content-Type": content_type})
+
+
+def page_texts(markup: str) -> tuple[list[tuple[str, str]], bool]:
+    """Return ([(place, text)], shortened) for a page's title, search description and visible text."""
     _, markup = _split_scripts(markup)
     markup = _drop_blocks(markup, STYLE_OPEN_RE, STYLE_CLOSE_RE)
+    markup = _drop_blocks(markup, TEMPLATE_OPEN_RE, TEMPLATE_CLOSE_RE)
     head_end = HEAD_CLOSE_RE.search(markup)
     head, body = (markup[: head_end.start()], markup[head_end.start() :]) if head_end else (markup, markup)
     title = TITLE_RE.search(head)
@@ -238,14 +265,17 @@ def page_texts(markup: str) -> list[tuple[str, str]]:
             break
     if not head_end and title:
         body = body[: title.start()] + body[title.end() :]
+    # Drop attributes first: scripts often write text such as "click->menu#open" in them.
+    body = WHOLE_TAG_RE.sub(r"<\1>", body)
     # Block tags separate sentences; inline tags such as <b> can sit inside a phrase.
-    visible = _unescape(ANY_TAG_RE.sub("\x00", INLINE_TAG_RE.sub("", ADJACENT_LINKS_RE.sub("\x00", body))))
-    lines = [line for part in visible.split("\x00") if (line := _plain(part))]
+    visible = _unescape(ANY_TAG_RE.sub("\x00", TEXT_INLINE_RE.sub("", ADJACENT_LINKS_RE.sub("\x00", body))))
+    lines = [line for part in visible[:MAX_TEXT_CHARS].split("\x00") if (line := _plain(part))]
+    text = "\n".join(lines)
     return [
         ("Page title", _plain(_unescape(title[1])) if title else ""),
         ("Search description", _plain(description)),
-        ("Page text", "\n".join(lines)),
-    ]
+        ("Page text", text[:MAX_TEXT_CHARS]),
+    ], max(len(visible), len(text)) > MAX_TEXT_CHARS
 
 
 def find_matches(url: str, texts: list[tuple[str, str]], patterns: list[tuple[str, re.Pattern]]) -> list[Match]:
@@ -282,8 +312,7 @@ def parse_robots_rules(text: str) -> list[tuple[bool, str]]:
     groups: dict[str, list[tuple[bool, str]]] = {}
     agents: list[str] = []
     in_rules = False
-    count = 0
-    for line in text.splitlines():
+    for line in text.lstrip("\ufeff").splitlines():
         name, _, value = line.split("#", 1)[0].partition(":")
         name, value = name.strip().lower(), value.strip()
         if name == "user-agent":
@@ -293,10 +322,9 @@ def parse_robots_rules(text: str) -> list[tuple[bool, str]]:
             groups.setdefault(value.lower(), [])
         elif name in {"allow", "disallow"}:
             in_rules = True
-            if value and count < MAX_ROBOTS_RULES:
-                count += 1
+            if value:
                 for agent in agents:
-                    groups[agent].append((name == "allow", value))
+                    groups[agent].append((name == "allow", unquote(value)))
     return groups.get(ROBOTS_AGENT, groups.get("*", []))
 
 
@@ -324,7 +352,6 @@ def robots_allows(rules: list[tuple[bool, str]], path: str) -> bool:
     path = unquote(path)
     best = (-1, True)
     for allowed, pattern in rules:
-        pattern = unquote(pattern)
         if _rule_matches(pattern, path):
             best = max(best, (len(pattern), allowed))
     return best[1]
@@ -335,11 +362,19 @@ def robots_allows(rules: list[tuple[bool, str]], path: str) -> bool:
 
 @dataclass
 class _Reading:
-    outcome: str  # read, robots, failed, not_html or not_opened
+    outcome: str  # read, robots, failed, not_html or not_opened (left for the next search)
     detail: str = ""
     matches: list[Match] = field(default_factory=list)
     little_text: bool = False
     truncated: bool = False
+    answered: bool = False  # the server gave a complete response
+
+
+def _site_key(host: str) -> str:
+    """Group a site's subdomains, so they share one limit. An approximation of the registrable domain."""
+    labels = host.split(".")
+    keep = 3 if len(labels) > 2 and len(labels[-1]) == 2 and len(labels[-2]) <= 3 else 2
+    return ".".join(labels[-keep:])
 
 
 def _origin(url: str) -> str:
@@ -347,27 +382,25 @@ def _origin(url: str) -> str:
     return f"{parts.scheme}://{parts.netloc}"
 
 
-def _find_sitemap(raw: str, finder) -> str:
-    """Accept a website or a sitemap address and return the sitemap to read."""
+def _find_sitemap(raw: str, host: str, finder) -> tuple[str, list[str]]:
+    """Accept a website or a sitemap address; return the sitemap to read and others the site has."""
     value = (raw or "").strip()
-    if len(value) > MAX_INPUT_LENGTH:
-        raise FinderInputError("That website address is too long.")
-    host = normalize_host(value)
     try:
         path = urlsplit(value if "://" in value else "https://" + value).path
     except ValueError as error:
         raise FinderInputError("Enter a valid website address, such as example.com.") from error
     if "sitemap" in path.lower() or path.lower().endswith(".xml"):
-        return normalize_sitemap_url(value)[0]
+        return normalize_sitemap_url(value)[0], []
     found = finder(host)
     # A site can name a sitemap on somebody else's domain. Only search the site that was entered.
     site = _bare_host(host)
     usable = [
         item for item in found.candidates if item.listable and _bare_host(normalize_host(_origin(item.url))) == site
     ]
-    confirmed = [item for item in usable if item.outcome in {"urlset", "index"}]
-    for item in confirmed or usable:
-        return item.url
+    # The ones the site names come first. One that just failed to open is the last choice.
+    usable.sort(key=lambda item: item.outcome == "error")
+    if usable:
+        return usable[0].url, [item.url for item in usable[1:]]
     raise FinderInputError(
         "No sitemap was found for that website, so there is no page list to search. "
         "If you know the sitemap address, enter it instead."
@@ -402,11 +435,14 @@ def search_site(
         def resolver(name):
             return resolve_public_address(name, deadline=deadline, clock=clock)
 
-    sitemap_url = _find_sitemap(raw_site, finder or find_sitemaps)
-    if allow_host and not allow_host(_bare_host(urlsplit(sitemap_url).hostname or "")):
+    if len((raw_site or "").strip()) > MAX_INPUT_LENGTH:
+        raise FinderInputError("That website address is too long.")
+    host = normalize_host(raw_site)
+    if allow_host and not allow_host(_site_key(host)):
         raise FinderInputError(
             "This website was searched several times in the last few minutes. Wait ten minutes and try again."
         )
+    sitemap_url, other_sitemaps = _find_sitemap(raw_site, host, finder or find_sitemaps)
     inventory = build_inventory(
         sitemap_url,
         resolver=resolver,
@@ -443,6 +479,7 @@ def search_site(
         total=len(urls),
         sitemap_complete=inventory.complete,
         other_host=other_host,
+        other_sitemaps=other_sitemaps[:MAX_OTHER_SITEMAPS],
     )
     batch = urls[start : start + PAGES_PER_RUN]
     if not batch:
@@ -454,18 +491,21 @@ def search_site(
     def read(url: str) -> _Reading:
         if state.refused.is_set() or clock() >= deadline - 1:
             return _Reading("not_opened")
-        reading = _read_page(url, hosts, page_fetcher, min(deadline, clock() + PAGE_BUDGET_SECONDS), patterns)
+        page_deadline = min(deadline, clock() + PAGE_BUDGET_SECONDS)
+        reading = _read_page(url, hosts, page_fetcher, page_deadline, patterns, clock)
+        if reading.outcome == "failed" and not reading.answered and clock() >= deadline - 0.5:
+            return _Reading("not_opened")  # our time ran out, not the page's fault
         state.record(reading)
         return reading
 
     with ThreadPoolExecutor(max_workers=CONCURRENCY) as pool:
         readings = list(pool.map(read, batch))
 
-    # Pages are started in order, so the ones not opened are at the end of the batch.
-    for url, reading in zip(batch, readings, strict=True):
-        if reading.outcome == "not_opened":
-            result.not_opened += 1
-        elif reading.outcome == "robots":
+    # The next search starts at the first page left over, so nothing after it counts yet.
+    opened = next((n for n, reading in enumerate(readings) if reading.outcome == "not_opened"), len(readings))
+    result.not_opened = len(readings) - opened
+    for url, reading in zip(batch[:opened], readings[:opened], strict=True):
+        if reading.outcome == "robots":
             result.refused_by_robots += 1
         elif reading.outcome == "not_html":
             result.not_html += 1
@@ -491,6 +531,7 @@ class _State:
         self._lock = threading.Lock()
         self._failed = 0
         self._read = 0
+        self._refusals = 0
 
     def record(self, reading: _Reading) -> None:
         with self._lock:
@@ -498,7 +539,13 @@ class _State:
                 self._failed += 1
             elif reading.outcome in {"read", "not_html"}:
                 self._read += 1
-            if reading.detail == "HTTP 429" or (self._failed >= GIVE_UP_AFTER and not self._read):
+            refusal = reading.detail in {"HTTP 403", "HTTP 503"}
+            self._refusals = self._refusals + 1 if refusal else 0
+            if (
+                reading.detail == "HTTP 429"
+                or self._refusals >= GIVE_UP_AFTER
+                or (self._failed >= GIVE_UP_AFTER and not self._read)
+            ):
                 self.refused.set()
 
 
@@ -519,9 +566,24 @@ class _Hosts:
             return self._known[host]
 
     def _rules(self, host: str, address: str) -> list[tuple[bool, str]] | None:
-        # RFC 9309: a missing file allows everything, a server failure allows nothing.
+        """RFC 9309: a missing file allows everything, a server failure allows nothing.
+
+        A redirect to another site is not followed and also allows nothing.
+        """
+        path = "/robots.txt"
         try:
-            status, headers, body = self._fetcher(host, address, "/robots.txt", ROBOTS_MAX_BYTES, self._deadline)
+            for _ in range(MAX_ROBOTS_REDIRECTS + 1):
+                status, headers, body = self._fetcher(host, address, path, ROBOTS_MAX_BYTES, self._deadline)
+                if status not in REDIRECT_STATUSES:
+                    break
+                target = _redirect_target(f"https://{host}{path}", headers.get("Location", "").strip())
+                if not target:
+                    return None
+                if target[0] != host:
+                    address = self._resolver(target[0])
+                host, path = target
+            else:
+                return None
         except Exception:  # noqa: BLE001 - every network failure is the same outcome
             return None
         if status == 200:
@@ -530,7 +592,7 @@ class _Hosts:
         return None if status >= 500 or status == 429 else []
 
 
-def _read_page(url: str, hosts: _Hosts, page_fetcher, deadline: float, patterns) -> _Reading:
+def _read_page(url: str, hosts: _Hosts, page_fetcher, deadline: float, patterns, clock) -> _Reading:
     current = url
     visited: set[str] = set()
     try:
@@ -554,19 +616,25 @@ def _read_page(url: str, hosts: _Hosts, page_fetcher, deadline: float, patterns)
                 return _Reading("failed", "redirects elsewhere")
             current = following
         if status != 200:
-            return _Reading("failed", f"HTTP {status}")
+            return _Reading("failed", f"HTTP {status}", answered=True)
         content_type = headers.get("Content-Type", "").lower()
         if content_type and "html" not in content_type:
             return _Reading("not_html")
-        text, truncated = _decode(body, headers)
+        text, truncated = _decode_page(body, headers)
         if text is None:
-            return _Reading("failed", "the response could not be decoded")
-        texts = page_texts(text)
+            return _Reading("failed", "the response could not be decoded", answered=True)
+        texts, shortened = page_texts(text)
+        matches: list[Match] = []
+        for pattern in patterns:
+            if clock() >= deadline:
+                return _Reading("failed", "searching it took too long")
+            matches.extend(find_matches(url, texts, [pattern]))
         return _Reading(
             "read",
-            matches=find_matches(url, texts, patterns),
+            matches=matches,
             little_text=len(texts[-1][1]) < MIN_TEXT_CHARS,
-            truncated=truncated,
+            truncated=truncated or shortened,
+            answered=True,
         )
     except Exception:  # noqa: BLE001 - one odd page must not end the search
         return _Reading("failed", "no complete response")
