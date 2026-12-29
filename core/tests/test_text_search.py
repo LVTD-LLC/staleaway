@@ -12,6 +12,7 @@ from core.tests.test_public_seo import schemas
 from core.text_search import (
     GIVE_UP_AFTER,
     PAGES_PER_RUN,
+    _site_key,
     find_matches,
     page_texts,
     parse_phrases,
@@ -72,6 +73,7 @@ def run(pages, phrases="old price", site="https://example.com/sitemap.xml", list
 
 
 def hits(markup, phrase, whole_words=True):
+    [phrase] = parse_phrases(phrase)
     rows = find_matches("u", page_texts(markup)[0], [(phrase, phrase_pattern(phrase, whole_words))])
     return [(row.place, row.count) for row in rows]
 
@@ -95,7 +97,14 @@ def test_parse_phrases_cleans_and_limits():
         ("<body><p>Acme is here", "Acme\u2122", [("Page text", 1)]),
         ("<body><p>Only $49\u00b2 or $49<sup>2</sup>", "$49", [("Page text", 2)]),
         ("<body><p><del>$49</del> a month", "$49 a month", [("Page text", 1)]),
-        ("<body><template><p>old price</p></template>", "old price", []),
+        ("<body><p>100 m\u00b2 of floor", "100 m\u00b2", [("Page text", 1)]),
+        ("<body><p>100 m of rope", "100 m\u00b2", []),
+        ("<body><p>Founded in 2023", "\u00a9 2023", []),
+        ("<body><a title=Bob's>Old price</a><a title=Al's>y</a>", "old price", [("Page text", 1)]),
+        ('<body><div class="card"">Old price</div><div class="card"">Old price</div>', "old price", [("Page text", 2)]),
+        ("<body><template><template>a</template>old price</template>", "old price", []),
+        ("<body><div data-x='<template>'>Old price</div>", "old price", [("Page text", 1)]),
+        ("<body><template shadowrootmode='open'>Old price</template>", "old price", [("Page text", 1)]),
         ("<body><a href=1>Home</a><a href=2>About</a>", "Home", [("Page text", 1)]),
         ("<body><p>Prices", "price", []),
         ("<body><p>It’s new &amp; bright", "it's new & bright", [("Page text", 1)]),
@@ -158,6 +167,19 @@ def test_robots_group_for_this_tool_replaces_the_general_one():
     rules = parse_robots_rules("User-agent: *\nDisallow: /\n\nUser-agent: StaleawaySitemapFinder\nDisallow: /no\n")
     assert robots_allows(rules, "/yes") and not robots_allows(rules, "/no")
     assert robots_allows(parse_robots_rules(""), "/anything")
+
+
+def test_robots_rules_for_other_tools_take_no_memory():
+    rules = parse_robots_rules("".join(f"User-agent: a{n}\n" for n in range(3000)) + "User-agent: *\n" + "Disallow: /x\n" * 3000)
+    assert len(rules) == 3000 and not robots_allows(rules, "/x")
+
+
+@pytest.mark.parametrize(
+    "host,key",
+    [("a.b.example.com", "example.com"), ("blog.example.co.uk", "example.co.uk"), ("blog.abc.de", "abc.de"), ("example.org", "example.org")],
+)  # fmt: skip
+def test_subdomains_share_one_limit(host, key):
+    assert _site_key(host) == key
 
 
 def test_robots_rules_survive_long_files_and_a_byte_order_mark():
@@ -238,6 +260,17 @@ def test_search_stops_when_the_site_refuses():
     limited = run({f"/p{number}": page(status=429) for number in range(40)})
     assert limited.stopped == "refused" and len(limited.failed) < 10
     assert text_search_outcome(limited) == "incomplete"
+
+
+def test_dead_pages_are_not_called_a_refusal():
+    pages = {f"/p{number}": page(status=404) for number in range(40)}
+    result = run(pages)
+    assert result.stopped == "unreadable" and result.next_start == result.attempted
+
+
+def test_sitemap_files_already_opened_are_not_listed_as_others():
+    names = finder("https://example.com/new.xml", "http://example.com/new.xml")
+    assert run({"/a": page("<body>x")}, site="example.com", finder=names).complete
 
 
 def test_time_limit_leaves_the_rest_for_the_next_search():
@@ -369,7 +402,7 @@ def test_page_is_public_indexable_and_linked(client):
     html = response.content.decode()
     assert response.status_code == 200
     assert re.search(rf'<link rel="canonical" href="https?://[^/"]+{PATH}" />', html)
-    data = schemas(html)
+    data = schemas(response)
     assert data["WebApplication"]["offers"]["price"] == "0"
     assert 'id="tool-result"' not in html and 'id="public-tool-outcome"' not in html
     for source in ["/", "/tools", "/tools/content-inventory"]:
