@@ -42,6 +42,7 @@ def posthog_api_key(request):
             "content_inventory",
             "sitemap_finder",
             "last_updated_checker",
+            "website_text_search",
             "for_nonprofits",
             "for_documentation",
             "for_wordpress",

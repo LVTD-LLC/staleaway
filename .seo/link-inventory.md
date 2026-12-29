@@ -87,3 +87,10 @@ The initial sitemap contains three URLs. The public footer repair links the blog
 ## 2026-12-28 checklist refresh
 
 - `/blog/website-content-review-checklist`: still the sole owner of "content review checklist", "website content review checklist" and "website content checklist". New outbound: `/blog/find-your-website-sitemap` (real example) and `/blog/review-website-content-with-claude` (section 2).
+
+## December 29, 2026 — website text search
+
+- `/tools/website-text-search`: sole owner of "search an entire website for a word or phrase" and "find pages that still mention an old price, name or message" as a tool. Inbound: `/` (free tools), `/tools`, `/tools/content-inventory` (what to do with the CSV) and `/blog/find-outdated-website-content` (steps 2 and 3).
+- Boundaries: `/blog/find-outdated-website-content` keeps the how-to intent, including pages that no longer match product messaging; `/tools/content-inventory` owns listing pages.
+- Outbound: `/tools/sitemap-finder`, `/tools/content-inventory`, `/waitlist` and, only while published, the outdated-content, checklist and Claude guides.
+- Anchor variants: website text search; search the whole website for the old wording.

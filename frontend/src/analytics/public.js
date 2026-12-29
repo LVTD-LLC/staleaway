@@ -107,6 +107,10 @@ const TOOL_OUTCOMES = {
     tool: "last_updated_checker",
     outcomes: ["found", "not_found", "incomplete", "input_error", "unavailable"],
   },
+  "/tools/website-text-search": {
+    tool: "website_text_search",
+    outcomes: ["found", "not_found", "incomplete", "input_error", "unavailable"],
+  },
   "/tools/content-inventory": {
     tool: "content_inventory",
     outcomes: ["found", "partial", "not_found", "incomplete", "input_error", "unavailable"],

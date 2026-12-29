@@ -614,7 +614,7 @@ def test_found_address_can_be_sent_to_the_content_inventory_tool(client, monkeyp
 
 
 @pytest.mark.parametrize(
-    "name,field,bad", [("sitemap_finder", "site", "127.0.0.1"), ("content_inventory", "sitemap", "example.com"), ("last_updated_checker", "page", "https://127.0.0.1/")]
+    "name,field,bad", [("sitemap_finder", "site", "127.0.0.1"), ("content_inventory", "sitemap", "example.com"), ("last_updated_checker", "page", "https://127.0.0.1/"), ("website_text_search", "site", "127.0.0.1")]
 )
 def test_tool_forms_return_to_the_answer_instead_of_the_top_of_the_page(client, settings, name, field, bad):
     path = reverse(name)

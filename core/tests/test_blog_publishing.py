@@ -293,7 +293,7 @@ def test_repository_manifests_publish_and_render(client, settings):
             assert f'href="{post.get_absolute_url()}"' in client.get("/").content.decode()
             assert data["BlogPosting"]["headline"] == post.title
             assert "HowTo" not in data
-            assert len(data["FAQPage"]["mainEntity"]) == 3
+            assert len(data["FAQPage"]["mainEntity"]) == 4
             article = BeautifulSoup(html, "html.parser").select_one("article")
             visible = article.get_text(" ", strip=True)
             for question in data["FAQPage"]["mainEntity"]:
@@ -310,6 +310,7 @@ def test_repository_manifests_publish_and_render(client, settings):
                 "/blog/content-review-vs-change-monitoring",
                 "/waitlist",
                 "/tools/last-updated-checker",
+                "/tools/website-text-search",
                 "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap",
                 "https://support.google.com/webmasters/answer/17011165",
             ):

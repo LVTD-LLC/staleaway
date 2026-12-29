@@ -40,6 +40,7 @@ from core.models import (
 from core.page_dates import check_page_dates, page_dates_outcome
 from core.sitemap_finder import FinderInputError, FinderResult, find_sitemaps
 from core.sitemap_inventory import build_inventory, inventory_outcome
+from core.text_search import MAX_PHRASE_INPUT, search_site, text_search_outcome
 from staleaway.utils import get_staleaway_logger
 
 logger = get_staleaway_logger(__name__)
@@ -338,6 +339,84 @@ class LastUpdatedCheckerView(TemplateView):
             except FinderInputError as error:
                 context["dates_error"] = str(error)
                 context["dates_outcome"] = "input_error"
+            return self.render_to_response(context)
+        finally:
+            _sitemap_finder_slots.release()
+
+
+# One search opens up to 50 pages of somebody's website, so it has its own, lower limits.
+# The default cache is per process and in memory; nothing here is written to disk.
+TEXT_SEARCH_LIMITS = {"client": 5, "site": 5, "all": 40}
+
+
+def _text_search_allowed(kind: str, value: str = "") -> bool:
+    window = int(time_module.time() // SITEMAP_FINDER_WINDOW_SECONDS)
+    key = f"text-search:{kind}:{window}:{value}"
+    cache.add(key, 0, SITEMAP_FINDER_WINDOW_SECONDS)
+    try:
+        count = cache.incr(key)
+    except ValueError:
+        cache.set(key, 1, SITEMAP_FINDER_WINDOW_SECONDS)
+        count = 1
+    return count <= TEXT_SEARCH_LIMITS[kind]
+
+
+class WebsiteTextSearchView(TemplateView):
+    """Look for phrases on the pages a site's sitemap lists. Shares the finder's slot and kill switch."""
+
+    template_name = "tools/website_text_search.html"
+    preview_rows = 100
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["whole_words"] = True
+        for key, slug in {
+            "outdated_content_guide": "find-outdated-website-content",
+            "content_review_guide": "website-content-review-checklist",
+            "claude_guide": "review-website-content-with-claude",
+        }.items():
+            context[key] = BlogPost.objects.filter(slug=slug, status=BlogPostStatus.PUBLISHED).first()
+        return context
+
+    def post(self, request, *args, **kwargs):
+        context = self.get_context_data(**kwargs)
+        site = request.POST.get("site", "")[:2200]
+        phrases = request.POST.get("phrases", "")[:MAX_PHRASE_INPUT]
+        start = request.POST.get("start", "")
+        start = int(start) if start.isascii() and start.isdigit() and len(start) <= 4 else 0
+        context.update(
+            submitted_site=site,
+            submitted_phrases=phrases,
+            whole_words=not request.POST.get("partial"),
+            search_outcome="unavailable",
+        )
+        if not settings.SITEMAP_FINDER_ENABLED:
+            context["search_error"] = "The website text search is paused right now. Try again later."
+            return self.render_to_response(context, status=503)
+        if not _sitemap_finder_slots.acquire(blocking=False):
+            context["search_error"] = "The tool is busy. Try again in a minute."
+            return self.render_to_response(context, status=429)
+        try:
+            if not _text_search_allowed("client", _sitemap_finder_client(request)) or not _text_search_allowed("all"):
+                context["search_error"] = "Too many searches in the last ten minutes. Wait ten minutes and try again."
+                return self.render_to_response(context, status=429)
+            try:
+                result = search_site(
+                    site,
+                    phrases,
+                    whole_words=context["whole_words"],
+                    start=start,
+                    allow_host=lambda host: _text_search_allowed("site", host),
+                )
+            except FinderInputError as error:
+                context["search_error"] = str(error)
+                context["search_outcome"] = "input_error"
+                return self.render_to_response(context)
+            context["search_outcome"] = text_search_outcome(result)
+            context["search_result"] = result
+            context["search_rows"] = result.matches[: self.preview_rows]
+            context["search_more_rows"] = max(0, len(result.matches) - self.preview_rows)
+            context["search_csv"] = result.to_csv() if result.matches else ""
             return self.render_to_response(context)
         finally:
             _sitemap_finder_slots.release()
