@@ -109,6 +109,17 @@ or an event. The inventory tool emits its own outcome class as before, so a find
 result followed by an inventory result on the same anonymous ID suggests, but does
 not prove, that the visitor used the button.
 
+## Website text search outcome (2026-12-29)
+
+After a search at `/tools/website-text-search`, the page emits the same
+`public_tool_result_shown` event with `tool = 'website_text_search'` and one class:
+`found`, `not_found` (every page the sitemap lists was read in full and none
+matched), `incomplete` (no match, and some pages were not read), `input_error` or
+`unavailable`. The website, the words, matches and page counts are never sent.
+Continuing with the next pages is another search and sends its own event. To limit
+repeated searches, the server keeps the searched domain and the visitor's network
+address in the process's in-memory cache for up to ten minutes.
+
 ## Server activation measurement (2026-10-12)
 
 The real allauth `user_signed_up` signal queues `user_signed_up` after the database

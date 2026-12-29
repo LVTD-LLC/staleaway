@@ -50,6 +50,7 @@ urlpatterns = [
         name="content_review_planner",
     ),
     path("tools/sitemap-finder", views.SitemapFinderView.as_view(), name="sitemap_finder"),
+    path("tools/website-text-search", views.WebsiteTextSearchView.as_view(), name="website_text_search"),
     path("tools/last-updated-checker", views.LastUpdatedCheckerView.as_view(), name="last_updated_checker"),
     path("tools/content-inventory", views.ContentInventoryView.as_view(), name="content_inventory"),
     path(

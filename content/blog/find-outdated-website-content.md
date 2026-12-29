@@ -46,7 +46,7 @@ site:example.com "coming soon"
 site:example.com "this year"
 site:example.com "upcoming"</code></pre>
 
-Replace `example.com` with your domain and repeat for each recent year. Google notes that `site:` results are not exhaustive, and they only include pages it has indexed, so a page missing from the results has not been cleared. If your site has its own search box, run the same words there; it may cover pages Google does not show.
+Replace `example.com` with your domain and repeat for each recent year. Google notes that `site:` results are not exhaustive, and they only include pages it has indexed, so a page missing from the results has not been cleared. To read the live pages instead of Google's index, use the [website text search](/tools/website-text-search). If your site has its own search box, run the same words there; it may cover pages Google does not show.
 
 ### 3. Search for facts you know have changed
 
@@ -56,9 +56,10 @@ This is the most reliable method, and the one most audits skip. Instead of start
 - a price, fee or plan that changed
 - a person who left or a team that was renamed
 - a product, service or program that was discontinued or renamed
+- the way you describe what you do, such as an old tagline
 - a policy, deadline or eligibility rule that was revised
 
-Then search your site for each **old** value: the old street name, the old price, the former manager's name, the retired product. Every hit is a page that is almost certainly wrong. An old phone number on a page nobody has visited in months is still an error the next visitor might act on.
+Then search your site for each **old** value: the old street name, the old price, the former manager's name, the retired product. Every hit is a page that is almost certainly wrong. The free [website text search](/tools/website-text-search) looks for up to 10 old values at once on the pages in your sitemap and shows the words around each one. An old phone number on a page nobody has visited in months is still an error the next visitor might act on.
 
 If you use an AI assistant, it can compare the same list of changes with your page text. We tested that in [how to review your website content with Claude](/blog/review-website-content-with-claude).
 
@@ -132,6 +133,10 @@ Staleaway is our app for the schedule part. It is paid after a 7-day free trial 
 ### How do I know if my website content is outdated?
 
 Look for past dates, words like "new" or "upcoming", and facts that have changed, such as prices, hours, addresses and staff names. Search your site for each old value. Then read the page: content is outdated when it would mislead or fail a visitor today, not just because it is old.
+
+### How can I find pages that no longer match our current product messaging?
+
+Take two or three exact phrases from the old messaging: the former tagline, the old product name, a feature you removed or an audience you no longer serve. Search your site for each one and open every page that still contains it. This finds copied wording but not pages that say the old thing in new words, so also read your home, product, pricing and about pages next to the current messaging.
 
 ### Does an old last-modified date mean a page is outdated?
 

@@ -107,6 +107,7 @@
       {% if lastmod_guide %}<li>Check that the dates mean something before you sort by them. If most rows share one day, the date often comes from a rebuild, import or launch; <a href="{{ lastmod_guide.get_absolute_url }}">can you trust sitemap lastmod dates?</a> has a one-formula test.</li>{% endif %}
       <li>Start with the oldest rows and the undated ones. Estimate how many fit in a week with the <a href="{% url 'content_review_planner' %}">content review workload planner</a>.{% if outdated_content_guide %} An old date is a reason to check a page, not proof it is wrong; <a href="{{ outdated_content_guide.get_absolute_url }}">how to find outdated content on your website</a> covers searches that catch old facts on recently edited pages too.{% endif %}</li>
       <li>For a single page whose sitemap date looks wrong, compare it with the page's own dates in the <a href="{% url 'last_updated_checker' %}">website last updated checker</a>.</li>
+      <li>To find the pages that still show an old price, name or product, <a href="{% url 'website_text_search' %}">search the whole website for the old wording</a>.</li>
       <li>If you already keep your own page list, check it against this one with the <a href="{% url 'content_inventory_compare' %}">content inventory comparison tool</a>.</li>
     </ol>
     <h2>Limits and privacy</h2>

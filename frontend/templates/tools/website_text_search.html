@@ -1,0 +1,148 @@
+{% extends 'base_landing.html' %}
+{% load static %}
+{% block meta %}
+<title>Search an Entire Website for a Word or Phrase | Staleaway</title>
+<meta name="description" content="Free tool: enter a website and up to 10 words or phrases, such as an old price or product name. See which pages still contain them, with the text around each one." />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="{{ site_url }}{% url 'website_text_search' %}" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Search an Entire Website for a Word or Phrase | Staleaway" />
+<meta property="og:description" content="Find pages that still show an old price, name or product." />
+<meta property="og:url" content="{{ site_url }}{% url 'website_text_search' %}" />
+<meta property="og:image" content="{{ site_url }}{% static 'vendors/images/og.png' %}" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Search an Entire Website for a Word or Phrase | Staleaway" />
+<meta name="twitter:description" content="Find pages that still show an old price, name or product." />
+<meta name="twitter:image" content="{{ site_url }}{% static 'vendors/images/og.png' %}" />
+{% endblock %}
+{% block content %}
+<div class="sa-tool-page sa-shell">
+  <nav class="sa-tool-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'landing_page' %}">Home</a> / <a href="{% url 'tools' %}">Free tools</a> / <span aria-current="page">Website text search</span></nav>
+  <header class="sa-tool-heading"><p class="sa-eyebrow">Free website text search</p><h1>Search an entire website for a word or phrase</h1>
+    <p>Enter a website and the words to look for, such as an old price, a former product name or a phone number you no longer use. The tool opens the pages in the site's sitemap, 50 at a time, and shows which ones contain them.</p>
+    <p class="sa-tool-note">Updated <time datetime="2026-12-29">December 29, 2026</time> · Free, no account needed</p>
+  </header>
+  <section class="sa-planner" aria-labelledby="search-heading">
+    <h2 id="search-heading">Search a website</h2>
+    <form method="post" action="{% url 'website_text_search' %}#tool-result">
+      {% csrf_token %}
+      {% if search_error %}<p id="tool-result" tabindex="-1" class="sa-tool-field-error" role="alert">{{ search_error }}{% if resume_start %} Your place is kept: use “Continue” below the form.{% endif %}</p>{% endif %}
+      <div class="sa-planner-field">
+        <label for="search-site">Website</label>
+        <input type="text" id="search-site" name="site" value="{{ submitted_site|default:'' }}" placeholder="example.com" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="2100" required aria-describedby="search-site-hint" />
+        <p id="search-site-hint" class="sa-tool-note">A public HTTPS website, or the address of its sitemap.</p>
+      </div>
+      <div class="sa-planner-field">
+        <label for="search-phrases">Words or phrases, one per line</label>
+        <textarea id="search-phrases" name="phrases" rows="4" maxlength="1200" placeholder="$49 a month&#10;Acme Classic&#10;555-0142" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="search-phrases-hint">{{ submitted_phrases|default:'' }}</textarea>
+        <p id="search-phrases-hint" class="sa-tool-note">Up to 10. Capital letters do not matter. If a phone number or date is written in several ways, enter each one. “$49” also finds “$49.99”.</p>
+      </div>
+      <p><label><input type="checkbox" name="partial" value="1"{% if not whole_words %} checked{% endif %} /> Also match inside longer words (“price” finds “prices”)</label></p>
+      <div class="sa-tool-actions"><button type="submit" class="sa-button">Search the website</button></div>
+      <p class="sa-tool-note">This can take up to half a minute. The website and your words are not saved.</p>
+    </form>
+    {% if search_error and resume_start %}
+    <form method="post" action="{% url 'website_text_search' %}#tool-result">
+      {% csrf_token %}
+      <input type="hidden" name="site" value="{{ submitted_site }}" />
+      <input type="hidden" name="phrases" value="{{ submitted_phrases }}" />
+      <input type="hidden" name="start" value="{{ resume_start }}" />
+      {% if not whole_words %}<input type="hidden" name="partial" value="1" />{% endif %}
+      <div class="sa-tool-actions"><button type="submit" class="sa-button">Continue after page {{ resume_start }}</button></div>
+    </form>
+    {% endif %}
+    {% if search_result %}
+    <section class="sa-planner-result" aria-labelledby="tool-result">
+      <h3 id="tool-result" tabindex="-1">{% if search_result.matches %}Found on {{ search_result.pages_with_matches }} page{{ search_result.pages_with_matches|pluralize }} of {{ search_result.host }}{% elif search_result.read %}Not found on the {{ search_result.read }} page{{ search_result.read|pluralize }} we read{% else %}No pages could be read{% endif %}</h3>
+      <p class="sa-tool-notice">Read {{ search_result.read }} of the {{ search_result.total }} page{{ search_result.total|pluralize }} in the sitemap{% if search_result.attempted and search_result.start or search_result.attempted and search_result.remaining %} (this search covered numbers {{ search_result.first_position }} to {{ search_result.last_position }}){% endif %}.{% if search_result.stopped == 'refused' %} The site was refusing our requests, so the search stopped. This says nothing about the pages that were not read.{% elif search_result.stopped == 'unreadable' %} None of the first pages could be read, so the search stopped. The reasons are listed below.{% elif search_result.stopped == 'time' %} {% if search_result.attempted %}The time limit was reached before all of them were open.{% else %}The site answered too slowly to search it now.{% endif %}{% endif %}</p>
+      {% if search_result.next_start is not None %}
+      <form method="post" action="{% url 'website_text_search' %}#tool-result">
+        {% csrf_token %}
+        <input type="hidden" name="site" value="{{ search_result.sitemap_url }}" />
+        <input type="hidden" name="phrases" value="{{ submitted_phrases }}" />
+        <input type="hidden" name="start" value="{{ search_result.next_start }}" />
+        {% if not whole_words %}<input type="hidden" name="partial" value="1" />{% endif %}
+        <p>{{ search_result.remaining }} page{{ search_result.remaining|pluralize }} not searched yet. Download these results first if you need them; the next search replaces them.</p>
+        <div class="sa-tool-actions"><button type="submit" class="sa-button">Search the next pages</button></div>
+      </form>
+      {% endif %}
+      {% if search_result.read %}
+      <ul class="list-disc pl-6 space-y-1 mt-4 break-words">
+        {% for row in search_result.summaries %}<li><strong>{{ row.phrase }}</strong>: {% if row.pages %}{{ row.pages }} page{{ row.pages|pluralize }}, {{ row.count }} time{{ row.count|pluralize }}{% if row.shared %}. It is on most of the pages, so it is probably in a shared header, menu or footer that you can fix once{% endif %}{% else %}not found{% endif %}</li>{% endfor %}
+      </ul>
+      {% endif %}
+      {% if search_rows %}
+      <div class="sa-tool-actions"><a class="sa-button" href="data:text/csv;charset=utf-8,{{ search_csv|urlencode:'' }}" download="text-search-{{ search_result.host }}.csv">Download CSV ({{ search_result.matches|length }} row{{ search_result.matches|length|pluralize }})</a></div>
+      <div class="overflow-x-auto mt-4">
+        <table class="sa-doc-table">
+          <caption class="sa-tool-note text-left">{% if search_more_rows %}First {{ search_rows|length }} results. The CSV has all {{ search_result.matches|length }}.{% else %}The first place each phrase appears on a page, in sitemap order.{% endif %}</caption>
+          <thead><tr><th scope="col">Page</th><th scope="col">Text found</th><th scope="col">Times</th></tr></thead>
+          <tbody>
+            {% for match in search_rows %}<tr><td class="break-all"><a href="{{ match.url }}" rel="nofollow noopener noreferrer" target="_blank">{{ match.url }}</a></td><td>{% if match.place != 'Page text' %}<strong>{{ match.place }}:</strong> {% endif %}{{ match.before }}<mark class="sa-mark">{{ match.found }}</mark>{{ match.after }}</td><td>{{ match.count }}</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+      {% if search_result.failed %}
+      <h4 class="font-bold mt-6">Pages that could not be read</h4>
+      <ul class="list-disc pl-6 space-y-1">{% for url, reason in search_result.failed|slice:":10" %}<li class="break-all">{{ url }} ({{ reason }})</li>{% endfor %}</ul>
+      {% if search_result.failed|length > 10 %}<p class="sa-tool-note">The first 10 of {{ search_result.failed|length }} are listed.</p>{% endif %}
+      {% endif %}
+      {% if search_result.refused_by_robots %}<p class="sa-tool-note">{{ search_result.refused_by_robots }} page{{ search_result.refused_by_robots|pluralize }} skipped because the site's robots.txt asks tools like this one not to open {{ search_result.refused_by_robots|pluralize:"it,them" }}.</p>{% endif %}
+      {% if search_result.not_html %}<p class="sa-tool-note">{{ search_result.not_html }} address{{ search_result.not_html|pluralize:"es" }} skipped because {{ search_result.not_html|pluralize:"it leads,they lead" }} to a PDF, image or other file.</p>{% endif %}
+      {% if search_result.little_text %}<p class="sa-tool-note">{{ search_result.little_text }} page{{ search_result.little_text|pluralize }} had almost no text. {{ search_result.little_text|pluralize:"It,They" }} may be built by JavaScript, which this tool does not run, so check {{ search_result.little_text|pluralize:"it,them" }} by hand.</p>{% endif %}
+      {% if search_result.truncated %}<p class="sa-tool-note">{{ search_result.truncated }} very long page{{ search_result.truncated|pluralize }} {{ search_result.truncated|pluralize:"was,were" }} only partly read.</p>{% endif %}
+      {% if search_result.other_host %}<p class="sa-tool-note">{{ search_result.other_host }} address{{ search_result.other_host|pluralize:"es" }} in the sitemap {{ search_result.other_host|pluralize:"is,are" }} on another domain and {{ search_result.other_host|pluralize:"was,were" }} left out.</p>{% endif %}
+      {% if not search_result.sitemap_complete %}<p class="sa-tool-note">Only part of the sitemap was read. Some of its files could not be opened, are on another domain, or are beyond the limit of 2,000 pages and 10 child sitemaps. Enter the address of one child sitemap to search the rest.</p>{% endif %}
+      {% if search_result.other_sitemaps %}<p class="sa-tool-note">Searched: <code class="break-all">{{ search_result.sitemap_url }}</code>. The site also has these sitemaps, which this search did not open. They may list other pages. Enter one of the addresses to search it:</p>
+      <ul class="list-disc pl-6 space-y-1">{% for address in search_result.other_sitemaps %}<li class="break-all">{{ address }}</li>{% endfor %}</ul>{% endif %}
+      <div class="sa-tool-example mt-6">
+        <h4 class="font-bold">Is this your website?</h4>
+        <p>A search finds the changes you remember. Staleaway emails you a few pages from your sitemap on a daily, weekly or monthly schedule, so you also read the ones you forgot.</p>
+        <a class="sa-button" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'waitlist' %}{% endif %}">Join the waitlist ↗</a>
+      </div>
+    </section>
+    {% endif %}
+  </section>
+  <div class="sa-tool-copy">
+    <h2 id="what-to-search">What to search for on your own website</h2>
+    <p>Write down what has changed in the past year or two, then search for each <strong>old</strong> value. Every page it finds is one to open and check.</p>
+    <div class="overflow-x-auto"><table class="sa-doc-table">
+      <thead><tr><th scope="col">What changed</th><th scope="col">Search for</th></tr></thead>
+      <tbody>
+        <tr><td>Prices and plans</td><td>The old price, the old plan name, the old trial length</td></tr>
+        <tr><td>Product or company name</td><td>The former name, its abbreviation, the old tagline</td></tr>
+        <tr><td>How you describe the product</td><td>Two or three phrases from the old home page, and any feature you removed</td></tr>
+        <tr><td>Contact details</td><td>The old phone number in each way it was written, the old street, the old email address</td></tr>
+        <tr><td>People</td><td>The name of anyone who has left</td></tr>
+        <tr><td>Time</td><td>Last year's number, “coming soon”, “this year”, “new”</td></tr>
+      </tbody>
+    </table></div>
+    <p>A result is not always a mistake. An old price can belong in a news post from that year. Open the page before you change it.{% if outdated_content_guide %} <a href="{{ outdated_content_guide.get_absolute_url }}">How to find outdated content on your website</a> explains four other places to look and how to decide what to do with each page.{% endif %}{% if claude_guide %} For changes you cannot turn into a phrase, <a href="{{ claude_guide.get_absolute_url }}">Claude can compare your pages with a list of facts</a>.{% endif %}</p>
+    <h2 id="other-ways">Other ways to search a whole website</h2>
+    <ul>
+      <li><strong>Google.</strong> Type <code>site:example.com "old phrase"</code>. It is quick and works on very large sites, but Google says <a href="https://developers.google.com/search/docs/monitor-debug/search-operators/all-search-site">the results are not a complete list</a>, and it only knows pages it has indexed.</li>
+      <li><strong>Your publishing system.</strong> The search box in WordPress or a similar system also finds drafts and private pages. It can miss text kept in menus, templates and widgets, which this tool sees because it reads the finished page.</li>
+      <li><strong>One page at a time.</strong> Press Ctrl+F, or Command+F on a Mac. This only searches the page you have open.</li>
+      <li><strong>A desktop crawler.</strong> Better for sites with thousands of pages, pages missing from the sitemap or pages built by JavaScript.</li>
+    </ul>
+    <h2 id="how-it-works">How the search works</h2>
+    <ol>
+      <li>It finds the sitemap through <code>robots.txt</code> or the usual addresses. If you know a better one, enter its address. The <a href="{% url 'sitemap_finder' %}">sitemap finder</a> shows all the ones a site names.</li>
+      <li>It opens up to 50 of the pages in that sitemap, no more than four at once. A button continues with the next pages.</li>
+      <li>It looks in the page title, the search description and the text of the page. It treats curly and straight quotes, and long and short dashes, as the same.</li>
+      <li>It lists the pages that match, with the words around the first match in each place. The CSV has empty action and notes columns for your follow-up.</li>
+    </ol>
+    <h2 id="limits">Limits and privacy</h2>
+    <p>The tool cannot see pages that are missing from the sitemap, pages behind a login, PDFs, text inside images, or text added by JavaScript. A phrase split across a line break or two table cells is not found. “Not found” therefore means not found in what was read, and the result says how much that was.</p>
+    <p>The tool reads public HTTPS pages only and follows the site's <code>robots.txt</code>. It stops when a site keeps refusing requests. Searches are limited per visitor and per website for ten minutes at a time, and each group of 50 pages counts as one search.</p>
+    <p>The website address, your words and the results are used for this response only. Staleaway does not save them, add them to the page address or send them to analytics or error reporting. To limit repeated searches, the server keeps the searched domain and your network address in memory for up to ten minutes. Anonymous analytics records only whether a search found something, found nothing, was incomplete or could not start. The website you search will see requests from Staleaway's server identifying itself as <code>StaleawaySitemapFinder</code>.</p>
+    <p>Want the list of pages instead? The <a href="{% url 'content_inventory' %}">content inventory tool</a> lists them with their dates.{% if content_review_guide %} When you open a page to fix it, the <a href="{{ content_review_guide.get_absolute_url }}">content review checklist</a> lists what else to check.{% endif %}</p>
+  </div>
+</div>
+{% if public_analytics and search_outcome %}{{ search_outcome|json_script:"public-tool-outcome" }}{% endif %}
+{% endblock %}
+{% block schema %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Website Text Search","description":"Search the pages of a website for words or phrases, such as an old price or product name, and see which pages contain them.","url":"{{ site_url|escapejs }}{% url 'website_text_search' %}","applicationCategory":"UtilitiesApplication","operatingSystem":"Any web browser","isAccessibleForFree":true,"dateModified":"2026-12-29","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Staleaway","url":"{{ site_url|escapejs }}/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"{{ site_url|escapejs }}/"},{"@type":"ListItem","position":2,"name":"Free tools","item":"{{ site_url|escapejs }}{% url 'tools' %}"},{"@type":"ListItem","position":3,"name":"Website text search","item":"{{ site_url|escapejs }}{% url 'website_text_search' %}"}]}</script>
+{% endblock %}
