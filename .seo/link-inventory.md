@@ -94,3 +94,10 @@ The initial sitemap contains three URLs. The public footer repair links the blog
 - Boundaries: `/blog/find-outdated-website-content` keeps the how-to intent, including pages that no longer match product messaging; `/tools/content-inventory` owns listing pages.
 - Outbound: `/tools/sitemap-finder`, `/tools/content-inventory`, `/waitlist` and, only while published, the outdated-content, checklist and Claude guides.
 - Anchor variants: website text search; search the whole website for the old wording.
+
+## December 30, 2026 — content audit template
+
+- `/tools/content-audit-template`: sole owner of "content audit template", "website content audit template (excel)", "content audit spreadsheet" and "content inventory template". Inbound: `/` (free tools), `/tools`, `/tools/content-inventory` (introduction and result) and `/blog/find-outdated-website-content` (step 1).
+- Boundaries: `/tools/content-inventory` keeps "content inventory tool" and fills the workbook; `/blog/website-content-review-checklist` keeps checks for one page; "content audit checklist" and "how to do a content audit" have no separate page yet.
+- Outbound: `/tools/content-inventory`, `/tools/website-text-search`, `/tools/content-review-planner`, `/pricing`, `/waitlist`, seven other templates and, only while published, the checklist, outdated-content and lastmod guides.
+- Anchor variants: content audit template; content audit template for Excel.

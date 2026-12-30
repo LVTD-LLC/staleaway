@@ -31,7 +31,7 @@ The last sign is the one most tools sort by, and the weakest on its own. A conta
 
 ### 1. Sort your pages by their last-modified date
 
-Start with a list of your published pages and the date each one last changed. If your website has an XML sitemap, the free [content inventory tool](/tools/content-inventory) turns it into a CSV of page addresses with the `lastmod` date the sitemap states, oldest first, with empty owner and action columns. If you do not know the sitemap address, the [sitemap finder](/tools/sitemap-finder) checks the usual places.
+Start with a list of your published pages and the date each one last changed. If your website has an XML sitemap, the free [content inventory tool](/tools/content-inventory) lists its page addresses with the `lastmod` date the sitemap states, oldest first. Enter your website and download the list as a CSV, or as an Excel [content audit template](/tools/content-audit-template) with columns for the owner, the decision and the next check date. If the tool finds no sitemap, the [sitemap finder](/tools/sitemap-finder) shows where it looked.
 
 Your content management system may offer the same view. Some do it directly: the State of Iowa's Drupal websites include an [Outdated Content list](https://dxtraining.iowa.gov/outdated-content) of items that have not been updated in two years or more.
 

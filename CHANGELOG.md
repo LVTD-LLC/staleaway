@@ -1,3 +1,11 @@
+# 2026-12-30 — Content audit template for Excel, with your pages already listed
+
+- New page at /tools/content-audit-template: enter a website to get an Excel workbook with its pages already in it, or download it blank. Eleven columns cover the owner, whether the facts are right, the decision, where visitors of a merged or removed page should go, and when to check the page again. It has dropdown lists, a Summary tab and an Example tab with five real rows from our own site.
+- The page compares it with seven other free templates that we downloaded and opened on December 30.
+- The content inventory tool accepts a website as well as a sitemap address, and offers the filled workbook next to the CSV. If the site has other sitemaps, the result lists them.
+- The homepage, the tools page, the content inventory tool and the outdated-content guide link to the template.
+- New dependency: XlsxWriter (BSD-2-Clause, no dependencies of its own). `scripts/build_audit_template.py` writes the blank file, and a test fails if the file and the code no longer match.
+
 # 2026-12-29 — Free tool: search a whole website for old wording
 
 - New tool at /tools/website-text-search: enter a website and up to 10 words or phrases, such as an old price or a former product name, and see which pages still contain them, with the words around each match and a CSV. It reads the pages listed in the sitemap, 50 at a time, and a button continues with the next ones.

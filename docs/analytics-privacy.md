@@ -120,6 +120,14 @@ Continuing with the next pages is another search and sends its own event. To lim
 repeated searches, the server keeps the searched domain and the visitor's network
 address in the process's in-memory cache for up to ten minutes.
 
+## Content audit template (2026-12-30)
+
+`/tools/content-audit-template` sends the ordinary anonymous pageview only. Its form
+posts to `/tools/content-inventory`, which sends its own outcome class as before,
+whether a website or a sitemap address was entered. Downloads of the blank or the
+filled workbook are not measured. The filled workbook is built in memory and is part
+of the response; neither it nor the page list is stored.
+
 ## Server activation measurement (2026-10-12)
 
 The real allauth `user_signed_up` signal queues `user_signed_up` after the database

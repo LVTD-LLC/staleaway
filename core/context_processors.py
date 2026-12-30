@@ -40,6 +40,7 @@ def posthog_api_key(request):
             "content_review_planner",
             "content_inventory_compare",
             "content_inventory",
+            "content_audit_template",
             "sitemap_finder",
             "last_updated_checker",
             "website_text_search",

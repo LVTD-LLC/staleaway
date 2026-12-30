@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from urllib.parse import urlsplit
 
-from core.sitemap_finder import FinderInputError, fetch, normalize_host, resolve_public_address
+from core.sitemap_finder import FinderInputError, fetch, find_sitemaps, normalize_host, resolve_public_address
 
 MAX_FILE_BYTES = 5 * 1024 * 1024
 MAX_CHILDREN = 10
@@ -143,6 +143,38 @@ def normalize_sitemap_url(raw: str) -> tuple[str, str, str]:
     if len(request_path) > MAX_URL_LENGTH:
         raise FinderInputError("That sitemap address is too long.")
     return f"https://{host}{request_path}", host, request_path
+
+
+def sitemap_address(raw: str, *, finder=None) -> tuple[str, list[str]]:
+    """Accept a sitemap address or a plain website; return the sitemap to read and the others it has."""
+    value = (raw or "").strip()
+    if not value:
+        raise FinderInputError("Enter a website or sitemap address, such as example.com.")
+    try:
+        path = urlsplit(value if "://" in value else "https://" + value).path
+    except ValueError as error:
+        raise FinderInputError("Enter a valid website or sitemap address, such as example.com.") from error
+    if path not in {"", "/"}:
+        return normalize_sitemap_url(value)[0], []
+    host = normalize_host(value)
+    found = (finder or find_sitemaps)(host)
+    site = host.removeprefix("www.")
+    usable = []
+    for item in found.candidates:
+        if not item.listable:
+            continue
+        address, item_host, _ = normalize_sitemap_url(item.url)
+        # A site can name a sitemap on somebody else's domain. List only the site that was entered.
+        if item_host.removeprefix("www.") == site:
+            usable.append((item.outcome == "error", address))
+    # The ones the site names come first. One that just failed to open is the last choice.
+    usable.sort(key=lambda pair: pair[0])
+    if not usable:
+        raise FinderInputError(
+            "No sitemap was found for that website, so its pages cannot be listed. "
+            "If you know the sitemap address, enter it instead."
+        )
+    return usable[0][1], [address for _, address in usable[1:]]
 
 
 def _local(tag: str) -> str:
