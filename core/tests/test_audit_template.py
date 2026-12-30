@@ -11,7 +11,7 @@ from django.core.cache import cache
 from django.urls import reverse
 
 from core.audit_workbook import COLUMNS, EXAMPLE_ROWS, HEADINGS, MAX_ROWS, build_audit_workbook
-from core.sitemap_finder import Candidate, FinderInputError
+from core.sitemap_finder import Candidate, FinderInputError, Probe
 from core.sitemap_inventory import sitemap_address
 from core.tests.test_content_inventory import run, urlset
 from core.tests.test_public_seo import schemas
@@ -54,11 +54,19 @@ def test_blank_download_is_what_the_builder_makes():
 
 
 def test_pages_are_text_never_formulas_and_only_plain_addresses_become_links():
-    odd = ["=1+1", "https://example.com/a b", "https://example.com/100%", "https://example.com/\x01x", "https://example.com/ü"]
+    odd = ["=1+1", "https://example.com/a b", "https://example.com/100%", "https://example.com/\x01ü", "https://-/", "https://a..com/", "https://a.com:99999/"]
     files = parts(build_audit_workbook([("https://example.com/ok?a=1&b=2", date(2024, 1, 5)), *[(url, None) for url in odd]]))
     assert column_a(files) == ["Page address", "https://example.com/ok?a=1&b=2", *[url.replace("\x01", "") for url in odd]]
     links = ElementTree.fromstring(files["xl/worksheets/_rels/sheet1.xml.rels"])
     assert [link.get("Target") for link in links] == ["https://example.com/ok?a=1&b=2"]
+
+
+@pytest.mark.parametrize("day,written", [(date(1, 1, 1), False), (date(1899, 12, 31), False), (date(1970, 1, 1), True)])
+def test_dates_that_excel_cannot_hold_are_left_empty(day, written):
+    files = parts(build_audit_workbook([("https://example.com/", day)]))
+    sheet = ElementTree.fromstring(files["xl/worksheets/sheet1.xml"])
+    values = [cell.findtext("m:v", namespaces=NS) for cell in sheet.iterfind(".//m:c", NS) if cell.get("r") == "B2"]
+    assert values == (["25569"] if written else [])
 
 
 def test_lists_rules_and_row_limit_cover_every_page():
@@ -80,8 +88,10 @@ def test_lists_rules_and_row_limit_cover_every_page():
 
 
 class FakeResult:
-    def __init__(self, *candidates):
+    def __init__(self, *candidates, robots="missing", probes=("missing",), declared=(), exhausted=False):
         self.candidates = list(candidates)
+        self.robots_outcome, self.declared, self.budget_exhausted = robots, list(declared), exhausted
+        self.probes = [Probe(url="https://example.com/sitemap.xml", outcome=outcome) for outcome in probes]
 
 
 @pytest.mark.parametrize("raw", ["example.com", "https://example.com/", "www.example.com"])
@@ -106,8 +116,22 @@ def test_a_sitemap_address_skips_the_finder_and_missing_sitemaps_are_explained()
     for raw, message in [("", "Enter a website"), ("127.0.0.1", "IP address"), ("https://[bad", "valid website")]:
         with pytest.raises(FinderInputError, match=message):
             sitemap_address(raw, finder=never)
-    with pytest.raises(FinderInputError, match="No sitemap was found"):
-        sitemap_address("example.com", finder=lambda host: FakeResult())
+
+
+@pytest.mark.parametrize(
+    "found,message",
+    [
+        (FakeResult(), "No sitemap was found"),
+        (FakeResult(declared=["https://example.com/sitemap.xml.gz"]), "names a sitemap that this tool cannot read"),
+        (FakeResult(probes=("missing", "redirect")), "sends sitemap requests to another address"),
+        (FakeResult(robots="error"), "did not answer all requests"),
+        (FakeResult(probes=("error",)), "did not answer all requests"),
+        (FakeResult(exhausted=True), "did not answer all requests"),
+    ],
+)
+def test_not_found_is_claimed_only_when_the_site_answered(found, message):
+    with pytest.raises(FinderInputError, match=message):
+        sitemap_address("example.com", finder=lambda host: found)
 
 
 def test_inventory_result_offers_the_filled_workbook(client, monkeypatch):

@@ -33,7 +33,7 @@ COLUMNS = [
 ]
 HEADINGS = [column[0] for column in COLUMNS]
 
-# Real rows from our own site; the changes are in CHANGELOG.md.
+# Real rows from our own site. The changes are in CHANGELOG.md; /pricing was read and needed none.
 EXAMPLE_ROWS = [
     ("https://staleaway.com/for/nonprofits", date(2026, 12, 24), "Rasul", "No", "Search description said the app is free. It costs $5.99 a month after a 7-day trial.", "Update", "", "Done", date(2026, 12, 24), date(2027, 3, 24)),
     ("https://staleaway.com/tools/content-review-planner", date(2026, 12, 24), "Rasul", "No", "Linked to the sign-up page, which closed on December 23.", "Update", "", "Done", date(2026, 12, 24), date(2027, 3, 24)),
@@ -43,7 +43,7 @@ EXAMPLE_ROWS = [
 ]
 
 # Excel reports a damaged file when a link target is not a well-formed address.
-_LINKABLE = re.compile(r"https?://[A-Za-z0-9.-]+(?::\d{1,5})?(?:/[A-Za-z0-9._~!$&'()*+,;=:@%/-]*)?(?:\?[A-Za-z0-9._~!$&'()*+,;=:@%/?-]*)?")
+_LINKABLE = re.compile(r"https?://(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z0-9-]{2,63}(?:/[A-Za-z0-9._~!$&'()*+,;=:@%/-]*)?(?:\?[A-Za-z0-9._~!$&'()*+,;=:@%/?-]*)?")
 _BAD_ESCAPE = re.compile(r"%(?![0-9A-Fa-f]{2})")
 _NOT_XML = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
 
@@ -83,7 +83,7 @@ def build_audit_workbook(pages=(), *, created: datetime | None = None) -> bytes:
     _set_up_table(audit, styles, LAST_ROW)
     for row, (url, changed) in enumerate(pages, start=1):
         _write_address(audit, row, url, styles)
-        if changed:
+        if changed and changed.year > 1900:  # Excel has no earlier dates
             audit.write_datetime(row, 1, datetime(changed.year, changed.month, changed.day), styles["date"])
 
     _set_up_table(example, styles, len(EXAMPLE_ROWS) + 1)
@@ -143,9 +143,10 @@ def _write_summary(sheet, styles, page_count):
     sheet.write_string(0, 0, "Where the audit stands", styles["title"])
 
     def span(letter):
-        return f"Audit!${letter}$2:${letter}${LAST_ROW}"
+        # From the heading down, so rows added or deleted at the top stay inside the range.
+        return f"Audit!${letter}$1:${letter}${LAST_ROW}"
 
-    rows = [("Pages listed", f"=COUNTA({span('A')})", page_count)]
+    rows = [("Pages listed", f"=COUNTA({span('A')})-1", page_count)]
     rows.append(("Pages without a decision", f"=COUNTA({span('A')})-COUNTIFS({span('A')},\"?*\",{span('G')},\"?*\")", page_count))
     rows += [(f"Decision: {name}", f'=COUNTIF({span("G")},"{name}")', 0) for name in DECISIONS]
     rows.append(("Facts wrong", f'=COUNTIF({span("E")},"No")', 0))

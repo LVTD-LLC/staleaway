@@ -15,7 +15,13 @@ from dataclasses import dataclass, field
 from datetime import date
 from urllib.parse import urlsplit
 
-from core.sitemap_finder import FinderInputError, fetch, find_sitemaps, normalize_host, resolve_public_address
+from core.sitemap_finder import (
+    FinderInputError,
+    fetch,
+    find_sitemaps,
+    normalize_host,
+    resolve_public_address,
+)
 
 MAX_FILE_BYTES = 5 * 1024 * 1024
 MAX_CHILDREN = 10
@@ -170,11 +176,26 @@ def sitemap_address(raw: str, *, finder=None) -> tuple[str, list[str]]:
     # The ones the site names come first. One that just failed to open is the last choice.
     usable.sort(key=lambda pair: pair[0])
     if not usable:
-        raise FinderInputError(
-            "No sitemap was found for that website, so its pages cannot be listed. "
-            "If you know the sitemap address, enter it instead."
-        )
+        raise FinderInputError(_no_sitemap_message(found))
     return usable[0][1], [address for _, address in usable[1:]]
+
+
+def _no_sitemap_message(found) -> str:
+    """Say "not found" only when the site answered every question."""
+    outcomes = {found.robots_outcome, *(probe.outcome for probe in found.probes)}
+    if found.declared:
+        return (
+            "The site names a sitemap that this tool cannot read, for example a compressed file or one on "
+            "another domain. Use the sitemap finder to see its address."
+        )
+    if "redirect" in outcomes:
+        return "The site sends sitemap requests to another address. Enter the website or sitemap address it leads to."
+    if found.budget_exhausted or not outcomes <= {"found", "missing", "not_sitemap"}:
+        return "The site did not answer all requests, so its sitemap could not be found. Try again, or enter the sitemap address."
+    return (
+        "No sitemap was found for that website, so its pages cannot be listed. "
+        "If you know the sitemap address, enter it instead."
+    )
 
 
 def _local(tag: str) -> str:

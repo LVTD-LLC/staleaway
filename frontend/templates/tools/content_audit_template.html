@@ -37,7 +37,7 @@
   <div class="sa-tool-copy">
     <h2 id="columns">What is in the template</h2>
     <p>One row per page and eleven columns. The decision, status and “facts correct” columns have dropdown lists. A Summary tab counts what is left to do.</p>
-    <div class="overflow-x-auto"><table class="sa-doc-table">
+    <div class="sa-table-scroll" role="region" aria-labelledby="columns" tabindex="0"><table class="sa-doc-table">
       <thead><tr><th scope="col">Column</th><th scope="col">What goes in it</th></tr></thead>
       <tbody>{% for heading, width, meaning in audit_columns %}
         <tr><th scope="row">{{ heading }}</th><td>{{ meaning }}</td></tr>{% endfor %}
@@ -45,7 +45,7 @@
     </table></div>
     <h2 id="example">Example: five rows from our own site</h2>
     <p>These are real checks of staleaway.com from December 2026. They are also in the Example tab.</p>
-    <div class="overflow-x-auto"><table class="sa-doc-table">
+    <div class="sa-table-scroll" role="region" aria-labelledby="example" tabindex="0"><table class="sa-doc-table">
       <thead><tr><th scope="col">Page</th><th scope="col">Facts correct?</th><th scope="col">What was wrong</th><th scope="col">Decision</th><th scope="col">Status</th><th scope="col">Check again on</th></tr></thead>
       <tbody>{% for url, changed, owner, facts, wrong, decision, target, status, checked, again in audit_example %}
         <tr><td class="break-words">{{ url|cut:"https://staleaway.com" }}</td><td>{{ facts }}</td><td>{{ wrong|default:"—" }}</td><td>{{ decision }}</td><td>{{ status }}</td><td>{{ again|date:"M j, Y" }}</td></tr>{% endfor %}
@@ -63,7 +63,7 @@
     <p>To see how many weeks your list will take, enter the page count in the <a href="{% url 'content_review_planner' %}">review workload planner</a>.</p>
     <h2 id="compare">How it compares with other free templates</h2>
     <p>On December 30, 2026 we opened seven other free Excel templates. All seven have a column for the decision. None has a column for when to check the page again, so the audit ends when the sheet is full. Two of them do have a due date, but for finishing the work.</p>
-    <div class="overflow-x-auto"><table class="sa-doc-table">
+    <div class="sa-table-scroll" role="region" aria-labelledby="compare" tabindex="0"><table class="sa-doc-table">
       <thead><tr><th scope="col">Template</th><th scope="col">Owner</th><th scope="col">Where visitors go next</th><th scope="col">Next check date</th><th scope="col">Choose it for</th></tr></thead>
       <tbody>
         <tr><th scope="row">Staleaway</th><td>Yes</td><td>Yes</td><td>Yes</td><td>Checking facts, and repeating the check</td></tr>
