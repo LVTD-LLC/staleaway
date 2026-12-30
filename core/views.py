@@ -1,3 +1,4 @@
+import base64
 import threading
 import time as time_module
 from datetime import time
@@ -22,6 +23,9 @@ from django.views.generic import DetailView, FormView, ListView, TemplateView, U
 from django_q.tasks import async_task
 
 from core import billing, freshness, freshness_llm, waitlist
+from core.audit_workbook import COLUMNS as AUDIT_COLUMNS
+from core.audit_workbook import EXAMPLE_ROWS as AUDIT_EXAMPLE_ROWS
+from core.audit_workbook import build_audit_workbook
 from core.blog_publishing import is_repository_post
 from core.choices import BlogPostStatus, FindingStatus, WaitlistStatus
 from core.features import stale_detection_enabled
@@ -39,7 +43,7 @@ from core.models import (
 )
 from core.page_dates import check_page_dates, page_dates_outcome
 from core.sitemap_finder import FinderInputError, FinderResult, find_sitemaps
-from core.sitemap_inventory import build_inventory, inventory_outcome
+from core.sitemap_inventory import build_inventory, inventory_outcome, sitemap_address
 from core.text_search import MAX_PHRASE_INPUT, search_site, text_search_outcome
 from staleaway.utils import get_staleaway_logger
 
@@ -286,7 +290,8 @@ class ContentInventoryView(TemplateView):
                 context["inventory_error"] = "Too many lookups from this connection. Wait ten minutes and try again."
                 return self.render_to_response(context, status=429)
             try:
-                result = build_inventory(raw)
+                address, other_sitemaps = sitemap_address(raw)
+                result = build_inventory(address)
             except FinderInputError as error:
                 context["inventory_error"] = str(error)
                 context["inventory_outcome"] = "input_error"
@@ -298,9 +303,31 @@ class ContentInventoryView(TemplateView):
             context["inventory_rows"] = rows[: self.preview_rows]
             context["inventory_more_rows"] = max(0, len(rows) - self.preview_rows)
             context["inventory_csv"] = result.to_csv() if rows else ""
+            if rows:
+                workbook = build_audit_workbook((entry.url, entry.lastmod_date) for entry in rows)
+                context["inventory_workbook"] = base64.b64encode(workbook).decode("ascii")
+            opened = {item.url for item in result.files}
+            context["inventory_other_sitemaps"] = [url for url in other_sitemaps if url not in opened][:10]
             return self.render_to_response(context)
         finally:
             _sitemap_finder_slots.release()
+
+
+class ContentAuditTemplateView(TemplateView):
+    """The template page. Its form posts to the content inventory tool, which fills the workbook."""
+
+    template_name = "tools/content_audit_template.html"
+    extra_context = {"audit_columns": AUDIT_COLUMNS, "audit_example": AUDIT_EXAMPLE_ROWS}
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        for key, slug in {
+            "content_review_guide": "website-content-review-checklist",
+            "outdated_content_guide": "find-outdated-website-content",
+            "lastmod_guide": "sitemap-lastmod",
+        }.items():
+            context[key] = BlogPost.objects.filter(slug=slug, status=BlogPostStatus.PUBLISHED).first()
+        return context
 
 
 class LastUpdatedCheckerView(TemplateView):

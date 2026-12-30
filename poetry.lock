@@ -4374,6 +4374,18 @@ files = [
 ]
 
 [[package]]
+name = "xlsxwriter"
+version = "3.3.7"
+description = "A Python module for creating Excel XLSX files."
+optional = false
+python-versions = ">=3.8"
+groups = ["main"]
+files = [
+    {file = "xlsxwriter-3.3.7-py3-none-any.whl", hash = "sha256:84de3a3305e003b4d5a8dfaa48af9b62dc0f3c8a216bda967d032e9e6ec738ae"},
+    {file = "xlsxwriter-3.3.7.tar.gz", hash = "sha256:2ccfa028fba09a864806f78894f3b225fe8691cf7cdad01c377fbefffafab97e"},
+]
+
+[[package]]
 name = "zipp"
 version = "3.23.0"
 description = "Backport of pathlib-compatible object wrapper for zip files"
@@ -4396,4 +4408,4 @@ type = ["pytest-mypy"]
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.13"
-content-hash = "9093c478fbb15a8d4b64b1ace96a72b2d5ab31ad6fbf3c80fde65600644852f4"
+content-hash = "94ee799610c6b1e5a24723c3b5b9b8be928c4d28b77f2da5742f2be941cd46c3"

@@ -1,0 +1,94 @@
+{% extends 'base_landing.html' %}
+{% load static %}
+{% block meta %}
+<title>Free Content Audit Template (Excel) With Your Pages Filled In | Staleaway</title>
+<meta name="description" content="Download a free content audit template for Excel, or enter your website and get it with your pages already listed. Decisions, owners, redirects and a next check date." />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="{{ site_url }}{% url 'content_audit_template' %}" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Free Content Audit Template (Excel) With Your Pages Filled In" />
+<meta property="og:description" content="A blank Excel template, or one with the pages from your sitemap already listed." />
+<meta property="og:url" content="{{ site_url }}{% url 'content_audit_template' %}" />
+<meta property="og:image" content="{{ site_url }}{% static 'vendors/images/og.png' %}" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Free Content Audit Template (Excel) With Your Pages Filled In" />
+<meta name="twitter:description" content="A blank Excel template, or one with the pages from your sitemap already listed." />
+<meta name="twitter:image" content="{{ site_url }}{% static 'vendors/images/og.png' %}" />
+{% endblock %}
+{% block content %}
+<div class="sa-tool-page sa-shell">
+  <nav class="sa-tool-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'landing_page' %}">Home</a> / <a href="{% url 'tools' %}">Free tools</a> / <span aria-current="page">Content audit template</span></nav>
+  <header class="sa-tool-heading"><p class="sa-eyebrow">Free Excel template</p><h1>Content audit template</h1>
+    <p>A spreadsheet for going through your website page by page and deciding what to keep, update, merge or remove. Enter your website to get it with your pages already listed, or download it blank.</p>
+    <p class="sa-tool-note">Updated <time datetime="2026-12-30">December 30, 2026</time> · Free, no account needed</p>
+  </header>
+  <section class="sa-planner" aria-labelledby="fill-heading">
+    <h2 id="fill-heading">Get it with your pages listed</h2>
+    <form method="post" action="{% url 'content_inventory' %}#tool-result">
+      {% csrf_token %}
+      <div class="sa-planner-field">
+        <label for="audit-site">Website or sitemap address</label>
+        <input type="text" id="audit-site" name="sitemap" placeholder="example.com" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="2100" required aria-describedby="audit-site-hint" />
+        <p id="audit-site-hint" class="sa-tool-note">We read the site's public sitemap and list up to 2,000 pages, oldest first. The address is not saved.</p>
+      </div>
+      <div class="sa-tool-actions"><button type="submit" class="sa-button">List my pages</button> <a class="sa-button-secondary" href="{% static 'vendors/downloads/content-audit-template.xlsx' %}" download="content-audit-template.xlsx">Download blank (.xlsx)</a></div>
+    </form>
+  </section>
+  <div class="sa-tool-copy">
+    <h2 id="columns">What is in the template</h2>
+    <p>One row per page and eleven columns. The decision, status and “facts correct” columns have dropdown lists. A Summary tab counts what is left to do.</p>
+    <div class="sa-table-scroll" role="region" aria-labelledby="columns" tabindex="0"><table class="sa-doc-table">
+      <thead><tr><th scope="col">Column</th><th scope="col">What goes in it</th></tr></thead>
+      <tbody>{% for heading, width, meaning in audit_columns %}
+        <tr><th scope="row">{{ heading }}</th><td>{{ meaning }}</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+    <h2 id="example">Example: five rows from our own site</h2>
+    <p>These are real checks of staleaway.com from December 2026. They are also in the Example tab.</p>
+    <div class="sa-table-scroll" role="region" aria-labelledby="example" tabindex="0"><table class="sa-doc-table">
+      <thead><tr><th scope="col">Page</th><th scope="col">Facts correct?</th><th scope="col">What was wrong</th><th scope="col">Decision</th><th scope="col">Status</th><th scope="col">Check again on</th></tr></thead>
+      <tbody>{% for url, changed, owner, facts, wrong, decision, target, status, checked, again in audit_example %}
+        <tr><td class="break-words">{{ url|cut:"https://staleaway.com" }}</td><td>{{ facts }}</td><td>{{ wrong|default:"—" }}</td><td>{{ decision }}</td><td>{{ status }}</td><td>{{ again|date:"M j, Y" }}</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+    <p>The third row is the useful one. We could not confirm part of that page, so it says “Not sure” and stays open instead of passing as fine.</p>
+    <h2 id="how-to">How to do a content audit with it</h2>
+    <ol>
+      <li><strong>Cut the list down.</strong> Delete rows such as tag archives, or pages another team looks after. Then give every remaining row an owner.</li>
+      <li><strong>Start with pages people act on.</strong> Prices, contact details, how to buy, apply or book. If you have visitor numbers, paste them in and sort. An old date alone does not make a page wrong{% if lastmod_guide %}, and <a href="{{ lastmod_guide.get_absolute_url }}">many sitemaps give dates you cannot trust</a>{% endif %}.</li>
+      <li><strong>Read each page against a source.</strong> Write down the exact sentence that is wrong.{% if content_review_guide %} The <a href="{{ content_review_guide.get_absolute_url }}">website content review checklist</a> has 24 things to check on a page.{% endif %} If you know what changed, such as a price, <a href="{% url 'website_text_search' %}">search the whole website for the old wording</a> first.</li>
+      <li><strong>Decide.</strong> Keep, Update, Merge or Remove. For Merge and Remove, enter the page that takes over and redirect the old address to it. If no page does, write “none”. <a href="https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors">Google's advice</a> is to answer with a 404 or 410 code in that case.</li>
+      <li><strong>Close the row with a date.</strong> Look at the live page, set the status to Done and enter when to check it again.</li>
+    </ol>
+    <p>To see how many weeks your list will take, enter the page count in the <a href="{% url 'content_review_planner' %}">review workload planner</a>.</p>
+    <h2 id="compare">How it compares with other free templates</h2>
+    <p>On December 30, 2026 we opened seven other free Excel templates. All seven have a column for the decision. None has a column for when to check the page again, so the audit ends when the sheet is full. Two of them do have a due date, but for finishing the work.</p>
+    <div class="sa-table-scroll" role="region" aria-labelledby="compare" tabindex="0"><table class="sa-doc-table">
+      <thead><tr><th scope="col">Template</th><th scope="col">Owner</th><th scope="col">Where visitors go next</th><th scope="col">Next check date</th><th scope="col">Choose it for</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Staleaway</th><td>Yes</td><td>Yes</td><td>Yes</td><td>Checking facts, and repeating the check</td></tr>
+        <tr><th scope="row"><a href="https://topictrellis.com/content-audit-template/">TopicTrellis</a></th><td>Yes</td><td>Yes</td><td>No</td><td>Search Console, crawl and analytics exports in one workbook</td></tr>
+        <tr><th scope="row"><a href="https://marketintelligencetools.com/templates/content-audit-template/">Market Intelligence Tools</a></th><td>Yes</td><td>Yes</td><td>No</td><td>Quality scores next to search numbers</td></tr>
+        <tr><th scope="row"><a href="https://useflowra.com/blog/content-audit-template">Flowra</a></th><td>Yes</td><td>No</td><td>No</td><td>Comparing clicks with the year before</td></tr>
+        <tr><th scope="row"><a href="https://gatilab.com/content-audit-template/">Gatilab</a></th><td>Yes</td><td>No</td><td>No</td><td>A short sheet for search pages</td></tr>
+        <tr><th scope="row"><a href="https://www.nngroup.com/articles/content-audits/">Nielsen Norman Group</a></th><td>Yes</td><td>No</td><td>No</td><td>Judging writing quality and user needs</td></tr>
+        <tr><th scope="row"><a href="https://www.thoughtfarmer.com/wp-content/uploads/2025/08/TF-Content-inventory-worksheet-2026.xlsx">ThoughtFarmer</a> (.xlsx)</th><td>Yes</td><td>No</td><td>No</td><td>Intranets and shared files</td></tr>
+        <tr><th scope="row"><a href="https://www3.gnb.ca/digitalstandard/toolkit/content-audit/GNB%20-%20Content%20Audit%20-%20Template%20(Version%202.0).xlsx">Government of New Brunswick</a> (.xlsx)</th><td>No</td><td>No</td><td>No</td><td>Public-sector sites with Google Analytics numbers</td></tr>
+      </tbody>
+    </table></div>
+    <h2 id="limits">What it does not do</h2>
+    <p>The tool lists addresses and dates. It does not open your pages, judge them or bring in visitor numbers, and it misses pages that are not in the sitemap. Lists, colors and counts cover 2,000 pages. We tested the workbook in LibreOffice Calc 26.8, not in every version of Excel or in Google Sheets.</p>
+    <div class="sa-tool-example">
+      <h3>The date only helps if somebody opens the file</h3>
+      <p>Staleaway emails you a few pages from your sitemap on a daily, weekly or monthly schedule, so the checking continues after the audit. It picks from the pages you have not reviewed yet; it does not read the dates in this spreadsheet. It is paid after a 7-day free trial (<a href="{% url 'pricing' %}">pricing</a>) and by invitation for now.</p>
+      <a class="sa-button" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'waitlist' %}{% endif %}">Join the waitlist ↗</a>
+    </div>
+    <h2 id="inventory">Content audit or content inventory?</h2>
+    <p>An inventory is the list of pages. An audit adds a judgment and a decision to each one. If you only need the list, the <a href="{% url 'content_inventory' %}">content inventory tool</a> also gives it as a CSV.{% if outdated_content_guide %} If you want to find the wrong pages without going through all of them, read <a href="{{ outdated_content_guide.get_absolute_url }}">how to find outdated content on your website</a>.{% endif %}</p>
+  </div>
+</div>
+{% endblock %}
+{% block schema %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Content Audit Template","description":"A free Excel content audit template, blank or with the pages from a public sitemap already listed.","url":"{{ site_url|escapejs }}{% url 'content_audit_template' %}","dateModified":"2026-12-30","isAccessibleForFree":true,"mainEntity":{"@type":"DigitalDocument","name":"Content audit template","encodingFormat":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","isAccessibleForFree":true},"publisher":{"@type":"Organization","name":"Staleaway","url":"{{ site_url|escapejs }}/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"{{ site_url|escapejs }}/"},{"@type":"ListItem","position":2,"name":"Free tools","item":"{{ site_url|escapejs }}{% url 'tools' %}"},{"@type":"ListItem","position":3,"name":"Content audit template","item":"{{ site_url|escapejs }}{% url 'content_audit_template' %}"}]}</script>
+{% endblock %}

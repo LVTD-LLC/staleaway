@@ -19,17 +19,17 @@
 <div class="sa-tool-page sa-shell">
   <nav class="sa-tool-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'landing_page' %}">Home</a> / <a href="{% url 'tools' %}">Free tools</a> / <span aria-current="page">Content inventory</span></nav>
   <header class="sa-tool-heading"><p class="sa-eyebrow">Free content inventory tool</p><h1>Build a content inventory from your sitemap</h1>
-    <p>Enter a public XML sitemap address. The tool reads the sitemap, and up to 10 child sitemaps on the same domain if it is a sitemap index, then lists every page URL with the last-modified date the sitemap states. Pages are sorted oldest first, so you can see where a content review should start. Download the list as a CSV with empty owner, action and notes columns.</p>
-    <p class="sa-tool-note">Updated <time datetime="2026-12-23">December 23, 2026</time> · Free, no account needed</p>
+    <p>Enter a website or its sitemap address. The tool reads the sitemap, and up to 10 child sitemaps on the same domain if it is a sitemap index, then lists every page URL with the last-modified date the sitemap states, oldest first. Download the list as a CSV, or as an Excel <a href="{% url 'content_audit_template' %}">content audit template</a> with your pages filled in.</p>
+    <p class="sa-tool-note">Updated <time datetime="2026-12-30">December 30, 2026</time> · Free, no account needed</p>
   </header>
   <section class="sa-planner" aria-labelledby="inventory-heading">
     <h2 id="inventory-heading">Create your page list</h2>
     <form method="post" action="{% url 'content_inventory' %}#tool-result">
       {% csrf_token %}
       <div class="sa-planner-field"{% if inventory_error %} id="tool-result" tabindex="-1"{% endif %}>
-        <label for="inventory-sitemap">Sitemap address</label>
-        <input type="text" id="inventory-sitemap" name="sitemap" value="{{ submitted|default:'' }}" placeholder="https://example.com/sitemap.xml" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="2100" required aria-describedby="inventory-sitemap-hint{% if inventory_error %} inventory-sitemap-error{% endif %}" />
-        <p id="inventory-sitemap-hint" class="sa-tool-note">The full address of an uncompressed XML sitemap on a public HTTPS website. Don't know it? <a href="{% url 'sitemap_finder' %}">Find the sitemap first</a>. The address is not saved.</p>
+        <label for="inventory-sitemap">Website or sitemap address</label>
+        <input type="text" id="inventory-sitemap" name="sitemap" value="{{ submitted|default:'' }}" placeholder="example.com" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="2100" required aria-describedby="inventory-sitemap-hint{% if inventory_error %} inventory-sitemap-error{% endif %}" />
+        <p id="inventory-sitemap-hint" class="sa-tool-note">A public HTTPS website, or the full address of an uncompressed XML sitemap. The <a href="{% url 'sitemap_finder' %}">sitemap finder</a> shows every sitemap a site has. The address is not saved.</p>
         {% if inventory_error %}<p id="inventory-sitemap-error" class="sa-tool-field-error" role="alert">{{ inventory_error }}</p>{% endif %}
       </div>
       <div class="sa-tool-actions"><button type="submit" class="sa-button">Build inventory</button></div>
@@ -46,7 +46,8 @@
         <li>No usable last-modified date: <strong>{{ inventory_counts.undated }}</strong></li>
       </ul>
       <p class="sa-tool-note">Dates come from each sitemap's <code>lastmod</code> field as the site publishes it. Some platforms set it to the build date or leave it out, so treat it as a starting signal, not proof that a page's content changed or stayed the same.{% if lastmod_guide %} <a href="{{ lastmod_guide.get_absolute_url }}">Check whether these lastmod dates can be trusted</a>.{% endif %}</p>
-      <div class="sa-tool-actions"><a class="sa-button" href="data:text/csv;charset=utf-8,{{ inventory_csv|urlencode:'' }}" download="content-inventory-{{ inventory_result.host }}.csv">Download CSV ({{ inventory_result.entries|length }} row{{ inventory_result.entries|length|pluralize }})</a></div>
+      <div class="sa-tool-actions"><a class="sa-button" href="data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,{{ inventory_workbook }}" download="content-audit-{{ inventory_result.host }}.xlsx">Download Excel audit sheet</a> <a class="sa-button-secondary" href="data:text/csv;charset=utf-8,{{ inventory_csv|urlencode:'' }}" download="content-inventory-{{ inventory_result.host }}.csv">Download CSV ({{ inventory_result.entries|length }} row{{ inventory_result.entries|length|pluralize }})</a></div>
+      <p class="sa-tool-note">The Excel file has these pages in it, with columns for the owner, the decision and the next check date. <a href="{% url 'content_audit_template' %}#columns">What each column is for</a>.</p>
       <div class="overflow-x-auto mt-4">
         <table class="sa-doc-table">
           <caption class="sa-tool-note text-left">{% if inventory_more_rows %}First {{ inventory_rows|length }} pages, oldest stated update first. The CSV has all {{ inventory_result.entries|length }}.{% else %}All pages, oldest stated update first.{% endif %}</caption>
@@ -75,6 +76,8 @@
         </li>
         {% endfor %}
       </ul>
+      {% if inventory_other_sitemaps %}<p class="sa-tool-note">The site also has these sitemaps, which were not opened. They may list other pages. Enter one of the addresses to list them:</p>
+      <ul class="list-disc pl-6 space-y-1">{% for address in inventory_other_sitemaps %}<li class="break-all">{{ address }}</li>{% endfor %}</ul>{% endif %}
       {% if inventory_result.children_not_opened %}<p class="sa-tool-note">{{ inventory_result.children_not_opened }} child sitemap{{ inventory_result.children_not_opened|pluralize }} in the index {{ inventory_result.children_not_opened|pluralize:"was,were" }} not opened (limit of 10 per lookup, or the time limit). Enter a child sitemap address directly to list its pages.</p>{% endif %}
       {% if inventory_result.other_host_children %}<p class="sa-tool-note">{{ inventory_result.other_host_children }} child sitemap{{ inventory_result.other_host_children|pluralize }} on another domain or without HTTPS {{ inventory_result.other_host_children|pluralize:"was,were" }} skipped.</p>{% endif %}
       {% if inventory_result.index_truncated %}<p class="sa-tool-note">The sitemap index lists more child sitemaps than this tool reads in one lookup. Enter a child sitemap address directly to list its pages.</p>{% endif %}
@@ -94,7 +97,7 @@
     <p>A content inventory is the list of pages a website publishes. A content audit is the next step: deciding which of those pages to keep, update, merge or remove. Most teams build the inventory in a spreadsheet with one row per page and columns for an owner and a review decision. Crawlers can collect titles, word counts and links too; this tool does the lighter first step. It copies the page list a site already publishes in its sitemap, so you can start reviewing without installing or configuring a crawler.</p>
     <h2>How the tool builds the list</h2>
     <ol>
-      <li>It requests the sitemap address you enter over HTTPS and reads up to 5 MB.</li>
+      <li>If you enter a website, it finds the sitemap through <code>robots.txt</code> or the usual addresses. If you enter a sitemap address, it uses that one. It reads up to 5 MB over HTTPS.</li>
       <li>If the file is a page sitemap (<code>urlset</code>), it lists each <code>loc</code> and its <code>lastmod</code>.</li>
       <li>If the file is a sitemap index, it opens up to 10 child sitemaps on the same domain and lists their pages. Nested indexes, compressed files and children on other domains are reported, not opened.</li>
       <li>It removes exact duplicate URLs, stops at 2,000 pages and sorts the list by the stated last-modified date, oldest first. Pages without a usable date, including dates in the future, go last.</li>
@@ -112,13 +115,13 @@
     </ol>
     <h2>Limits and privacy</h2>
     <p>The tool reads public HTTPS websites only. It refuses IP addresses, ports, login details and domains that resolve to private networks, and it does not follow redirects. It does not open the listed pages, render JavaScript, check status codes or read titles. Lookups are rate limited and share limits with the <a href="{% url 'sitemap_finder' %}">sitemap finder</a>.</p>
-    <p>The sitemap address and the page list are used for this response only. Staleaway does not save them, add them to the page address or send them to analytics or error reporting; the CSV is built into the page you receive. Anonymous analytics records only whether a lookup listed pages, listed some, found none, was incomplete or could not start. The website you check will see requests from Staleaway's server identifying itself as <code>StaleawaySitemapFinder</code>.</p>
+    <p>The address you enter and the page list are used for this response only. Staleaway does not save them, add them to the page address or send them to analytics or error reporting; the CSV and the Excel file are built into the page you receive. Anonymous analytics records only whether a lookup listed pages, listed some, found none, was incomplete or could not start. The website you check will see requests from Staleaway's server identifying itself as <code>StaleawaySitemapFinder</code>.</p>
     <p>For help locating a sitemap on WordPress, Shopify, Webflow and other platforms, read {% if sitemap_guide %}<a href="{{ sitemap_guide.get_absolute_url }}">how to find your website sitemap</a>{% else %}the <a href="{% url 'blog_posts' %}">website maintenance guides</a>{% endif %}.</p>
   </div>
 </div>
 {% if public_analytics and inventory_outcome %}{{ inventory_outcome|json_script:"public-tool-outcome" }}{% endif %}
 {% endblock %}
 {% block schema %}
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Content Inventory Tool","description":"Build a content inventory from a public XML sitemap: page URLs with their stated last-modified dates, oldest first, as a CSV.","url":"{{ site_url|escapejs }}{% url 'content_inventory' %}","applicationCategory":"BusinessApplication","operatingSystem":"Any web browser","isAccessibleForFree":true,"dateModified":"2026-12-23","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Staleaway","url":"{{ site_url|escapejs }}/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Content Inventory Tool","description":"Build a content inventory from a public XML sitemap: page URLs with their stated last-modified dates, oldest first, as a CSV.","url":"{{ site_url|escapejs }}{% url 'content_inventory' %}","applicationCategory":"BusinessApplication","operatingSystem":"Any web browser","isAccessibleForFree":true,"dateModified":"2026-12-30","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Staleaway","url":"{{ site_url|escapejs }}/"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"{{ site_url|escapejs }}/"},{"@type":"ListItem","position":2,"name":"Free tools","item":"{{ site_url|escapejs }}{% url 'tools' %}"},{"@type":"ListItem","position":3,"name":"Content inventory","item":"{{ site_url|escapejs }}{% url 'content_inventory' %}"}]}</script>
 {% endblock %}
