@@ -402,6 +402,7 @@ class WebsiteTextSearchView(TemplateView):
             "outdated_content_guide": "find-outdated-website-content",
             "content_review_guide": "website-content-review-checklist",
             "claude_guide": "review-website-content-with-claude",
+            "pdf_guide": "find-all-pdfs-on-a-website",
         }.items():
             context[key] = BlogPost.objects.filter(slug=slug, status=BlogPostStatus.PUBLISHED).first()
         return context

@@ -1,3 +1,9 @@
+# 2026-12-31 — Guide: how to find all PDFs on a website
+
+- New guide at /blog/find-all-pdfs-on-a-website: Google search, the website's file library, a crawl, and one line for a single page, with a table of what each method finds and misses.
+- It includes a script we tested on a small website with 12 PDFs, a WordPress 7.2 test that shows old versions of a file stay online, and a check of 549 websites on .org, .edu, .gov and similar addresses. Of 246 that link to their own PDFs and have a sitemap we could read in full, 16 list any PDF in it.
+- The content review checklist and the website text search link to it.
+
 # 2026-12-31 — Guide: how to remove an old web page
 
 - New guide at /blog/remove-old-web-page: when to use a redirect, a 404 or a 410, what to check before and after, and how to get a page out of Google.

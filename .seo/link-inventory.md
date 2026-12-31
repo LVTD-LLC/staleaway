@@ -107,3 +107,9 @@ The initial sitemap contains three URLs. The public footer repair links the blog
 - `/blog/remove-old-web-page`: sole owner of "404 vs 410", "404 or 410", "when to use 410", "how to delete old web pages" and "wordpress 410" intent, for people who look after a website. Original evidence: a WordPress 7.2 test and one made-up address on 269 sites. Inbound: `/blog` (listing), `/blog/find-outdated-website-content` (decisions), `/blog/website-content-review-checklist` (event example) and `/tools/content-audit-template` (decide step, only while published).
 - Outbound: `/tools/website-text-search`, `/tools/content-audit-template`, `/tools/last-updated-checker`, `/tools/content-inventory`, `/blog/sitemap-lastmod`, `/blog/find-outdated-website-content`, `/blog/website-content-review-checklist`, `/pricing`, `/waitlist`.
 - Anchor variants: how to remove an old web page; redirect, 404 or 410.
+
+## December 31, 2026 — finding all PDFs on a website
+
+- `/blog/find-all-pdfs-on-a-website`: sole owner of "find all PDFs on a website", "how to find PDF files on a website" and "find hidden PDF files on a website" intent. Original evidence: a crawler test with 12 placed PDFs, a WordPress 7.2 file test and a check of 549 websites. Inbound: `/blog` (listing), `/blog/website-content-review-checklist` (section 2) and `/tools/website-text-search` (limits, only while published).
+- Outbound: `/tools/content-audit-template`, `/tools/content-inventory`, `/blog/remove-old-web-page`, `/blog/website-content-review-checklist`, `/pricing`, `/waitlist`.
+- Anchor variants: how to find all PDFs on a website; find all the PDFs on it.

@@ -235,6 +235,7 @@ def test_repository_manifests_publish_and_render(client, settings):
         "website-copyright-year",
         "review-website-content-with-claude",
         "remove-old-web-page",
+        "find-all-pdfs-on-a-website",
     }
     for desired, _previous_digest in publications:
         desired.save(force_insert=True)
@@ -428,8 +429,37 @@ def test_repository_manifests_publish_and_render(client, settings):
             ):
                 assert f'href="{href}"' in html
             assert post.get_absolute_url() in client.get("/tools/content-audit-template").content.decode()
+        if post.slug == "find-all-pdfs-on-a-website":
+            assert data["BlogPosting"]["headline"] == post.title
+            assert "HowTo" not in data
+            assert len(data["FAQPage"]["mainEntity"]) == 3
+            article = BeautifulSoup(html, "html.parser").select_one("article")
+            visible = article.get_text(" ", strip=True)
+            for question in data["FAQPage"]["mainEntity"]:
+                assert question["name"] in visible
+                assert question["acceptedAnswer"]["text"] in visible
+            # Readers copy the script and the console line, so Markdown must leave them runnable.
+            blocks = [block.get_text() for block in article.select("pre > code")]
+            script = next(block for block in blocks if block.startswith("import csv, gzip"))
+            compile(script, "find_pdfs.py", "exec")
+            assert script.rstrip().endswith('See pdfs.csv.")')
+            assert any('a => a.href).filter(h => /\\.pdf($|[?#])/i.test(h))' in block for block in blocks)
+            assert len(article.select("table")) == 3
+            for link in article.select('a[href^="#"]'):
+                assert article.find(id=link["href"][1:]) is not None
+            for href in (
+                "/blog/remove-old-web-page",
+                "/blog/website-content-review-checklist",
+                "/tools/content-audit-template",
+                "/tools/content-inventory",
+                "/pricing",
+                "/waitlist",
+            ):
+                assert f'href="{href}"' in html
+            assert post.get_absolute_url() in client.get("/tools/website-text-search").content.decode()
         if post.slug == "website-content-review-checklist":
             assert 'href="/blog/remove-old-web-page"' in html
+            assert 'href="/blog/find-all-pdfs-on-a-website"' in html
         if post.slug == "sitemap-lastmod":
             assert 'href="/blog/website-copyright-year"' in html
         if post.slug == "find-outdated-website-content":

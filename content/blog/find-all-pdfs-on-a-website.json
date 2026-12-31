@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "slug": "find-all-pdfs-on-a-website",
+  "title": "How to find all PDFs on a website, even old ones",
+  "description": "Find every PDF on a website with Google, your file library and a tested script. In our check of 246 websites, only 7% listed a PDF in their sitemap.",
+  "tags": "website maintenance, find PDFs, content audit, outdated content",
+  "author": "Staleaway",
+  "content_sha256": "847fbc7df97b1ed327bf8c9b81e0f8a2620740594335a82f3d3145e3abe33323",
+  "expected_previous_sha256": null
+}
