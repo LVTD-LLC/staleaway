@@ -1,4 +1,4 @@
-When you remove an old page, choose what its address should do next. If another page on your site now does the same job, redirect the old address to that page. If nothing replaces it, let the address answer "404 not found" or "410 gone". Google treats those two the same way, so 404 is fine for most sites.
+When you remove an old page, choose what its address should do next. If another page on your site now does the same job, redirect the old address to that page. If nothing replaces it, let the address answer "404 not found" or "410 gone". A 404 is fine for most sites.
 
 Do not send every removed page to your home page. People who followed a link to a 2024 event do not find out that it is over. They just land somewhere they did not ask for.
 
@@ -41,7 +41,7 @@ If you are still deciding which pages are out of date, start with [how to find o
 
 <h2 id="wordpress">What WordPress does when you delete a page</h2>
 
-We tested this on December 31, 2026 in a new WordPress 7.2 site with no plugins added. We made a few pages and posts, removed or renamed them, and opened the old addresses as a visitor who is not logged in.
+We tested this on December 31, 2026 in a new WordPress 7.2 site with no plugins added and addresses set to "Post name". We made a few pages and posts, removed or renamed them with a script that calls WordPress's own functions, and opened the old addresses as a visitor who is not logged in.
 
 | What we did | What the old address did |
 |---|---|
@@ -67,7 +67,9 @@ A 404 needs no setup on most sites. You delete the page, and that is what the ad
 
 ### WordPress: answer 410 for the pages you list
 
-Save this as `wp-content/mu-plugins/gone.php` and put your own old addresses in the list, each with a slash at both ends. Create the `mu-plugins` folder if it is not there. If you have a test copy of your site, try it there first.
+Save this as `wp-content/mu-plugins/gone.php` and put your own old addresses in the list. Use everything after your domain name, with a slash at both ends, such as `/2024/05/spring-news/`. Create the `mu-plugins` folder if it is not there.
+
+Try it on a test copy of your site first if you have one. A typo here can stop the whole site from loading, so make sure you can reach your files through your host or FTP. To undo it, delete `gone.php`.
 
 <pre><code>&lt;?php
 // Old addresses that should answer 410 Gone.
@@ -89,14 +91,14 @@ We did not run these two. They follow the documentation for [Apache](https://htt
 <pre><code>Redirect permanent "/old-prices" "/prices"
 Redirect gone "/summer-camp-2024"</code></pre>
 
-Apache applies these lines to everything below the address too, so `/old-prices/2023` would go to `/prices/2023`. In an nginx server block, `location =` matches one exact address:
+Apache applies these lines to everything below the address too, so `/old-prices/2023` would go to `/prices/2023`, and `/summer-camp-2024/photos` would also answer 410. In an nginx server block, `location =` matches one exact address, so add a second line for `/old-prices/` if your addresses end in a slash:
 
 <pre><code>location = /old-prices { return 301 /prices; }
 location = /summer-camp-2024 { return 410; }</code></pre>
 
 <h2 id="check">Check the old address</h2>
 
-Open it in a private browser window, where you are not logged in. Then check the code the server sends, because a page can say "not found" and still report success. On a Mac, Linux or a recent Windows computer, run this in a terminal:
+Open it in a private browser window, where you are not logged in. Then check the code the server sends, because a page can say "not found" and still report success. On a Mac or Linux computer, run this in a terminal. On Windows, type `curl.exe` instead of `curl`:
 
 <pre><code>curl -I https://www.example.com/old-page/</code></pre>
 
@@ -112,7 +114,7 @@ Then finish the job:
 
 For an ordinary old page, do nothing more. Google finds the 404, 410 or redirect on its next visits, and its help page says there is [no need to request an urgent update](https://support.google.com/webmasters/answer/9689846) for old pages that return 404.
 
-If the page showed something it should not have, such as private details, delete the content first. Then use the [Removals tool](https://search.google.com/search-console/removals) in Search Console. It hides the address from Google's results for about six months, usually within a day. It does not delete the page from the web, and the page can come back in search if it is still there when the time is up.
+If the page showed something it should not have, such as private details, delete the content first, including any images or PDFs. In WordPress, those files stay in the Media Library at their own addresses until you delete them there. Then use the [Removals tool](https://search.google.com/search-console/removals) in Search Console. It hides the address from Google's results for about six months, usually within a day. It does not delete the page from the web, and the page can come back in search if it is still there when the time is up.
 
 Do not block a removed page in robots.txt. That stops Google from opening the address, so it cannot see that the page is gone.
 
@@ -129,9 +131,9 @@ On December 31, 2026 we asked 269 websites for a page that had never existed. A 
 
 So about one in 11 gave an answer that hides the problem. Google calls a "not found" page that reports success a [soft 404](https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors#soft-404-errors), and leaves it out of search. The cost to you is that broken links are harder to notice: most link checkers look at the code, not the words.
 
-We also opened up to ten random pages that each sitemap had listed nine days earlier. On 18 of 279 sites, at least one of those pages was gone, and 14 of the 18 still listed a missing page when we read the sitemap again. Every missing page answered 404. Not one used 410.
+We also opened up to ten random pages that each sitemap had listed nine days earlier. On 18 of the 279 sites that gave us a clear answer, at least one of those pages was gone, and 14 of the 18 still listed a missing page when we read the sitemap again. Every missing page answered 404. Not one used 410.
 
-**How we did it.** The websites come from [our December check of sitemap dates](/blog/sitemap-lastmod): 342 sites drawn at random from the 100,000 most popular, all with a public sitemap. We left out sites that blocked our script, did not allow it, or gave no clear answer. We opened every address that reported success again in a real browser, and used what the browser showed. We asked each site for one made-up address, so a site may treat other missing pages differently. Popular sites are not typical of small ones.
+**How we did it.** The websites come from [our December check of sitemap dates](/blog/sitemap-lastmod): we drew 1,000 sites at random from the 100,000 most popular, and 342 had a sitemap we could read with at least ten ordinary pages. We left out sites that blocked our script, did not allow it, had a home page that did not open, or gave no clear answer. We opened every address that reported success again in a real browser, and used what the browser showed. We asked each site for one made-up address, so a site may treat other missing pages differently. Popular sites are not typical of small ones.
 
 ## Make removal part of a routine
 

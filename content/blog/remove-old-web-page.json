@@ -5,6 +5,6 @@
   "description": "Choose between a redirect, a 404 and a 410 when you delete a page. Includes what WordPress really does, tested code, and a check of 269 websites.",
   "tags": "website maintenance, 404 vs 410, redirects, outdated content",
   "author": "Staleaway",
-  "content_sha256": "bb864d215309128411bb9769b6e9b2940cbaea4b98509c12aebd7a3f0f655e2a",
+  "content_sha256": "7f0e48006f585c05da16256b5d49f8194c938d792dad754bfebd8c7653600a37",
   "expected_previous_sha256": null
 }
