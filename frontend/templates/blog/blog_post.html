@@ -311,4 +311,38 @@
 }
 </script>
 {% endif %}
+{% if repository_authored and blog_post.slug == 'remove-old-web-page' %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is 410 better than 404 for SEO?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not in a way Google documents. Its documentation says errors in the 400s, except 429, are treated the same, so both take the page out of the index over time. Use 410 if it is easy to set and you are sure the page is not coming back."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should I redirect a deleted page to the home page?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Only if the home page really answers what the old page answered, which is rare. Google advises against redirecting many old addresses to one unrelated page such as the home page, and may treat it as a soft 404."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How long should I keep a redirect?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "As long as you can. Google suggests at least a year in general. Links in old emails, documents and other websites can last much longer than that."
+      }
+    }
+  ]
+}
+</script>
+{% endif %}
 {% endblock schema %}

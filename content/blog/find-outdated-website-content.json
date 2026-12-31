@@ -5,6 +5,6 @@
   "description": "Find outdated pages on your website without a crawler: sort by last-modified date, search for past years and changed facts, then keep, update or remove.",
   "tags": "content review, outdated content, website maintenance",
   "author": "Staleaway",
-  "content_sha256": "a1309190fdc44a617403c11c1734698ba6d15bcdfeb21ac146065785af62d69b",
-  "expected_previous_sha256": "d037494e40c1aba91c9aeabb88f49ede8807fea8f66407b14d48868a328459a1"
+  "content_sha256": "179c15f9492521783b664cf489bd6e752880872f808b8d6ae5b7728a6e782f49",
+  "expected_previous_sha256": "d556973c66af609bb804b7d46f4ccd8f22110cd35be28121e6e2cbf49b96c3d6"
 }

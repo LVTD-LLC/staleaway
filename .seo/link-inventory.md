@@ -101,3 +101,9 @@ The initial sitemap contains three URLs. The public footer repair links the blog
 - Boundaries: `/tools/content-inventory` keeps "content inventory tool" and fills the workbook; `/blog/website-content-review-checklist` keeps checks for one page; "content audit checklist" and "how to do a content audit" have no separate page yet.
 - Outbound: `/tools/content-inventory`, `/tools/website-text-search`, `/tools/content-review-planner`, `/pricing`, `/waitlist`, seven other templates and, only while published, the checklist, outdated-content and lastmod guides.
 - Anchor variants: content audit template; content audit template for Excel.
+
+## December 31, 2026 — removing an old web page
+
+- `/blog/remove-old-web-page`: sole owner of "404 vs 410", "404 or 410", "when to use 410", "how to delete old web pages" and "wordpress 410" intent, for people who look after a website. Original evidence: a WordPress 7.2 test and one made-up address on 269 sites. Inbound: `/blog` (listing), `/blog/find-outdated-website-content` (decisions), `/blog/website-content-review-checklist` (event example) and `/tools/content-audit-template` (decide step, only while published).
+- Outbound: `/tools/website-text-search`, `/tools/content-audit-template`, `/tools/last-updated-checker`, `/tools/content-inventory`, `/blog/sitemap-lastmod`, `/blog/find-outdated-website-content`, `/blog/website-content-review-checklist`, `/pricing`, `/waitlist`.
+- Anchor variants: how to remove an old web page; redirect, 404 or 410.

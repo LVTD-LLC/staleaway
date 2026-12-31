@@ -234,6 +234,7 @@ def test_repository_manifests_publish_and_render(client, settings):
         "sitemap-lastmod",
         "website-copyright-year",
         "review-website-content-with-claude",
+        "remove-old-web-page",
     }
     for desired, _previous_digest in publications:
         desired.save(force_insert=True)
@@ -397,9 +398,42 @@ def test_repository_manifests_publish_and_render(client, settings):
             ):
                 assert f'href="{href}"' in html
             assert post.get_absolute_url() in client.get("/docs/api").content.decode()
+        if post.slug == "remove-old-web-page":
+            assert data["BlogPosting"]["headline"] == post.title
+            assert "HowTo" not in data
+            assert len(data["FAQPage"]["mainEntity"]) == 3
+            article = BeautifulSoup(html, "html.parser").select_one("article")
+            visible = article.get_text(" ", strip=True)
+            for question in data["FAQPage"]["mainEntity"]:
+                assert question["name"] in visible
+                assert question["acceptedAnswer"]["text"] in visible
+            # Readers copy the plugin file, so Markdown must leave it exactly as tested.
+            plugin = article.select("pre > code")[0].get_text()
+            assert plugin.startswith("<?php\n")
+            assert "if ( is_404() && in_array( $path, $gone, true ) ) {\n        status_header( 410 );" in plugin
+            assert plugin.endswith("}, 1 );")
+            assert len(article.select("table")) == 3
+            for link in article.select('a[href^="#"]'):
+                assert article.find(id=link["href"][1:]) is not None
+            for href in (
+                "/blog/find-outdated-website-content",
+                "/blog/website-content-review-checklist",
+                "/blog/sitemap-lastmod",
+                "/tools/content-audit-template",
+                "/tools/content-inventory",
+                "/tools/last-updated-checker",
+                "/tools/website-text-search",
+                "/pricing",
+                "/waitlist",
+            ):
+                assert f'href="{href}"' in html
+            assert post.get_absolute_url() in client.get("/tools/content-audit-template").content.decode()
+        if post.slug == "website-content-review-checklist":
+            assert 'href="/blog/remove-old-web-page"' in html
         if post.slug == "sitemap-lastmod":
             assert 'href="/blog/website-copyright-year"' in html
         if post.slug == "find-outdated-website-content":
+            assert 'href="/blog/remove-old-web-page"' in html
             assert 'href="/blog/review-website-content-with-claude"' in html
             assert 'href="/blog/website-copyright-year"' in html
             assert 'href="/blog/sitemap-lastmod"' in html

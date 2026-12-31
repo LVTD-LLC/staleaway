@@ -325,6 +325,7 @@ class ContentAuditTemplateView(TemplateView):
             "content_review_guide": "website-content-review-checklist",
             "outdated_content_guide": "find-outdated-website-content",
             "lastmod_guide": "sitemap-lastmod",
+            "removal_guide": "remove-old-web-page",
         }.items():
             context[key] = BlogPost.objects.filter(slug=slug, status=BlogPostStatus.PUBLISHED).first()
         return context

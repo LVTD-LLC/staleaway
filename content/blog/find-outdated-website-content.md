@@ -97,6 +97,8 @@ Open each candidate and read it as a visitor would. Then record one of four deci
 - **Redirect:** the page is obsolete, but a current page serves the same need. Send visitors there.
 - **Remove:** nothing replaces it and nobody needs it. Check first whether other pages link to it.
 
+For the last two, [how to remove an old web page](/blog/remove-old-web-page) explains when to use a redirect, a 404 or a 410, and what WordPress does by itself.
+
 For legal, medical, financial or safety information, ask a qualified person to confirm the update before you publish it.
 
 **A fictional example.** A small nonprofit runs the changed-fact search, the phrase search and a date-sorted page list on its 40-page site. It writes down five candidates:

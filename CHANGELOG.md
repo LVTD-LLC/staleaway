@@ -1,3 +1,9 @@
+# 2026-12-31 — Guide: how to remove an old web page
+
+- New guide at /blog/remove-old-web-page: when to use a redirect, a 404 or a 410, what to check before and after, and how to get a page out of Google.
+- It includes two original checks. We removed and renamed pages in a new WordPress 7.2 site and recorded what each old address did. We also asked 269 websites for a page that never existed: 91% answered 404, and about one in eleven gave an answer that hides the problem.
+- The outdated-content guide, the content review checklist and the content audit template link to it.
+
 # 2026-12-30 — Content audit template for Excel, with your pages already listed
 
 - New page at /tools/content-audit-template: enter a website to get an Excel workbook with its pages already in it, or download it blank. Eleven columns cover the owner, whether the facts are right, the decision, where visitors of a merged or removed page should go, and when to check the page again. It has dropdown lists, a Summary tab and an Example tab with five real rows from our own site.
