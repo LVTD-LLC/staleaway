@@ -117,7 +117,7 @@ Write one line for each page you set aside: **reason for its place in the queue 
 
 Read as someone who has not seen the page before, then work through checks 4 to 15. Compare each changeable claim with the source you chose. If they disagree, write that down before you rewrite anything: sometimes the source is the one that is out of date.
 
-Follow the main call to action yourself. Does “Book a consultation” open the booking page, or a general home page? Open a linked PDF and read it, because a file that downloads can still be last year’s version. For forms and bookings, use a test route the owner has approved; do not place real orders or send invented enquiries to other organizations.
+Follow the main call to action yourself. Does “Book a consultation” open the booking page, or a general home page? Open a linked PDF and read it, because a file that downloads can still be last year’s version. If you do not know which files your site has, [find all the PDFs on it](/blog/find-all-pdfs-on-a-website) first. For forms and bookings, use a test route the owner has approved; do not place real orders or send invented enquiries to other organizations.
 
 Trying the page on a phone and with a keyboard shows obstacles. It does not prove that the page meets an accessibility standard, so record anything that needs a proper review.
 

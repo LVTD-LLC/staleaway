@@ -345,4 +345,38 @@
 }
 </script>
 {% endif %}
+{% if repository_authored and blog_post.slug == 'find-all-pdfs-on-a-website' %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do I find hidden PDF files on a website?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "If it is your website, open its file library or the uploads folder on the server. That is the most reliable way to find PDFs that no page links to. Check any separate document system as well. From outside, a Google search with site: and filetype:pdf can show some of them, because Google may still know a file after its link is gone."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does deleting a page also delete its PDFs?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not in WordPress. In our test we deleted a page permanently, and its PDFs stayed in the Media Library and still opened at their own addresses. Delete them there as well. In other systems, open the PDF's address after you delete the page to see what happens."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should PDFs be in my sitemap?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Only the ones you want people to find in search results. Google can index PDFs, and a sitemap can list them. Leave out old versions and files that repeat a web page."
+      }
+    }
+  ]
+}
+</script>
+{% endif %}
 {% endblock schema %}
