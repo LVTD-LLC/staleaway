@@ -113,3 +113,7 @@ The initial sitemap contains three URLs. The public footer repair links the blog
 - `/blog/find-all-pdfs-on-a-website`: sole owner of "find all PDFs on a website", "how to find PDF files on a website" and "find hidden PDF files on a website" intent. Original evidence: a crawler test with 12 placed PDFs, a WordPress 7.2 file test and a check of 549 websites. Inbound: `/blog` (listing), `/blog/website-content-review-checklist` (section 2) and `/tools/website-text-search` (limits, only while published).
 - Outbound: `/tools/content-audit-template`, `/tools/content-inventory`, `/blog/remove-old-web-page`, `/blog/website-content-review-checklist`, `/pricing`, `/waitlist`.
 - Anchor variants: how to find all PDFs on a website; find all the PDFs on it.
+
+## 2027-01-01 copyright year refresh
+
+- `/blog/website-copyright-year`: still the sole owner of the copyright year intent. It now also answers "why does my footer still show last year" (`#still-old-year`) and compares 840 home pages before and after New Year. No new inbound or outbound pages.

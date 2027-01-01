@@ -1,3 +1,10 @@
+# 2027-01-01 — Copyright year guide: what changed at New Year
+
+- /blog/website-copyright-year now compares the same home pages on December 24 and January 1. Of 695 pages that said 2026 and could be compared, 492 (71%) already said 2027 by about 08:00 UTC on New Year's Day.
+- New section on why a footer still shows last year, in the order to check it: a stored copy, a typed year, a static build, the time zone. The examples now use 2027.
+- The code to update the year comes before the study, so readers reach it sooner. New description.
+- Inline code in all guides has a light background, like on the tool pages, and no longer shows literal backticks around it.
+
 # 2026-12-31 — Guide: how to find all PDFs on a website
 
 - New guide at /blog/find-all-pdfs-on-a-website: Google search, the website's file library, a crawl, and one line for a single page, with a table of what each method finds and misses.
