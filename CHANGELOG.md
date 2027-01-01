@@ -1,3 +1,7 @@
+## 2027-01-01 — Copyright year
+
+- Show the current year automatically in account email footers.
+
 # 2027-01-01 — Copyright year guide: what changed at New Year
 
 - /blog/website-copyright-year now compares the same home pages on December 24 and January 1. Of 695 pages that said 2026 and could be compared, 492 (71%) already said 2027 shortly after 08:00 UTC on New Year's Day. On 47 pages the year depends on the visitor's clock.
