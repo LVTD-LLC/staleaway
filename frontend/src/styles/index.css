@@ -456,6 +456,8 @@ html { scroll-behavior: smooth; }
 .sa-blog-body .sa-checklist label { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; font-size: 17px; line-height: 1.5; cursor: pointer; }
 .sa-blog-body .sa-checklist input { flex-shrink: 0; margin-top: 4px; }
 .sa-blog-body pre { padding: 16px 18px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sa-blog-body :not(pre) > code { font-size: .9em; font-weight: 500; padding: 2px 6px; background: #efece2; border-radius: 6px; overflow-wrap: anywhere; }
+.sa-blog-body :not(pre) > code::before, .sa-blog-body :not(pre) > code::after { content: none; }
 .sa-blog-body blockquote { border-left: 4px solid #e6cf62; background: var(--sa-stale-soft); padding: 4px 20px; font-style: normal; border-radius: 0 10px 10px 0; }
 .sa-post-list { display: grid; gap: 12px; margin-top: 28px; }
 .sa-post-list a { display: flex; gap: 18px; align-items: flex-start; padding: 22px; background: var(--sa-surface); border: 1px solid var(--sa-line); border-radius: var(--sa-radius); }
