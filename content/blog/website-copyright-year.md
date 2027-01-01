@@ -1,6 +1,6 @@
 You do not have to change your website's copyright year every January. Under US law, the year in a copyright notice is the year the work was first published, and notices have been optional for new work since March 1, 1989. If you add to your site every year, a range such as "© 2019–2027" is accurate and easy to understand.
 
-The year is a small job, and you can automate it. Many sites do: we read the same home pages on December 24, 2026 and again on January 1, 2027. By about 08:00 UTC on New Year's Day, 71% of the pages that had said 2026 already said 2027. If yours does not, [here is how to find out why](#still-old-year).
+The year is a small job, and you can automate it. Many sites do: we read the same home pages on December 24, 2026 and again on January 1, 2027. Shortly after 08:00 UTC on New Year's Day, 71% of the pages that had said 2026 already said 2027. If yours does not, [here is how to find out why](#still-old-year).
 
 <nav aria-label="On this page">
 <p><strong>On this page</strong></p>
@@ -45,12 +45,12 @@ For most active sites, we would use the range. Where notice is optional, the US 
 
 First look at the page the way a visitor does. Open your home page in a private window, then check it in this order:
 
-1. **Add `?check=1` to the end of the address and load it again.** If the new year appears, your site is fine and visitors are getting a stored copy, called a cache. Clear the cache in your host, plugin or CDN settings. If nothing changes, a cache can still be the cause, because some ignore the extra text.
+1. **Add `?check=1` to the end of the address and load it again.** If the new year appears only with the extra text, visitors are probably getting a stored copy, called a cache. Clear the cache in your host, plugin or CDN settings. If nothing changes, a cache can still be the cause, because some ignore the extra text.
 2. **Look at the footer setting or template.** If someone typed the year there, type the new one or use one of the examples below.
 3. **Ask how the site is built.** A static site writes the year into its files. Build and publish it again.
-4. **Check the time zone.** The year may come from the server or from your site settings, and some places reach January 1 many hours after others. Look again on January 2.
+4. **Check the time zone.** The year may come from the server, your site settings or the visitor's own clock, and some places reach January 1 many hours after others. Look again on January 2.
 
-We saw the first cause on real sites. On January 1, 32 home pages that still said 2026 came with a label showing that the copy was stored before the year changed (midnight UTC). We asked for each one again with extra text in the address, and 7 came back with 2027.
+We saw the first cause on real sites. On January 1, the code of 32 home pages still said 2026 and came with a label showing that the copy was stored before midnight UTC. We asked for each one again with extra text in the address. Seven came back with 2027, 24 still said 2026, and one returned an error.
 
 Then open one page of each other type, such as an article, a product and a contact form, because they may use different footers. Look outside the website too. Email templates, PDFs and a separate shop or help center often have their own footer.
 
@@ -125,13 +125,15 @@ We opened the home pages of websites picked at random from a list of the million
 | 2025 or earlier | 112 (13%) | 110 (14%) |
 | Pages with a year we could read | 840 | 811 |
 
-**Most years changed without anyone waiting for January.** In December, 723 pages said 2026. We could compare 695 of them on January 1: 492 had moved to 2027 (71%) and 203 still said 2026 (29%). It was a public holiday in many countries, so code probably did most of this. We cannot see how each site does it.
+**Most footers changed within hours.** In December, 723 pages said 2026. We could compare 695 of them on January 1: 492 had moved to 2027 (71%) and 203 still said 2026 (29%). One more had gone back to 2025. It was a public holiday in many countries, so code probably did most of this. We cannot see how each site does it.
 
-**The platform seems to matter.** Of the pages built with Shopify, 74 of 84 had changed. For WordPress it was 95 of 150. Many themes print the year for you and others leave it to the owner, so check yours once instead of assuming.
+**The platform seems to matter.** Of the pages built with Shopify, 74 of 84 had changed (88%). For WordPress it was 95 of 150 (63%). Many themes print the year for you and others leave it to the owner, so check yours once instead of assuming.
 
-**A late footer is not a neglected site.** Some of those 203 pages will change in the next days, when a cache expires or somebody is back at work. Between our two reads that morning, minutes apart, 66 pages went from 2026 to 2027. Midnight on the US West Coast fell between them. We have not checked again since.
+**Some footers depend on who is looking.** We opened 53 of the changed pages again with the browser set to a place where it was still December 31. On 47 of them the footer went back to 2026. These pages take the year from the visitor's clock, so around New Year two people can see different years on the same page.
 
-**An old year does not always mean an abandoned site.** Of the 112 pages that showed 2025 or earlier in December, 42 also showed "2026" elsewhere on the page. Many of those had this month's news, product reviews or events. A few only had a clock or today's date. Most of these sites were clearly still being updated, even though the footer showed an older year.
+**A late footer is not a neglected site.** Some of those 203 pages probably changed in the following days, when a cache expired or somebody was back at work. We have not checked again since.
+
+**An old year does not always mean an abandoned site.** Of the 112 pages that showed 2025 or earlier in December, 42 also showed "2026" elsewhere on the page. Many of those had news from that month, product reviews or events. A few only had a clock or today's date. Most of these sites were clearly still being updated, even though the footer showed an older year.
 
 **A current year is not proof of care either.** Five pages already said 2027 in December. And a year filled in by code changes on January 1 even if nobody has opened the site since spring.
 
@@ -163,7 +165,7 @@ No script can do this part. The footer year only needs a clock, but someone has 
 - **Sample:** 2,500 domains drawn at random from the top million on the [Tranco list 79Z6X](https://tranco-list.eu/list/79Z6X), a public ranking of popular websites.
 - **Collection:** on December 24, 2026, our script read each site's robots.txt file and then its home page, if robots.txt allowed it. We got a readable home page from 1,429 sites. The rest did not respond, returned an error, refused the script, did not allow it or sent it to another domain.
 - **Reading the year:** we took the latest year next to "©", "(c)" or "Copyright". We then tried 495 pages in a real browser, including every page with an older year, because a script can change the year after the page loads. On 82 pages, the year we counted appeared only after scripts ran.
-- **January 1 read:** we read the same 840 home pages again between 07:45 and 07:55 UTC, first as code and then in a browser if 2027 was not in the code. From 08:01 to 08:06 UTC we repeated this for pages that had said 2026 in December and did not say 2027 yet. We left out 29 pages: 17 that did not load properly, 4 where the year was gone, 4 with an open range such as "2003–Present", and 4 where the date belonged to something else, such as a map or an event.
+- **January 1 read:** we read the same 840 home pages again between 07:45 and 07:55 UTC, first as code and then in a browser if 2027 was not in the code. From 08:01 to 08:06 UTC we repeated this for pages that had said 2026 in December and did not say 2027 yet. Our browser was set to US West Coast time, where the new year began at 08:00 UTC. The 53 pages we opened again with other time zones are the ones that changed only in the browser between these two reads. We left out 29 pages: 17 that did not load properly, 4 where the year was gone, 4 with an open range such as "2003–Present", and 4 where the date belonged to something else, such as a map or an event.
 - **Platforms:** we counted a page as Shopify or WordPress when its code loaded files from Shopify's servers or from WordPress folders.
 - **Left out in December:** 21 pages we could not confirm in the browser, and 8 where the only notice belonged to someone else, had no end year, or was not a copyright year.
 - **Checked by eye:** we read every December notice we counted as 2025 or earlier, and every January notice that still said 2026. We also read 70 December random notices counted as 2026: 68 were right, one was a parked domain and one was a different date next to the symbol.
