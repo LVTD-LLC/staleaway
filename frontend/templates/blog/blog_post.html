@@ -379,4 +379,38 @@
 }
 </script>
 {% endif %}
+{% if repository_authored and blog_post.slug == 'wordpress-last-updated-date' %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Does fixing a typo change the last updated date in WordPress?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. WordPress does not judge how big a change is. In our test, any edit to the text moved the date, and so did changing only the category. Use a plugin that can lock the date if you do not want that."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should I show the published date or the last updated date?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Show both if you do update your posts. Google accepts either or both, and asks that each has a clear label such as \"Published\" or \"Last updated\" and that the date readers see matches the one in the page's code."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will a newer date help my page in Google?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Do not count on it. Google says it uses several signals to estimate when a page was published or significantly updated, and it does not promise to show the date you give. Update the page because something in it changed."
+      }
+    }
+  ]
+}
+</script>
+{% endif %}
 {% endblock schema %}

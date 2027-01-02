@@ -1,3 +1,9 @@
+# 2027-01-02 — Guide: the WordPress last updated date
+
+- New guide at /blog/wordpress-last-updated-date: show the date with WordPress's own Modified Date block or a short piece of code, and keep it when an edit is small.
+- It includes a WordPress 7.2 test of 12 kinds of change. Changing a category, pressing Update in Quick Edit or restoring from the Trash moves the date. Changing a block shared by several pages does not, although visitors see new text.
+- The sitemap dates guide and the WordPress page link to it.
+
 ## 2027-01-01 — Copyright year
 
 - Show the current year automatically in account email footers.

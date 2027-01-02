@@ -236,6 +236,7 @@ def test_repository_manifests_publish_and_render(client, settings):
         "review-website-content-with-claude",
         "remove-old-web-page",
         "find-all-pdfs-on-a-website",
+        "wordpress-last-updated-date",
     }
     for desired, _previous_digest in publications:
         desired.save(force_insert=True)
@@ -457,11 +458,42 @@ def test_repository_manifests_publish_and_render(client, settings):
             ):
                 assert f'href="{href}"' in html
             assert post.get_absolute_url() in client.get("/tools/website-text-search").content.decode()
+        if post.slug == "wordpress-last-updated-date":
+            assert data["BlogPosting"]["headline"] == post.title
+            assert "HowTo" not in data
+            assert len(data["FAQPage"]["mainEntity"]) == 3
+            article = BeautifulSoup(html, "html.parser").select_one("article")
+            visible = article.get_text(" ", strip=True)
+            for question in data["FAQPage"]["mainEntity"]:
+                assert question["name"] in visible
+                assert question["acceptedAnswer"]["text"] in visible
+            # Readers copy these, so Markdown must leave them exactly as tested.
+            blocks = [block.get_text() for block in article.select("pre > code")]
+            assert len(blocks) == 3
+            assert blocks[0] == r"\L\a\s\t \u\p\d\a\t\e\d: F j, Y"
+            assert "get_the_modified_date( 'Ymd' ) <= get_the_date( 'Ymd' )" in blocks[1]
+            assert "wp_unslash( $data[ $field ] ) !== $old->$field" in blocks[2]
+            assert blocks[2].endswith("}, 10, 4 );")
+            assert len(article.select("table")) == 1
+            for link in article.select('a[href^="#"]'):
+                assert article.find(id=link["href"][1:]) is not None
+            for href in (
+                "/blog/sitemap-lastmod",
+                "/blog/website-content-review-checklist",
+                "/for/wordpress#wordpress-oldest",
+                "/tools/content-inventory",
+                "/tools/website-text-search",
+                "/pricing",
+                "/waitlist",
+            ):
+                assert f'href="{href}"' in html
+            assert post.get_absolute_url() in client.get("/for/wordpress").content.decode()
         if post.slug == "website-content-review-checklist":
             assert 'href="/blog/remove-old-web-page"' in html
             assert 'href="/blog/find-all-pdfs-on-a-website"' in html
         if post.slug == "sitemap-lastmod":
             assert 'href="/blog/website-copyright-year"' in html
+            assert 'href="/blog/wordpress-last-updated-date"' in html
         if post.slug == "find-outdated-website-content":
             assert 'href="/blog/remove-old-web-page"' in html
             assert 'href="/blog/review-website-content-with-claude"' in html

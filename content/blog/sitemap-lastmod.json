@@ -5,6 +5,6 @@
   "description": "What lastmod means in a sitemap, valid date formats, what we found in 342 real sitemaps, and a five-minute check to see if your own dates are reliable.",
   "tags": "sitemap, content review, website maintenance",
   "author": "Staleaway",
-  "content_sha256": "2b1bd34909bf4215e9b34485bb4b34608fe56ab8ae245a7299211af434c1eeac",
-  "expected_previous_sha256": "38878ccc6145cf899a55c04d46da60f4a314775d373dcc9408659ff01ff0667c"
+  "content_sha256": "0ce8e151862439d586ab43af3ffdb7602b963c16790c415d26d982c0647a66fe",
+  "expected_previous_sha256": "c18a17de37e9d19a47887463fd6400b3bc59fc4eaa3958030cbc212f513ff4dd"
 }
