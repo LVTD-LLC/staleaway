@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "slug": "wordpress-last-updated-date",
+  "title": "WordPress last updated date: how to show it and what changes it",
+  "description": "Show the last updated date on WordPress posts with a block or tested code. See which edits move the date, which do not, and how to keep it for small fixes.",
+  "tags": "wordpress, last updated date, content review, website maintenance",
+  "author": "Staleaway",
+  "content_sha256": "ec08521cc82df1f55748dc74eb5f7aa8234aac01a91aeceb5f03ae67530a88e4",
+  "expected_previous_sha256": null
+}

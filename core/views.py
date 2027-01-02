@@ -104,6 +104,13 @@ class DocumentationView(TemplateView):
 class WordPressView(DocumentationView):
     template_name = "pages/for_wordpress.html"
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["updated_date_guide"] = BlogPost.objects.filter(
+            slug="wordpress-last-updated-date", status=BlogPostStatus.PUBLISHED
+        ).first()
+        return context
+
 
 class ContentReviewPlannerView(TemplateView):
     template_name = "tools/review_planner.html"

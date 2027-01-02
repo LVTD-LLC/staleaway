@@ -117,3 +117,10 @@ The initial sitemap contains three URLs. The public footer repair links the blog
 ## 2027-01-01 copyright year refresh
 
 - `/blog/website-copyright-year`: still the sole owner of the copyright year intent. It now also answers "why does my footer still show last year" (`#still-old-year`) and compares 840 home pages before and after New Year. No new inbound or outbound pages.
+
+## January 2, 2027 — WordPress last updated date
+
+- `/blog/wordpress-last-updated-date`: sole owner of "wordpress last updated date", "wordpress show last updated date", "wordpress change last modified date" and "wordpress page last modified date" intent. Original evidence: a WordPress 7.2 test of 12 kinds of change, plus the block, both code examples and one plugin. Inbound: `/blog` (listing), `/blog/sitemap-lastmod` (WordPress dates) and `/for/wordpress` (oldest posts, only while published).
+- Boundaries: `/tools/last-updated-checker` keeps checking when any page was updated; `/blog/sitemap-lastmod` keeps the meaning of sitemap dates.
+- Outbound: `/blog/sitemap-lastmod`, `/for/wordpress`, `/tools/content-inventory`, `/tools/website-text-search`, `/blog/website-content-review-checklist`, `/pricing`, `/waitlist`.
+- Anchor variants: which edits move the WordPress date; which WordPress edits change the last updated date.
