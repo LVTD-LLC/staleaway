@@ -20,7 +20,7 @@ Before you do, know what moves that date. We tested it in WordPress 7.2 on Janua
 Use this if your theme is a block theme, which means you have **Appearance → Editor** in your dashboard. No plugin is needed.
 
 1. Open **Appearance → Editor → Templates** and choose the template your posts use, usually **Single Posts**.
-2. Click next to the existing date, type `/modified date` and press Enter. This adds the [Modified Date block](https://wordpress.org/documentation/article/post-modified-date-block/).
+2. Select the existing date, open its three-dot menu and choose **Add after**. In the new empty block, type `/modified date` and press Enter. This adds the [Modified Date block](https://wordpress.org/documentation/article/post-modified-date-block/).
 3. In the block's settings, turn off **Default format**. Under **Choose a format**, pick **Custom**, then paste the line below into the box that appears.
 4. Save, then open one post you have edited and one you have not.
 
@@ -36,7 +36,7 @@ For pages, repeat the steps in the **Pages** template. Many themes show no date 
 
 <h2 id="code">Show the last updated date with code</h2>
 
-Use this if your theme has no site editor, or if you want to leave out same-day fixes. Put it in a child theme's `functions.php` or in a code snippets plugin, and try it on a copy of your site first.
+Use this if your theme has no site editor, or if you want to leave out same-day fixes. Put it in a child theme's `functions.php` or in a code snippets plugin, and try it on a copy of your site first. A mistake in `functions.php` can take the whole site down, so make a backup and know how to undo the change. We tested the code with WordPress's default block theme, not with an older classic theme, so check a few posts after you add it.
 
 <pre><code>add_filter( 'the_content', function ( $content ) {
     if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() ) {
@@ -69,7 +69,7 @@ We gave a set of posts the date March 10, 2026, did one thing to each, and looke
 | Switched it to draft and published it again | Yes |
 | Moved it to the Trash and restored it (it comes back as a draft) | Yes |
 | Added a comment | No |
-| Changed a custom field directly, as some plugins do | No |
+| Changed an extra field (a "custom field") without saving the post, as some plugins do | No |
 | Changed the text of a synced pattern the post uses | **No** |
 
 Two rows deserve a second look.
@@ -101,7 +101,9 @@ WordPress has no switch for this. You have two options.
     return $data;
 }, 10, 4 );</code></pre>
 
-With it in place, a category change, Quick Edit without changes and Bulk edit all left the date in March, and so did the sitemap. Changing the text still moved it. A typo fix is a text change, so it moves the date as well. It applies to every kind of content on the site, so test it with your shop or events plugin before you rely on it.
+With it in place, a category change, Quick Edit without changes and Bulk edit all left the date in March, and so did the sitemap. Changing the text still moved it. A typo fix is a text change, so it moves the date as well. The same goes for a new featured image or web address: the date stays.
+
+Be careful if prices, opening times or event dates on your site are kept in separate fields, outside the main text. Changing only those leaves the old date in place, even though visitors see something new. The code runs for every kind of published content, and a shop plugin can also set the date itself. We did not test it with a shop or events plugin.
 
 <h2 id="updated-or-checked">"Last updated" does not mean "checked"</h2>
 
@@ -119,9 +121,9 @@ Staleaway, our app, covers the remembering. It emails you a few pages from your 
 
 <h2 id="method">How we tested</h2>
 
-We used a new WordPress 7.2 site with its default theme, Ipsum 1.0, on January 2, 2027. It ran in WordPress Playground, a temporary copy of WordPress, with no plugins except in the lock test. We set the dates of the test posts back to March 10, 2026 in the database.
+We used a new WordPress 7.2 site with its default theme, Ipsum 1.0, on January 2, 2027. It ran in WordPress Playground, a temporary copy of WordPress, with no other plugins except in the lock test. A small helper of our own signed in, read the dates and switched the two code examples on and off. We set the dates of the test posts back to March 10, 2026 in the database.
 
-A script then sent WordPress the same kind of requests that the editor, Quick Edit, Bulk edit and the Trash links send, and read both dates afterwards. We changed the custom field with WordPress's own PHP function. We put the block into the template the same way and looked at the finished posts. The menu names come from WordPress 7.2's code and documentation; we did not click through the steps by hand. We did not test older versions, classic themes, page builders or SEO plugins.
+A script then sent WordPress the same kind of requests that the editor, Quick Edit, Bulk edit and the Trash links send, and read both dates afterwards. We tested the changes in the table on posts, and the block and the first code example on a page as well. We changed the custom field with WordPress's own PHP function. We put the block into the template the same way and looked at the finished posts. The menu names come from WordPress 7.2's code and documentation; we did not click through the steps by hand. We did not test older versions, classic themes, page builders or SEO plugins.
 
 <h2 id="questions">Questions</h2>
 
